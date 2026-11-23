@@ -27,6 +27,12 @@ import { contact, hosting, legal, resolve, social } from '../config/site';
  * Der Text des iOS-Freigabedialogs (NSMotionUsageDescription in
  * app.config.ts) sagt dasselbe: "Uebertragen wird nur die Schrittzahl."
  *
+ * GARMIN-UHR (November 2026)
+ * Eigene Connect-IQ-App (App-Repo: garmin/, supabase/garmin.sql): meldet nach
+ * Kopplung per Code nur die Tagesschritte (heute + gestern) an
+ * club_garmin_melden; gespeichert wird der SHA-256 des Geraete-Tokens,
+ * Zeitpunkt und letzte Schrittzahl (club_garmin_geraet, loescht mit dem Konto).
+ *
  * DIE APP-ABSCHNITTE KAMEN SPÄTER DAZU (September 2026)
  * Dieser Text beschrieb ein Jahr lang nur die Website, während die App längst
  * Schritte aus Apple Health las und sie anderen Mitgliedern zeigte. Das sind
@@ -218,6 +224,32 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     Fitness“. Auf Android und in älteren App-Versionen wird der Sensor nicht genutzt.
   </p>
 
+  <h2 id="garmin">Garmin-Uhr (Connect-IQ-App „Club Ludwig“)</h2>
+  <p>
+    Auf Wunsch kannst du eine Garmin-Uhr direkt mit deinem Konto verbinden. Dafür installierst du
+    die Uhren-App <strong>Club Ludwig</strong> aus dem Connect IQ Store und trägst einen einmaligen
+    Kopplungscode ein, den du in der App unter Einstellungen → Garmin-Uhr erhältst. Ohne diese
+    Kopplung überträgt die Uhren-App nichts.
+  </p>
+  <p>
+    Nach der Kopplung liest die Uhren-App alle paar Minuten deine <strong>Tagesschrittzahl</strong>
+    (für heute und gestern) von der Uhr und schickt sie über die Bluetooth-Verbindung zu deinem
+    Smartphone und die Garmin-Connect-App an unseren Server. Weitere Daten der Uhr – etwa
+    Herzfrequenz, Schlaf, Trainings oder Standort – fragt die Uhren-App nicht ab und überträgt sie
+    nicht. Zur Zuordnung zu deinem Konto nutzt die Uhr ein zufälliges Geräte-Token; bei uns
+    gespeichert wird davon nur ein nicht umkehrbarer Fingerabdruck (SHA-256), dazu der Zeitpunkt
+    der letzten Meldung.
+  </p>
+  <p>
+    Die Schrittzahl landet auf unserem Server genau wie die Werte aus Health: als Tageswert, wobei
+    jeweils der höhere Wert aus Uhr, Health und Bewegungssensor zählt. Es gelten dieselbe
+    Rechtsgrundlage und dieselben Regeln wie oben unter
+    <a href="#gesundheitsdaten">Gesundheits- und Fitnessdaten</a>; die Kopplung ist deine
+    ausdrückliche Freigabe für diesen Weg. Du kannst die Uhr jederzeit in der App unter
+    Einstellungen → Garmin-Uhr trennen oder die Uhren-App von der Uhr löschen – danach kommen keine
+    neuen Werte mehr an.
+  </p>
+
   <h2 id="sichtbarkeit">Was andere Mitglieder von dir sehen</h2>
   <p>
     Club Ludwig ist ein Club und kein Einzeltagebuch: Ein Teil deiner Werte ist für andere
@@ -384,7 +416,8 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     unwiderruflich entfernt. Server-Logfiles beim Hoster werden nach dessen Fristen gelöscht.
   </p>
   <p>
-    Für die App gilt dasselbe: Deine Tageswerte aus Health und Bewegungssensor, Höhenmeter,
+    Für die App gilt dasselbe: Deine Tageswerte aus Health, Bewegungssensor und Garmin-Uhr,
+    die Kopplung deiner Uhr, Höhenmeter,
     Duelle und Duellstände, Abzeichen,
     Chat- und Direktnachrichten sowie das Push-Token werden zusammen mit dem Konto gelöscht.
     Eine einzige Ausnahme sind die Fehler- und Absturzberichte – dort wird die Benutzerkennung
