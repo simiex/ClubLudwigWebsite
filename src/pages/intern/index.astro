@@ -1,0 +1,503 @@
+---
+/**
+ * Interne Mitglieder-Übersicht: wie viele, wann, auf welchem Telefon, wer ist aktiv.
+ *
+ * Geschützt durch die Anmeldung mit einem Admin-Konto der App (Supabase). Die
+ * Seite selbst ist statisch und enthält keine Daten – alles kommt erst nach der
+ * Anmeldung von `club_admin_mitglieder_stand`, und die Funktion prüft am
+ * Server, ob das Konto Admin ist (supabase/migrations/20261201120000_mitglieder_stand.sql).
+ * Nicht in der Sitemap, robots.txt sperrt /intern/, noindex.
+ */
+import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
+---
+
+<MarschpassLayout title="Intern – Club Ludwig" description="Interner Bereich." noindex>
+  <section class="in" data-intern>
+    <p class="etikett in__etikett">Intern · Mitglieder</p>
+
+    <!-- Anmeldung -->
+    <form class="anm" data-view="anmelden" hidden>
+      <h1 class="in__titel">Anmelden</h1>
+      <p class="in__text">Mit deinem Admin-Konto der App.</p>
+      <label class="feld">
+        <span class="etikett">E-Mail</span>
+        <input type="email" name="email" autocomplete="username" required />
+      </label>
+      <label class="feld">
+        <span class="etikett">Passwort</span>
+        <input type="password" name="passwort" autocomplete="current-password" required />
+      </label>
+      <button class="knopf" type="submit">Anmelden</button>
+      <p class="meldung" data-meldung role="alert"></p>
+    </form>
+
+    <div data-view="laden" class="laden">
+      <span class="etikett">Lädt …</span>
+    </div>
+
+    <div data-view="verboten" hidden>
+      <h1 class="in__titel">Kein Zugang</h1>
+      <p class="in__text">Dieses Konto ist kein Admin-Konto.</p>
+      <button class="knopf knopf--leise" type="button" data-abmelden>Abmelden</button>
+    </div>
+
+    <!-- Übersicht -->
+    <div data-view="app" hidden>
+      <header class="kopfzeile">
+        <h1 class="in__titel">Mitglieder</h1>
+        <div class="kopfzeile__rechts">
+          <div class="zeitraum" role="group" aria-label="Zeitraum">
+            <button type="button" data-tage="30">30 Tage</button>
+            <button type="button" data-tage="90" aria-pressed="true">90 Tage</button>
+            <button type="button" data-tage="365">1 Jahr</button>
+          </div>
+          <button class="knopf knopf--leise" type="button" data-abmelden>Abmelden</button>
+        </div>
+      </header>
+      <p class="etikett stand" data-stand></p>
+
+      <div class="kacheln" data-kacheln></div>
+
+      <section class="diagramm">
+        <h2 class="in__h2">Mitglieder insgesamt</h2>
+        <div class="diagramm__flaeche" data-chart="gesamt"></div>
+      </section>
+
+      <section class="diagramm">
+        <div class="diagramm__kopf">
+          <h2 class="in__h2">Neu pro Tag</h2>
+          <ul class="legende" aria-label="Legende">
+            <li><i style="background: var(--c-ios)"></i>iPhone</li>
+            <li><i style="background: var(--c-android)"></i>Android</li>
+            <li><i style="background: var(--c-ohne)"></i>noch nicht geöffnet</li>
+          </ul>
+        </div>
+        <div class="diagramm__flaeche" data-chart="neu"></div>
+      </section>
+
+      <section class="diagramm">
+        <h2 class="in__h2">Aktiv pro Tag <span class="etikett leise">mit Schritten</span></h2>
+        <div class="diagramm__flaeche" data-chart="aktiv"></div>
+      </section>
+
+      <section class="liste">
+        <div class="diagramm__kopf">
+          <h2 class="in__h2">Alle Mitglieder <span class="etikett leise" data-anzahl></span></h2>
+          <input class="suche" type="search" placeholder="Suchen …" data-suche aria-label="Mitglieder suchen" />
+        </div>
+        <div class="tabelle">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="name">Name</th>
+                <th data-sort="registriert" aria-sort="descending">Registriert</th>
+                <th data-sort="plattform">Telefon</th>
+                <th data-sort="version">Version</th>
+                <th data-sort="zuletzt">Zuletzt da</th>
+                <th data-sort="heute" class="zahl">Heute</th>
+                <th data-sort="tage_7" class="zahl">Tage/7</th>
+                <th data-sort="premium">Premium</th>
+                <th data-sort="geworben_von">Geworben von</th>
+              </tr>
+            </thead>
+            <tbody data-zeilen></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div class="tipp" data-tipp hidden></div>
+</MarschpassLayout>
+
+<script>
+  import { initIntern } from '../../scripts/intern';
+
+  initIntern();
+</script>
+
+<style>
+  .in {
+    --c-ios: #1c75a8;
+    --c-android: #c4542a;
+    --c-ohne: var(--tinte-45);
+    padding: 32px 0 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .in {
+      --c-ios: #3d9bd6;
+      --c-android: #ee7440;
+    }
+  }
+
+  .in__etikett {
+    margin: 0 0 10px;
+    color: var(--glut);
+  }
+
+  .in__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(36px, 6vw, 56px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .in__text {
+    margin: 12px 0 24px;
+    color: var(--tinte-70);
+  }
+
+  .in__h2 {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .leise {
+    color: var(--tinte-45);
+    margin-left: 6px;
+    font-size: 10.5px;
+  }
+
+  /* Anmeldung */
+  .anm {
+    max-width: 380px;
+  }
+
+  .feld {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 16px;
+    color: var(--tinte-70);
+  }
+
+  .feld input,
+  .suche {
+    font: inherit;
+    font-size: 16px;
+    padding: 11px 12px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 4px;
+    background: var(--flaeche);
+    color: var(--tinte);
+  }
+
+  .knopf {
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 20px;
+    border: 2px solid var(--tinte);
+    border-radius: 4px;
+    background: var(--tinte);
+    color: var(--grund);
+    cursor: pointer;
+  }
+
+  .knopf--leise {
+    background: transparent;
+    color: var(--tinte);
+    padding: 7px 14px;
+    font-size: 14px;
+  }
+
+  .meldung {
+    min-height: 1.4em;
+    margin: 12px 0 0;
+    color: var(--glut);
+  }
+
+  .laden {
+    padding: 40px 0;
+    color: var(--tinte-45);
+  }
+
+  /* Kopf der Übersicht */
+  .kopfzeile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .kopfzeile__rechts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .zeitraum {
+    display: inline-flex;
+    border: 1.5px solid var(--tinte);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .zeitraum button {
+    font: inherit;
+    font-size: 13px;
+    padding: 7px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--tinte);
+    cursor: pointer;
+  }
+
+  .zeitraum button + button {
+    border-left: 1.5px solid var(--tinte);
+  }
+
+  .zeitraum button[aria-pressed='true'] {
+    background: var(--tinte);
+    color: var(--grund);
+  }
+
+  .stand {
+    margin: 10px 0 0;
+    color: var(--tinte-45);
+  }
+
+  /* Kacheln */
+  .kacheln {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    margin: 28px 0 8px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .kacheln :global(.kachel) {
+    padding: 16px 14px 18px 0;
+    border-bottom: 1px solid var(--tinte-14);
+  }
+
+  .kacheln :global(.kachel__wert) {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kacheln :global(.kachel__neben) {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--tinte-70);
+  }
+
+  .kacheln :global(.etikett) {
+    color: var(--tinte-70);
+  }
+
+  /* Diagramme */
+  .diagramm,
+  .liste {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .diagramm__kopf {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .diagramm__flaeche {
+    position: relative;
+    margin-top: 14px;
+  }
+
+  .diagramm__flaeche :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .diagramm__flaeche :global(.achse) {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    fill: var(--tinte-45);
+  }
+
+  .diagramm__flaeche :global(.raster) {
+    stroke: var(--tinte-14);
+    stroke-width: 1;
+  }
+
+  .diagramm__flaeche :global(.basis) {
+    stroke: var(--tinte-45);
+    stroke-width: 1;
+  }
+
+  .diagramm__flaeche :global(.linie) {
+    fill: none;
+    stroke: var(--tinte);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .diagramm__flaeche :global(.flaeche) {
+    fill: var(--tinte-08);
+  }
+
+  .diagramm__flaeche :global(.fadenkreuz) {
+    stroke: var(--tinte-45);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  .diagramm__flaeche :global(.punkt) {
+    fill: var(--tinte);
+    stroke: var(--grund);
+    stroke-width: 2;
+  }
+
+  .diagramm__flaeche :global(.markiert) {
+    opacity: 0.55;
+  }
+
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--tinte-70);
+  }
+
+  .legende li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legende i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  /* Tooltip */
+  .tipp {
+    position: fixed;
+    z-index: 20;
+    pointer-events: none;
+    padding: 8px 10px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 4px;
+    background: var(--flaeche);
+    color: var(--tinte);
+    font-size: 13px;
+    line-height: 1.45;
+    box-shadow: 3px 3px 0 var(--tinte-14);
+    white-space: nowrap;
+  }
+
+  .tipp :global(b) {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tinte-70);
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .tipp :global(i) {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+  }
+
+  /* Tabelle */
+  .suche {
+    padding: 7px 10px;
+    font-size: 15px;
+    width: min(260px, 100%);
+  }
+
+  .tabelle {
+    margin-top: 14px;
+    overflow-x: auto;
+    border: 1.5px solid var(--tinte);
+    border-radius: 4px;
+    background: var(--flaeche);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    padding: 9px 12px;
+    background: var(--flaeche2);
+    text-align: left;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tinte-70);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  th[aria-sort='ascending']::after {
+    content: ' ↑';
+  }
+
+  th[aria-sort='descending']::after {
+    content: ' ↓';
+  }
+
+  .tabelle :global(td) {
+    padding: 8px 12px;
+    border-top: 1px solid var(--tinte-14);
+    white-space: nowrap;
+  }
+
+  .zahl,
+  .tabelle :global(td.zahl) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabelle :global(tbody tr:hover) {
+    background: var(--tinte-08);
+  }
+
+  .tabelle :global(td .farbe) {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 6px;
+  }
+
+  .tabelle :global(td .leer) {
+    color: var(--tinte-45);
+  }
+</style>
