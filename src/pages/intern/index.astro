@@ -56,7 +56,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
       </header>
       <p class="etikett stand" data-stand></p>
 
-      <div class="kacheln" data-kacheln></div>
+      <div class="kacheln" data-kacheln="mitglieder"></div>
 
       <section class="diagramm">
         <h2 class="in__h2">Mitglieder insgesamt</h2>
@@ -79,6 +79,76 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <h2 class="in__h2">Aktiv pro Tag <span class="etikett leise">mit Schritten</span></h2>
         <div class="diagramm__flaeche" data-chart="aktiv"></div>
       </section>
+
+      <!-- Herkunft -->
+      <div data-statistik hidden>
+        <h2 class="abschnitt">Herkunft</h2>
+        <div class="kacheln" data-kacheln="herkunft"></div>
+        <section class="diagramm">
+          <div class="diagramm__kopf">
+            <h2 class="in__h2">Neu je Woche</h2>
+            <ul class="legende" aria-label="Legende"><li><i style="background: var(--c-ohne)"></i>ohne Einladung</li><li><i style="background: var(--glut)"></i>geworben</li><li><i style="background: var(--gold)"></i>Partner</li></ul>
+          </div>
+          <div class="diagramm__flaeche" data-chart="herkunft"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Werber <span class="etikett leise">„Laufen“ = an 3+ Tagen mit Schritten</span></h2>
+          <div class="tabelle tabelle--klein" data-werber></div>
+        </section>
+
+        <!-- Nutzung -->
+        <h2 class="abschnitt">Nutzung</h2>
+        <div class="kacheln" data-kacheln="nutzung"></div>
+        <section class="diagramm">
+          <div class="diagramm__kopf">
+            <h2 class="in__h2">Duelle je Woche <span class="etikett leise">nach Start</span></h2>
+            <ul class="legende" aria-label="Legende"><li><i style="background: var(--tinte-70)"></i>klassisch</li><li><i style="background: var(--glut)"></i>Chaos</li><li><i style="background: var(--gold)"></i>2:2</li></ul>
+          </div>
+          <div class="diagramm__flaeche" data-chart="duelle"></div>
+        </section>
+        <section class="diagramm">
+          <div class="diagramm__kopf">
+            <h2 class="in__h2">Chatnachrichten je Woche</h2>
+            <ul class="legende" aria-label="Legende"><li><i style="background: var(--c-ios)"></i>Direkt</li><li><i style="background: var(--glut)"></i>Club</li><li><i style="background: var(--gold)"></i>Duell</li><li><i style="background: var(--c-ohne)"></i>Gruppen</li></ul>
+          </div>
+          <div class="diagramm__flaeche" data-chart="chats"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Weggefährten</h2>
+          <div class="diagramm__flaeche" data-chart="tiere"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Adventsweg <span class="etikett leise">geöffnet je Türchen</span></h2>
+          <div class="diagramm__flaeche" data-chart="advent"></div>
+        </section>
+
+        <!-- Geld -->
+        <h2 class="abschnitt">Geld <span class="etikett leise">Listenpreise brutto, vor Store-Gebühr und Steuer</span></h2>
+        <div class="kacheln" data-kacheln="geld"></div>
+        <section class="diagramm">
+          <h2 class="in__h2">Einmalkäufe je Woche</h2>
+          <div class="diagramm__flaeche" data-chart="kaeufe"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Käufe je Produkt</h2>
+          <div class="tabelle tabelle--klein" data-produkte></div>
+        </section>
+
+        <!-- Darstellung -->
+        <h2 class="abschnitt">Darstellung <span class="etikett leise" data-gemeldet></span></h2>
+        <section class="diagramm">
+          <h2 class="in__h2">Design</h2>
+          <div class="diagramm__flaeche" data-chart="design"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Farben</h2>
+          <div class="diagramm__flaeche" data-chart="palette"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Schrift</h2>
+          <div class="diagramm__flaeche" data-chart="schrift"></div>
+        </section>
+      </div>
 
       <section class="liste">
         <div class="diagramm__kopf">
@@ -442,13 +512,15 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
     background: var(--flaeche);
   }
 
-  table {
+  table,
+  .tabelle :global(table) {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
   }
 
-  th {
+  th,
+  .tabelle :global(th) {
     position: sticky;
     top: 0;
     padding: 9px 12px;
@@ -480,7 +552,8 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
   }
 
   .zahl,
-  .tabelle :global(td.zahl) {
+  .tabelle :global(td.zahl),
+  .tabelle :global(th.zahl) {
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
@@ -499,5 +572,61 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
 
   .tabelle :global(td .leer) {
     color: var(--tinte-45);
+  }
+  /* Abschnitte der Statistik */
+  .abschnitt {
+    margin: 64px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(30px, 5vw, 42px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .tabelle--klein {
+    max-height: 420px;
+    overflow: auto;
+  }
+
+  .tabelle--klein :global(th) {
+    cursor: default;
+  }
+
+  .diagramm__flaeche :global(.streifen) {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .diagramm__flaeche :global(.anteile) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px 24px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+
+  .diagramm__flaeche :global(.anteile li) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .diagramm__flaeche :global(.anteile li i) {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .diagramm__flaeche :global(.anteile li b) {
+    margin-left: auto;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--tinte-70);
   }
 </style>
