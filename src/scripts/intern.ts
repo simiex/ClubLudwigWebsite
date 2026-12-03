@@ -358,9 +358,10 @@ export function initIntern() {
   function kacheln(s: Record<string, number>) {
     const anteil = (n: number) => (s.gesamt ? `${Math.round((n / s.gesamt) * 100)} %` : '');
     const liste: [string, number, string][] = [
-      ['Mitglieder', s.gesamt, `${s.premium} mit Premium`],
+      ['Mitglieder', s.gesamt, `${s.premium} mit Premium${s.nie_gelaufen ? ` · ${s.nie_gelaufen} nie gelaufen` : ''}`],
       ['Neu heute', s.neu_heute, `${s.neu_7} in 7 Tagen · ${s.neu_30} in 30`],
-      ['Aktiv heute', s.aktiv_heute, `${anteil(s.aktiv_heute)} aller Mitglieder`],
+      // Anteil an denen, die im letzten Monat gelaufen sind – nie Gelaufene und eingeschlafene alte Konten zählen nicht.
+      ['Aktiv heute', s.aktiv_heute, s.aktiv_30 ? `${Math.round((s.aktiv_heute / s.aktiv_30) * 100)} % der Aktiven im Monat` : ''],
       ['Aktiv 7 Tage', s.aktiv_7, `${s.aktiv_30} in 30 Tagen`],
       ['iPhone', s.ios, anteil(s.ios)],
       ['Android', s.android, `${anteil(s.android)}${s.ohne ? ` · ${s.ohne} ohne App-Start` : ''}`],
@@ -446,7 +447,7 @@ export function initIntern() {
   function zeichnen() {
     if (!stand) return;
     B = Math.max(300, root!.querySelector<HTMLElement>('[data-chart="gesamt"]')!.clientWidth || 900);
-    root!.querySelector('[data-stand]')!.textContent = `Stand ${datumZeit.format(new Date(stand.stand))} · ohne Review-Konto`;
+    root!.querySelector('[data-stand]')!.textContent = `Stand ${datumZeit.format(new Date(stand.stand))} · ohne Review- und Testkonten`;
     kacheln(stand.summe);
     linie(root!.querySelector('[data-chart="gesamt"]')!, stand.tage, (d) => d.gesamt, 'Mitglieder', false);
     balken(root!.querySelector('[data-chart="neu"]')!, stand.tage);
