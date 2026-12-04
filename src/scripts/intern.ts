@@ -7,6 +7,7 @@
  * einsetzen, nie als HTML.
  */
 import { getSupabase } from '../lib/supabase';
+import { initNachrichten } from './intern-chat';
 
 type Tag = { tag: string; neu: number; neu_ios: number; neu_android: number; gesamt: number; aktiv: number };
 type Mitglied = {
@@ -604,7 +605,41 @@ export function initIntern() {
     stand = data as Stand;
     zeige('app');
     zeichnen();
+    await nachrichtenStarten();
   }
+
+  /* ---------- Nachrichten (erst nach geprüftem Admin) ---------- */
+  let nachrichten: ReturnType<typeof initNachrichten> | null = null;
+  let reiter: 'mitglieder' | 'nachrichten' = location.hash === '#nachrichten' ? 'nachrichten' : 'mitglieder';
+  function reiterZeigen() {
+    root!.querySelectorAll<HTMLElement>('[data-teil]').forEach((t) => (t.hidden = t.dataset.teil !== reiter));
+    root!.querySelectorAll<HTMLElement>('[data-nur-mitglieder]').forEach((t) => (t.hidden = reiter !== 'mitglieder'));
+    root!.querySelectorAll<HTMLElement>('[data-reiter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === reiter)));
+    root!.querySelector('[data-titel]')!.textContent = reiter === 'nachrichten' ? 'Nachrichten' : 'Mitglieder';
+    const etikett = document.querySelector('[data-etikett]');
+    if (etikett) etikett.textContent = reiter === 'nachrichten' ? 'Intern · Nachrichten' : 'Intern · Mitglieder';
+    nachrichten?.sichtbar(reiter === 'nachrichten');
+    if (reiter === 'mitglieder' && stand) zeichnen();
+  }
+  async function nachrichtenStarten() {
+    if (nachrichten) return;
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    const punkt = root!.querySelector<HTMLElement>('[data-nb-zaehler]')!;
+    nachrichten = initNachrichten(root!.querySelector<HTMLElement>('[data-teil="nachrichten"]')!, supabase, data.user.id, (n) => {
+      punkt.hidden = n === 0;
+      punkt.textContent = n > 99 ? '99+' : String(n);
+      document.title = `${n > 0 ? `(${n}) ` : ''}Intern – Club Ludwig`;
+    });
+    reiterZeigen();
+  }
+  root.querySelectorAll<HTMLButtonElement>('[data-reiter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      reiter = b.dataset.reiter as typeof reiter;
+      history.replaceState(null, '', reiter === 'nachrichten' ? '#nachrichten' : location.pathname);
+      reiterZeigen();
+    }),
+  );
 
   async function start() {
     const { data } = await supabase.auth.getSession();
@@ -633,6 +668,8 @@ export function initIntern() {
   root.querySelectorAll('[data-abmelden]').forEach((b) =>
     b.addEventListener('click', async () => {
       await supabase.auth.signOut();
+      // Sauber neu starten – Live-Kanal und Takt des Chats hängen sonst am alten Konto.
+      location.reload();
       stand = null;
       zeige('anmelden');
     }),
