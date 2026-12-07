@@ -187,7 +187,7 @@ export const los = {
    * App-Analyse → Kampagnen-Link erzeugen, die Zahl hinter `pt=`). Solange null,
    * zeigt Apple die Seite nur als „Web-Referrer“ clubludwig.app.
    */
-  appStoreAnbieter: null as string | null,
+  appStoreAnbieter: '129357241' as string | null,
 } as const;
 
 /* -------------------------------------------------------------------------- */
