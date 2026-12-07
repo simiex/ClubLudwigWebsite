@@ -169,6 +169,27 @@ export const stats = {
   kilometersTogether: null as number | null,
 } as const;
 
+/**
+ * Die Landingpage für Anzeigen (/los, Simon 7.12.2026). Die Zahlen sind echte
+ * Abfragen aus der App-Datenbank – nur ändern, wenn sie neu gezählt sind, und
+ * `stand` mitziehen (Werbung mit falschen Zahlen ist irreführend).
+ */
+export const los = {
+  stand: 'Dezember 2026',
+  /** Anteil der Konten mit Schritten in den letzten 7 Tagen (153 von 186 am 7.12.). */
+  aktivProWoche: 82,
+  /** Schnitt je Tag mit Schritten, letzte 30 Tage (12.824 am 7.12.). */
+  schritteProTag: 12800,
+  /** Die Weltreise: 53 Mio. Schritte zusammen. */
+  weltreiseMio: 53,
+  /**
+   * Anbieter-Token für Kampagnen-Links in den App Store (App Store Connect →
+   * App-Analyse → Kampagnen-Link erzeugen, die Zahl hinter `pt=`). Solange null,
+   * zeigt Apple die Seite nur als „Web-Referrer“ clubludwig.app.
+   */
+  appStoreAnbieter: null as string | null,
+} as const;
+
 /* -------------------------------------------------------------------------- */
 /* Partner                                                                     */
 /* -------------------------------------------------------------------------- */
