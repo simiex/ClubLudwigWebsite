@@ -19,6 +19,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
 import Fahrkarten from '../../components/marschpass/Fahrkarten.astro';
 import { app, los } from '../../config/site';
 import { SUN_PATH } from '../../lib/sun';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
 
 const title = 'Club Ludwig – Schrittduelle, Weggefährten, Tagesliga';
 const description =
@@ -145,7 +146,7 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
   <a class="klebe nur-telefon" data-store="android" href={app.playStore} rel="noopener">Kostenlos laden <span aria-hidden="true">→</span></a>
 </MarschpassLayout>
 
-<script define:vars={{ appStoreId: app.appStoreId, playStore: app.playStore, anbieter: los.appStoreAnbieter }}>
+<script define:vars={{ appStoreId: app.appStoreId, playStore: app.playStore, anbieter: los.appStoreAnbieter, sbUrl: SUPABASE_URL, sbKey: SUPABASE_PUBLISHABLE_KEY }}>
   /* Kampagne aus der Adresse an die Store-Links hängen. */
   const p = new URLSearchParams(location.search);
   const sauber = (x, n) => (x || '').replace(/[^\w.-]/g, '').slice(0, n);
@@ -161,6 +162,28 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
 
   document.querySelectorAll('[data-store="android"], [data-fahrkarte="android"]').forEach((a) => a.setAttribute('href', play));
   if (apple) document.querySelectorAll('[data-store="ios"], [data-fahrkarte="ios"]').forEach((a) => a.setAttribute('href', apple));
+
+  /* Still zählen, wie viele die Anzeige bringt (Simon, 7.12.2026): je Tag und Variante Aufrufe und Tipps auf
+     die Store-Knöpfe – nur Zähler, keine Person, kein Cookie (club_los_zaehlen, supabase/los-zaehler.sql im App-Repo). */
+  const variante = document.documentElement.dataset.v || 'allgemein';
+  const zaehlen = (art) => {
+    if (navigator.webdriver) return;
+    try {
+      fetch(`${sbUrl}/rest/v1/rpc/club_los_zaehlen`, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: sbKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_variante: variante, p_art: art }),
+      }).catch(() => {});
+    } catch (e) { /* egal */ }
+  };
+  try {
+    const merker = `los.gezaehlt.${variante}`;
+    if (!sessionStorage.getItem(merker)) { sessionStorage.setItem(merker, '1'); zaehlen('aufruf'); }
+  } catch (e) { zaehlen('aufruf'); }
+  document.querySelectorAll('[data-store], [data-fahrkarte]').forEach((a) => a.addEventListener('click', () => {
+    const ziel = a.getAttribute('data-store') || a.getAttribute('data-fahrkarte');
+    if (ziel === 'ios' || ziel === 'android') zaehlen(`store_${ziel}`);
+  }));
 
   /* Der Knopf unten erscheint, sobald die Knöpfe oben aus dem Bild sind. */
   const oben = document.querySelector('.knopf-reihe');
