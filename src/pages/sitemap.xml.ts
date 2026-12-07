@@ -6,14 +6,17 @@
  * Neue Seite, die gefunden werden soll? Hier eintragen.
  */
 import type { APIRoute } from 'astro';
-import { REGIONEN } from '../lib/kalender';
+import { REGIONEN, hatTerminSeite, loadKalender, terminPfad } from '../lib/kalender';
 
-export const GET: APIRoute = ({ site }) => {
+export const GET: APIRoute = async ({ site }) => {
+  const termine = (await loadKalender()).filter(hatTerminSeite);
   const heute = new Date().toISOString().slice(0, 10);
   const seiten: { pfad: string; prio: string; freq: string }[] = [
     { pfad: '/', prio: '1.0', freq: 'weekly' },
     { pfad: '/maersche/', prio: '0.9', freq: 'daily' },
     ...REGIONEN.map((r) => ({ pfad: `/maersche/${r.slug}/`, prio: '0.8', freq: 'weekly' })),
+    // Eine Seite je kommendem Termin – für Suchen nach dem Namen des Marschs.
+    ...termine.map((m) => ({ pfad: terminPfad(m), prio: '0.6', freq: 'weekly' })),
     // Alte Neon-Seite, aber die einzige zu „Wandern in Bonn“ – im Fuß verlinkt, soll gefunden werden.
     { pfad: '/wandern-bonn/', prio: '0.7', freq: 'monthly' },
     { pfad: '/impressum/', prio: '0.2', freq: 'yearly' },

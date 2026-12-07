@@ -141,8 +141,29 @@ export function landName(code: string): string {
  * gesondert an („Veranstaltungen in der Nähe“). Ort ist nur die Stadt: Eine
  * Startadresse führt der Kalender nicht, die steht beim Veranstalter.
  */
+/** Eigene Seite je Termin – nur für fremde Märsche, eigene Touren stehen unter /touren/. */
+export function hatTerminSeite(m: March): boolean {
+  return m.organizer !== 'Club Ludwig' && /^[a-z0-9-]+$/.test(m.slug);
+}
+
+export function terminPfad(m: March): string {
+  return `/maersche/termin/${m.slug}/`;
+}
+
+/** „Mammutmarsch München 75/100 2027“ – das Jahr nur, wenn es nicht schon im Namen steht. */
+export function terminTitel(m: March): string {
+  const jahr = m.start_date.slice(0, 4);
+  return m.title.includes(jahr) ? m.title : `${m.title} ${jahr}`;
+}
+
 export function marchSchema(m: March, site: URL): Record<string, unknown> {
-  const url = m.event_url ? new URL(m.event_url, site).href : new URL('/maersche/', site).href;
+  // Zeigt auf unsere Terminseite (dort steht der Link zur Anmeldung) – sonst
+  // führte jeder Klick aus Googles Eventsuche direkt vom Club weg.
+  const url = hatTerminSeite(m)
+    ? new URL(terminPfad(m), site).href
+    : m.event_url
+      ? new URL(m.event_url, site).href
+      : new URL('/maersche/', site).href;
   const beschreibung = [
     FORMAT_LABEL[m.format] ?? 'Wanderevent',
     formatDistances(m),
@@ -178,15 +199,21 @@ export function marchSchema(m: March, site: URL): Record<string, unknown> {
       ...(m.organizer_url ? { url: new URL(m.organizer_url, site).href } : {}),
     },
     url,
+    ...(m.event_url && hatTerminSeite(m) ? { sameAs: new URL(m.event_url, site).href } : {}),
   };
 }
 
 /** Brotkrumen für Google: Start › Marschkalender › Region. */
-export function breadcrumbSchema(site: URL, region?: Region): Record<string, unknown> {
+export function breadcrumbSchema(
+  site: URL,
+  region?: Region,
+  termin?: { name: string; url: string },
+): Record<string, unknown> {
   const items = [
     { name: 'Club Ludwig', url: new URL('/', site).href },
     { name: 'Marschkalender', url: new URL('/maersche/', site).href },
     ...(region ? [{ name: region.name, url: new URL(`/maersche/${region.slug}/`, site).href }] : []),
+    ...(termin ? [termin] : []),
   ];
   return {
     '@context': 'https://schema.org',

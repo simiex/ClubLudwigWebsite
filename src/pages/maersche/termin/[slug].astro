@@ -1,0 +1,387 @@
+---
+/**
+ * Eine Seite je Termin: /maersche/termin/mammutmarsch-muenchen-100-2026/ …
+ *
+ * Für Suchen nach genau diesem Marsch („Mammutmarsch München 2027 Termin“,
+ * „Megamarsch Köln Strecke“): Titel und Überschrift tragen Name und Jahr,
+ * die Seite nennt Datum, Ort, Distanzen, Zeitlimit und verlinkt zur Anmeldung
+ * beim Veranstalter. Vorher gab es die Termine nur als Zeilen auf den
+ * Regionsseiten – Google hatte nichts, worauf es für einen Marschnamen zeigen
+ * konnte (Simon, 7.12.2026: „es läuft Kacke“).
+ *
+ * Nur kommende Termine (loadKalender filtert zur Build-Zeit). Eigene Touren
+ * bekommen keine Seite – die stehen unter /touren/.
+ */
+import type { GetStaticPaths } from 'astro';
+import MarschpassLayout from '../../../layouts/MarschpassLayout.astro';
+import StructuredData from '../../../components/StructuredData.astro';
+import MarschListe from '../../../components/marschpass/MarschListe.astro';
+import KalenderInDerApp from '../../../components/marschpass/KalenderInDerApp.astro';
+import Fragen from '../../../components/marschpass/Fragen.astro';
+import {
+  breadcrumbSchema,
+  faqSchema,
+  hatTerminSeite,
+  inDerRegion,
+  inRegion,
+  landName,
+  loadKalender,
+  marchSchema,
+  regionOf,
+  terminPfad,
+  terminTitel,
+} from '../../../lib/kalender';
+import { FORMAT_LABEL, formatDateRange, formatDistances, statusLabel, type March } from '../../../lib/marches';
+
+export const getStaticPaths = (async () => {
+  const alle = await loadKalender();
+  return alle.filter(hatTerminSeite).map((m) => ({ params: { slug: m.slug }, props: { m } }));
+}) satisfies GetStaticPaths;
+
+const { m } = Astro.props as { m: March };
+const site = Astro.site!;
+const alle = await loadKalender();
+const region = regionOf(m);
+const wo = region ? inDerRegion(region) : `in ${landName(m.country)}`;
+const name = terminTitel(m);
+const format = FORMAT_LABEL[m.format] ?? 'Wanderevent';
+const distanz = formatDistances(m);
+const wann = formatDateRange(m);
+const status = statusLabel(m);
+const ort = [m.city, m.country === 'DE' ? m.region : landName(m.country)].filter(Boolean).join(', ');
+const anmeldung = m.event_url ?? m.organizer_url;
+
+const wochentag = new Date(`${m.start_date}T12:00:00`).toLocaleDateString('de-DE', { weekday: 'long' });
+const tageBis = Math.round((Date.parse(`${m.start_date}T00:00:00Z`) - Date.parse(new Date().toISOString().slice(0, 10))) / 86_400_000);
+
+/* Weitere Termine: erst dieselbe Region, dann dasselbe Format. */
+const weitere = [
+  ...alle.filter((x) => x.slug !== m.slug && region && inRegion(x, region)),
+  ...alle.filter((x) => x.slug !== m.slug && x.format === m.format && !(region && inRegion(x, region))),
+].slice(0, 6);
+
+const fakten: { label: string; wert: string }[] = [
+  { label: 'Datum', wert: `${wochentag}, ${wann}` },
+  { label: 'Ort', wert: ort },
+  { label: 'Format', wert: format },
+  ...(distanz ? [{ label: 'Distanz', wert: distanz }] : []),
+  ...(m.time_limit_hours ? [{ label: 'Zeitlimit', wert: `${m.time_limit_hours} Stunden` }] : []),
+  ...(m.price_from != null ? [{ label: 'Startgeld', wert: `ab ${m.price_from.toLocaleString('de-DE')} €` }] : []),
+  { label: 'Veranstalter', wert: m.organizer },
+  ...(status ? [{ label: 'Stand', wert: status }] : []),
+];
+
+const fragen = [
+  {
+    frage: `Wann ist ${m.title} ${m.start_date.slice(0, 4)}?`,
+    antwort: `${m.title} ist am ${wochentag}, ${wann}, in ${m.city}.${status ? ` Stand im Kalender: ${status}.` : ''}`,
+  },
+  ...(distanz
+    ? [
+        {
+          frage: `Wie lang ist ${m.title}?`,
+          antwort: `${distanz}${m.time_limit_hours ? ` mit ${m.time_limit_hours} Stunden Zeitlimit` : ''}. Format: ${format}.`,
+        },
+      ]
+    : []),
+  {
+    frage: `Wie melde ich mich für ${m.title} an?`,
+    antwort: `Die Anmeldung läuft direkt bei ${m.organizer}${anmeldung ? ' – der Link steht oben auf dieser Seite' : ''}. Club Ludwig ist nicht der Veranstalter.`,
+  },
+  {
+    frage: 'Wie bereite ich mich auf einen langen Marsch vor?',
+    antwort:
+      'Jeden Tag gehen, langsam steigern, und ein paar lange Strecken vorher laufen. In der kostenlosen Club-Ludwig-App zählt jeder Schritt: Tagesziel, Serie, Duelle gegen andere aus dem Club – und der Marsch steht mit den Tagen bis zum Start auf deinem Startbildschirm.',
+  },
+];
+
+const titel = `${name}: Termin, Strecke & Anmeldung | Club Ludwig`;
+const beschreibung = `${m.title} am ${wann} in ${m.city}: ${[format, distanz, m.time_limit_hours ? `${m.time_limit_hours} h Zeitlimit` : null]
+  .filter(Boolean)
+  .join(', ')}. Alle Infos und der Link zur Anmeldung beim Veranstalter.`;
+
+const schemas = [
+  breadcrumbSchema(site, region, { name: m.title, url: new URL(terminPfad(m), site).href }),
+  marchSchema(m, site),
+  faqSchema(fragen),
+];
+---
+
+<MarschpassLayout title={titel} description={beschreibung} aktiv="maersche">
+  <StructuredData slot="head" schemas={schemas} />
+
+  <nav class="krumen etikett" aria-label="Brotkrumen">
+    <a href="/maersche/">Marschkalender</a>
+    {
+      region && (
+        <>
+          <span aria-hidden="true">→</span>
+          <a href={`/maersche/${region.slug}/`}>{region.name}</a>
+        </>
+      )
+    }
+    <span aria-hidden="true">→</span>
+    <span aria-current="page">{m.title}</span>
+  </nav>
+
+  <section class="held">
+    <p class="etikett held__etikett">
+      <span class="punkt" aria-hidden="true"></span>
+      {format} · {m.organizer}
+    </p>
+    <h1 class="held__titel">
+      {m.title} <em>{m.start_date.slice(0, 4)}</em>
+    </h1>
+    <p class="held__text">
+      {wochentag}, {wann} in {m.city}
+      {distanz && <> · {distanz}</>}
+      {m.time_limit_hours && <> · {m.time_limit_hours} h Zeitlimit</>}
+    </p>
+    {m.note && <p class="held__notiz">{m.note}</p>}
+
+    <div class="stempel" aria-hidden="true" data-start={m.start_date}>
+      <span data-oben>{tageBis > 0 ? 'noch' : 'jetzt'}</span>
+      <strong data-zahl>{tageBis > 0 ? tageBis : '·'}</strong>
+      <span data-unten>{tageBis === 1 ? 'Tag' : tageBis > 0 ? 'Tage' : 'unterwegs'}</span>
+    </div>
+  </section>
+
+  <section class="karte" aria-labelledby="fakten-titel">
+    <h2 class="visually-hidden" id="fakten-titel">Die Fakten</h2>
+    <dl class="fakten">
+      {
+        fakten.map((f) => (
+          <div class="fakt">
+            <dt class="etikett">{f.label}</dt>
+            <dd>{f.wert}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    {
+      anmeldung && (
+        <a class="knopf" href={anmeldung} target="_blank" rel="noopener">
+          Zur Anmeldung bei {m.organizer} <span aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+    <p class="karte__hinweis">
+      Club Ludwig ist nicht der Veranstalter. Angaben ohne Gewähr – maßgeblich ist die Seite von {m.organizer}.
+      {m.verified_at && <> Zuletzt geprüft am {new Date(`${m.verified_at}T12:00:00`).toLocaleDateString('de-DE')}.</>}
+    </p>
+  </section>
+
+  {
+    weitere.length > 0 && (
+      <section class="block" aria-labelledby="weitere-titel">
+        <h2 class="block__titel" id="weitere-titel">
+          Weitere Märsche {region ? wo : 'in der Nähe'}
+        </h2>
+        <p class="block__text">
+          {region ? (
+            <>
+              Alle Termine {wo} auf <a href={`/maersche/${region.slug}/`}>einer Seite</a> – oder der{' '}
+              <a href="/maersche/">ganze Marschkalender</a>.
+            </>
+          ) : (
+            <>
+              Der <a href="/maersche/">ganze Marschkalender</a> auf einer Seite.
+            </>
+          )}
+        </p>
+        <MarschListe termine={weitere} ebene="h3" />
+      </section>
+    )
+  }
+
+  <KalenderInDerApp titel={`${m.title} vormerken – und bis dahin jeden Schritt zählen.`} />
+
+  <Fragen titel={`${m.title} – häufige Fragen`} fragen={fragen} />
+</MarschpassLayout>
+
+<script>
+  // Die Seite ist statisch und wird nur beim Deploy gebaut – die Tage bis zum Start im Browser nachrechnen.
+  const stempel = document.querySelector<HTMLElement>('[data-start]');
+  if (stempel?.dataset.start) {
+    const heute = new Date().toISOString().slice(0, 10);
+    const tage = Math.round((Date.parse(stempel.dataset.start) - Date.parse(heute)) / 86_400_000);
+    const setze = (sel: string, text: string) => {
+      const el = stempel.querySelector(sel);
+      if (el) el.textContent = text;
+    };
+    setze('[data-oben]', tage > 0 ? 'noch' : 'jetzt');
+    setze('[data-zahl]', tage > 0 ? String(tage) : '·');
+    setze('[data-unten]', tage === 1 ? 'Tag' : tage > 0 ? 'Tage' : 'unterwegs');
+  }
+</script>
+
+<style>
+  .krumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    color: var(--tinte-45);
+  }
+
+  .krumen a {
+    color: var(--tinte-70);
+    text-underline-offset: 3px;
+  }
+
+  .krumen [aria-current] {
+    color: var(--tinte);
+  }
+
+  .held {
+    position: relative;
+    margin-top: clamp(28px, 5vw, 56px);
+    padding-right: clamp(0px, 16vw, 180px);
+  }
+
+  .held__etikett {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tinte-70);
+  }
+
+  .held__titel {
+    margin: 14px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(40px, 7vw, 88px);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+  }
+
+  .held__titel em {
+    font-style: italic;
+    color: var(--glut);
+  }
+
+  .held__text {
+    margin: 18px 0 0;
+    max-width: 620px;
+    font-size: clamp(17px, 2vw, 20px);
+    color: var(--tinte-70);
+  }
+
+  .held__notiz {
+    margin: 10px 0 0;
+    max-width: 620px;
+    color: var(--tinte-70);
+  }
+
+  .stempel {
+    position: absolute;
+    top: 8px;
+    right: 0;
+    width: clamp(92px, 13vw, 150px);
+    aspect-ratio: 1;
+    border: 2px dashed var(--glut);
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    color: var(--glut);
+    transform: rotate(-8deg);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .stempel strong {
+    font-family: var(--f-titel);
+    font-size: clamp(30px, 4.4vw, 48px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-transform: none;
+  }
+
+  @media (max-width: 640px) {
+    .held {
+      padding-right: 0;
+    }
+    .stempel {
+      position: static;
+      margin-top: 22px;
+      width: 96px;
+    }
+  }
+
+  .karte {
+    margin-top: clamp(32px, 6vw, 56px);
+    padding: clamp(20px, 3vw, 32px);
+    border: 1.5px solid var(--tinte);
+    border-radius: 18px;
+  }
+
+  .fakten {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 18px 28px;
+    margin: 0;
+  }
+
+  .fakt dt {
+    color: var(--tinte-45);
+  }
+
+  .fakt dd {
+    margin: 4px 0 0;
+    font-family: var(--f-titel);
+    font-size: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .knopf {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 26px;
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: var(--glut);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .knopf:hover {
+    filter: brightness(1.06);
+  }
+
+  .karte__hinweis {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--tinte-45);
+  }
+
+  .block {
+    margin-top: clamp(48px, 8vw, 84px);
+  }
+
+  .block__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(30px, 4.6vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .block__text {
+    max-width: 560px;
+    margin: 12px 0 22px;
+    color: var(--tinte-70);
+  }
+
+  .block__text a {
+    color: var(--tinte);
+    text-decoration-color: var(--glut);
+    text-underline-offset: 3px;
+  }
+</style>

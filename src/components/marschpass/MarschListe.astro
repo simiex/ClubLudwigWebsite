@@ -14,7 +14,7 @@ import {
   statusLabel,
   type March,
 } from '../../lib/marches';
-import { landName, regionOf } from '../../lib/kalender';
+import { hatTerminSeite, landName, regionOf, terminPfad } from '../../lib/kalender';
 
 interface Props {
   termine: March[];
@@ -123,7 +123,9 @@ const ortZeile = (m: March) => {
                   <p class="etikett eintrag__veranstalter">
                     {eigen ? <span class="eintrag__eigen">Unsere Tour</span> : m.organizer}
                   </p>
-                  <Titel class="eintrag__titel">{m.title}</Titel>
+                  <Titel class="eintrag__titel">
+                    {hatTerminSeite(m) ? <a href={terminPfad(m)}>{m.title}</a> : m.title}
+                  </Titel>
                   <p class="eintrag__ort">
                     <span class="eintrag__format">{FORMAT_LABEL[m.format] ?? m.format}</span>
                     {regionVerlinken && ort.r ? (
@@ -398,6 +400,17 @@ const ortZeile = (m: March) => {
     font-size: 21px;
     line-height: 1.2;
     letter-spacing: -0.01em;
+  }
+
+  .eintrag__titel a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .eintrag__titel a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 4px;
   }
 
   .eintrag__ort {
