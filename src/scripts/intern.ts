@@ -132,6 +132,51 @@ export function initIntern() {
   let stat: Statistik | null = null;
   let sortierung: { feld: keyof Mitglied; ab: boolean } = { feld: 'registriert', ab: true };
 
+  /*
+   * F5 bringt dich dorthin zurück, wo du warst: Scrollposition, Zeitraum,
+   * Sortierung und Suche liegen im sessionStorage des Tabs. Der Browser kann
+   * das nicht selbst – die Seite ist beim Laden noch leer, die Liste kommt
+   * erst nach der Anmeldung. Deshalb stellen wir erst nach dem Zeichnen her.
+   */
+  const ANSICHT = 'club.intern.ansicht';
+  type Ansicht = { tage: number; sortierung: typeof sortierung; suche: string; y: number };
+  const ansichtLesen = (): Partial<Ansicht> => {
+    try {
+      return JSON.parse(sessionStorage.getItem(ANSICHT) ?? '{}');
+    } catch {
+      return {};
+    }
+  };
+  let ansichtBereit = false; // erst nach dem Wiederherstellen speichern, sonst überschreibt y=0 den Merker
+  const ansichtSpeichern = () => {
+    if (!ansichtBereit) return;
+    const suche = root.querySelector<HTMLInputElement>('[data-suche]')?.value ?? '';
+    const alt = ansichtLesen();
+    const y = reiter === 'mitglieder' ? Math.round(scrollY) : (alt.y ?? 0);
+    try {
+      sessionStorage.setItem(ANSICHT, JSON.stringify({ tage, sortierung, suche, y } satisfies Ansicht));
+    } catch {
+      /* privater Modus o. Ä. – dann eben ohne */
+    }
+  };
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  {
+    const a = ansichtLesen();
+    if (typeof a.tage === 'number') tage = a.tage;
+    if (a.sortierung?.feld) sortierung = a.sortierung;
+    const feld = root.querySelector<HTMLInputElement>('[data-suche]');
+    if (feld && typeof a.suche === 'string') feld.value = a.suche;
+    root.querySelectorAll('[data-tage]').forEach((x) =>
+      x.setAttribute('aria-pressed', String(Number((x as HTMLElement).dataset.tage) === tage)),
+    );
+  }
+  let scrollTakt = 0;
+  addEventListener('scroll', () => {
+    cancelAnimationFrame(scrollTakt);
+    scrollTakt = requestAnimationFrame(ansichtSpeichern);
+  }, { passive: true });
+  addEventListener('pagehide', ansichtSpeichern);
+
   const zeige = (name: string) =>
     root.querySelectorAll<HTMLElement>('[data-view]').forEach((v) => (v.hidden = v.dataset.view !== name));
 
@@ -606,6 +651,14 @@ export function initIntern() {
     zeige('app');
     zeichnen();
     await nachrichtenStarten();
+    if (!ansichtBereit) {
+      // Einmal nach dem ersten Zeichnen: dorthin, wo du vor dem Neuladen warst.
+      const y = reiter === 'mitglieder' ? (ansichtLesen().y ?? 0) : 0;
+      requestAnimationFrame(() => {
+        if (y > 0) scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+        ansichtBereit = true;
+      });
+    }
   }
 
   /* ---------- Nachrichten (erst nach geprüftem Admin) ---------- */
@@ -680,15 +733,20 @@ export function initIntern() {
       tage = Number(b.dataset.tage);
       root.querySelectorAll('[data-tage]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       await laden();
+      ansichtSpeichern();
     }),
   );
 
-  root.querySelector('[data-suche]')!.addEventListener('input', tabelle);
+  root.querySelector('[data-suche]')!.addEventListener('input', () => {
+    tabelle();
+    ansichtSpeichern();
+  });
   root.querySelectorAll<HTMLElement>('th[data-sort]').forEach((th) =>
     th.addEventListener('click', () => {
       const feld = th.dataset.sort as keyof Mitglied;
       sortierung = { feld, ab: sortierung.feld === feld ? !sortierung.ab : feld !== 'name' && feld !== 'geworben_von' };
       tabelle();
+      ansichtSpeichern();
     }),
   );
 
