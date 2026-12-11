@@ -8,6 +8,7 @@
  */
 import { getSupabase } from '../lib/supabase';
 import { initNachrichten } from './intern-chat';
+import { initMaersche } from './intern-maersche';
 
 type Tag = { tag: string; neu: number; neu_ios: number; neu_android: number; gesamt: number; aktiv: number };
 type Mitglied = {
@@ -663,18 +664,29 @@ export function initIntern() {
 
   /* ---------- Nachrichten (erst nach geprüftem Admin) ---------- */
   let nachrichten: ReturnType<typeof initNachrichten> | null = null;
-  let reiter: 'mitglieder' | 'nachrichten' = location.hash === '#nachrichten' ? 'nachrichten' : 'mitglieder';
+  let maersche: ReturnType<typeof initMaersche> | null = null;
+  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche' } as const;
+  let reiter: keyof typeof TITEL =
+    location.hash === '#nachrichten' ? 'nachrichten' : location.hash === '#maersche' ? 'maersche' : 'mitglieder';
   function reiterZeigen() {
     root!.querySelectorAll<HTMLElement>('[data-teil]').forEach((t) => (t.hidden = t.dataset.teil !== reiter));
     root!.querySelectorAll<HTMLElement>('[data-nur-mitglieder]').forEach((t) => (t.hidden = reiter !== 'mitglieder'));
     root!.querySelectorAll<HTMLElement>('[data-reiter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === reiter)));
-    root!.querySelector('[data-titel]')!.textContent = reiter === 'nachrichten' ? 'Nachrichten' : 'Mitglieder';
+    root!.querySelector('[data-titel]')!.textContent = TITEL[reiter];
     const etikett = document.querySelector('[data-etikett]');
-    if (etikett) etikett.textContent = reiter === 'nachrichten' ? 'Intern · Nachrichten' : 'Intern · Mitglieder';
+    if (etikett) etikett.textContent = `Intern · ${TITEL[reiter]}`;
     nachrichten?.sichtbar(reiter === 'nachrichten');
+    void maersche?.sichtbar(reiter === 'maersche');
     if (reiter === 'mitglieder' && stand) zeichnen();
   }
   async function nachrichtenStarten() {
+    if (!maersche) {
+      const punkt = root!.querySelector<HTMLElement>('[data-mr-zaehler]')!;
+      maersche = initMaersche(root!.querySelector<HTMLElement>('[data-teil="maersche"]')!, supabase, (n) => {
+        punkt.hidden = n === 0;
+        punkt.textContent = String(n);
+      });
+    }
     if (nachrichten) return;
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
@@ -689,7 +701,7 @@ export function initIntern() {
   root.querySelectorAll<HTMLButtonElement>('[data-reiter]').forEach((b) =>
     b.addEventListener('click', () => {
       reiter = b.dataset.reiter as typeof reiter;
-      history.replaceState(null, '', reiter === 'nachrichten' ? '#nachrichten' : location.pathname);
+      history.replaceState(null, '', reiter === 'mitglieder' ? location.pathname : `#${reiter}`);
       reiterZeigen();
     }),
   );

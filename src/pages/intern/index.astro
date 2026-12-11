@@ -49,6 +49,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
           <div class="zeitraum" role="tablist" aria-label="Bereich">
             <button type="button" role="tab" data-reiter="mitglieder" aria-pressed="true">Mitglieder</button>
             <button type="button" role="tab" data-reiter="nachrichten" aria-pressed="false">Nachrichten <span class="nb-punkt" data-nb-zaehler hidden></span></button>
+            <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
           </div>
           <div class="zeitraum" role="group" aria-label="Zeitraum" data-nur-mitglieder>
             <button type="button" data-tage="30">30 Tage</button>
@@ -78,6 +79,15 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         </section>
       </div>
 
+      <!-- Märsche: Prüfliste und Termin-Korrekturen (src/scripts/intern-maersche.ts) -->
+      <div class="mr" data-teil="maersche" hidden>
+        <h2 class="in__h2" data-mr-korr-kopf hidden>Korrekturen aus dem Club</h2>
+        <div class="mr-liste" data-mr-korrekturen hidden></div>
+        <h2 class="in__h2">Eingetragene Termine <span class="etikett leise" data-mr-anzahl></span></h2>
+        <p class="in__text mr-erkl">Selbst eingetragene Termine aus dem Club. Übernommene stehen danach als „geplant“ im Marschkalender – Strecken, Veranstalter und Anmeldelink trägst du selbst nach.</p>
+        <p class="meldung" data-mr-meldung></p>
+        <div class="mr-liste" data-mr-liste></div>
+      </div>
       <div data-teil="mitglieder">
       <p class="etikett stand" data-stand></p>
 
@@ -946,4 +956,31 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
     color: var(--tinte-45);
     font-size: 14px;
   }
+  /* Märsche – Karten entstehen im Skript, darum :global */
+  .mr { display: grid; gap: 14px; padding: 12px 0 48px; }
+  .mr-erkl { margin: -6px 0 0; max-width: 62ch; }
+  .mr .meldung { margin: 0; min-height: 0; }
+  .mr-liste { display: grid; gap: 12px; margin-bottom: 18px; }
+  .mr :global(.mr-karte) { border: 1.5px solid var(--tinte); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; }
+  .mr :global(.mr-titel) { margin: 0; font-family: var(--f-titel); font-weight: 650; font-size: 20px; letter-spacing: -0.01em; }
+  .mr :global(.mr-etikett) { margin: 0; color: var(--glut); }
+  .mr :global(.mr-zeile) { margin: 0; color: var(--tinte-70); font-size: 14.5px; }
+  .mr :global(.mr-von) { color: var(--tinte-45); }
+  .mr :global(.mr-notiz) { margin: 0; white-space: pre-wrap; font-size: 14.5px; }
+  .mr :global(.mr-vorschlag) { margin: 0; white-space: pre-wrap; padding: 10px 12px; border-left: 3px solid var(--glut); background: color-mix(in srgb, var(--glut) 7%, transparent); }
+  .mr :global(.mr-link) { font-size: 14px; color: var(--glut); word-break: break-all; }
+  .mr :global(.mr-leer) { margin: 0; color: var(--tinte-45); }
+  .mr :global(.mr-knoepfe) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .mr :global(.knopf) { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; border: 2px solid var(--tinte); border-radius: 4px; background: var(--tinte); color: var(--grund); cursor: pointer; }
+  .mr :global(.knopf--leise) { background: transparent; color: var(--tinte); padding: 8px 14px; }
+  .mr :global(.knopf:disabled) { opacity: 0.5; cursor: default; }
+  .mr :global(.mr-form) { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+  .mr :global(.mr-feld) { display: grid; gap: 5px; align-content: start; }
+  .mr :global(.mr-feld .etikett) { color: var(--tinte-45); }
+  .mr :global(.mr-feld--breit), .mr :global(.mr-form .mr-knoepfe), .mr :global(.mr-feld--format) { grid-column: 1 / -1; }
+  .mr :global(.mr-feld input), .mr :global(.mr-feld textarea) { font: inherit; font-size: 15px; padding: 9px 11px; border: 1.5px solid var(--tinte-45); border-radius: 4px; background: transparent; color: var(--tinte); width: 100%; box-sizing: border-box; }
+  .mr :global(.mr-feld input:focus), .mr :global(.mr-feld textarea:focus) { outline: none; border-color: var(--glut); }
+  .mr :global(.mr-formate) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mr :global(.mr-formate button) { font: inherit; font-size: 13.5px; padding: 6px 12px; border: 1.5px solid var(--tinte-45); border-radius: 999px; background: transparent; color: var(--tinte); cursor: pointer; }
+  .mr :global(.mr-formate button[aria-pressed='true']) { background: var(--tinte); border-color: var(--tinte); color: var(--grund); }
 </style>
