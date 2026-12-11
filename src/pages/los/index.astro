@@ -3,7 +3,8 @@
  * /los – Landingpage für Anzeigen (Instagram-Reels, Simon 7.12.2026).
  *
  * Eine Seite, ein Ziel: die App laden. Die Überschrift ist die Aussage aus dem
- * Reel, aus dem jemand kommt – `?v=duell` bzw. `?v=weg` (sonst die allgemeine).
+ * Reel, aus dem jemand kommt – `?v=duell`, `?v=weg` bzw. `?v=winter` (Weihnachts-Reel
+ * „Er wartet unterm Baum.“, mit Lichterkette; Simon 11.12.2026) – sonst die allgemeine.
  * Gesetzt vor dem ersten Zeichnen (html[data-v]), damit nichts springt.
  *
  * Kampagnen ohne Cookie-Banner und ohne Pixel: Die Store-Links bekommen die
@@ -25,22 +26,46 @@ const title = 'Club Ludwig – Schrittduelle, Weggefährten, Tagesliga';
 const description =
   'Die Schritte-App aus Bonn: Duelle mit Chaos-Karten, ein Weggefährte, der mit dir wächst, und jeden Tag eine Liga. Kostenlos für iPhone und Android.';
 const zahl = (n: number) => n.toLocaleString('de-DE');
+
+/* Lichterkette (nur ?v=winter): zwei durchhängende Bögen, Lämpchen darauf in Prozent der Breite. */
+const KETTE_H = 56;
+const bogen = (x0: number, x1: number, t: number) => {
+  const x = x0 + (x1 - x0) * t;
+  const y = 6 + 2 * t * (1 - t) * 64; // quadratische Kurve, Mitte 38
+  return { x, y };
+};
+const LAMPEN_FARBEN = ['gold', 'glut', 'creme', 'rot', 'gold', 'creme', 'glut'];
+const lampen = [0, 1].flatMap((b) =>
+  [0.08, 0.22, 0.36, 0.5, 0.64, 0.78, 0.92].map((t, i) => {
+    const { x, y } = bogen(b * 500, (b + 1) * 500, t);
+    return { links: x / 10, oben: y, farbe: LAMPEN_FARBEN[(i + b * 3) % LAMPEN_FARBEN.length], verzug: ((i * 7 + b * 5) % 11) * 0.31 };
+  }),
+);
 ---
 
 <MarschpassLayout title={title} description={description} noindex>
   <script is:inline slot="head">
     (function () {
       var v = new URLSearchParams(location.search).get('v') || '';
-      document.documentElement.dataset.v = v === 'duell' || v === 'weg' ? v : 'allgemein';
+      document.documentElement.dataset.v = v === 'duell' || v === 'weg' || v === 'winter' ? v : 'allgemein';
     })();
   </script>
 
   <section class="held">
+    <div class="kette nur-winter" aria-hidden="true">
+      <svg class="kette__draht" viewBox={`0 0 1000 ${KETTE_H}`} preserveAspectRatio="none">
+        <path d="M0 6 Q250 70 500 6 Q750 70 1000 6" />
+      </svg>
+      {lampen.map((l) => (
+        <span class={`lampe lampe--${l.farbe}`} style={`left:${l.links}%;top:${l.oben}px;animation-delay:${l.verzug}s`}></span>
+      ))}
+    </div>
     <div class="held__text">
       <p class="etikett held__etikett"><span class="punkt" aria-hidden="true"></span> Club Ludwig · Schritte-App aus Bonn</p>
 
       <h1 class="titel nur-duell">Deine Schritte sind ab heute <em>eine Waffe.</em></h1>
       <h1 class="titel nur-weg">Er wächst nur, <em>wenn du läufst.</em></h1>
+      <h1 class="titel nur-winter">Er wartet <em>unterm Baum.</em></h1>
       <h1 class="titel nur-allgemein">Deine Schritte. <em>Dein Spiel.</em></h1>
 
       <p class="satz nur-duell">
@@ -50,6 +75,11 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
       <p class="satz nur-weg">
         Such dir deinen Weggefährten aus: Glutfuchs, Bachotter, Murmeltier oder Alpendohle. Schritte,
         Tagesziel und Duelle lassen ihn wachsen – fünf Stufen, vom Jungen bis zur Legende.
+      </p>
+      <p class="satz nur-winter">
+        Such dir deinen Weggefährten aus: Glutfuchs, Bachotter, Murmeltier oder Alpendohle. Er läuft mit
+        dir durch den Winter und wächst mit jedem Schritt – und im Kleiderschrank warten Bommelmütze,
+        Rentier und Co.
       </p>
       <p class="satz nur-allgemein">
         Duelle mit Chaos-Karten, ein Weggefährte, der mit dir wächst, und jeden Tag eine Liga. Deine
@@ -90,10 +120,10 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
         <script is:inline>
           (function () {
             var v = document.documentElement.dataset.v;
-            if (v !== 'weg') return;
+            if (v !== 'weg' && v !== 'winter') return;
             var el = document.querySelector('[data-video]');
-            el.poster = '/assets/los/weg.jpg';
-            el.src = '/assets/los/weg.mp4';
+            el.poster = '/assets/los/' + v + '.jpg';
+            el.src = '/assets/los/' + v + '.mp4';
           })();
         </script>
       </div>
@@ -137,7 +167,9 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
 
   <section class="schluss" id="laden">
     <svg class="schluss__sonne" viewBox="0 0 1200 1200" aria-hidden="true"><path d={SUN_PATH} /></svg>
-    <h2 class="schluss__titel">Kostenlos. Für iPhone <em>und Android.</em></h2>
+    <h2 class="schluss__titel nur-winter-aus">Kostenlos. Für iPhone <em>und Android.</em></h2>
+    <h2 class="schluss__titel nur-winter">Lauf mit ihm <em>durch den Winter.</em></h2>
+    <p class="schluss__satz nur-winter">Kostenlos für iPhone und Android.</p>
     <p class="schluss__satz">Zählt von selbst über Apple Health oder Health Connect – auch mit Garmin, Samsung Health und Co.</p>
     <Fahrkarten />
   </section>
@@ -207,13 +239,97 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
   /* ---------- Varianten ---------- */
   .nur-duell,
   .nur-weg,
+  .nur-winter,
   .nur-allgemein {
     display: none;
   }
   :global(html[data-v='duell']) .nur-duell,
   :global(html[data-v='weg']) .nur-weg,
+  :global(html[data-v='winter']) .nur-winter,
   :global(html[data-v='allgemein']) .nur-allgemein {
     display: block;
+  }
+  :global(html[data-v='winter']) .nur-winter-aus {
+    display: none;
+  }
+
+  /* ---------- Winter (?v=winter): Lichterkette, Gold statt Glut im Titel ---------- */
+  :global(html[data-v='winter']) .held {
+    position: relative;
+    padding-top: calc(clamp(28px, 6vw, 64px) + 34px);
+  }
+  :global(html[data-v='winter']) .titel em,
+  :global(html[data-v='winter']) .schluss__titel em {
+    color: var(--gold);
+  }
+  :global(html[data-v='winter']) .punkt {
+    background: var(--gold);
+  }
+
+  .kette {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 64px;
+    pointer-events: none;
+  }
+  :global(html[data-v='winter']) .kette {
+    display: block;
+  }
+
+  .kette__draht {
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 56px;
+    overflow: visible;
+  }
+
+  .kette__draht path {
+    fill: none;
+    stroke: var(--tinte-45);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .lampe {
+    position: absolute;
+    width: 9px;
+    height: 13px;
+    margin: 1px 0 0 -4.5px;
+    border-radius: 50% 50% 48% 48% / 40% 40% 60% 60%;
+    background: var(--farbe);
+    box-shadow: 0 0 10px 2px var(--schein);
+    animation: funkeln 3.4s ease-in-out infinite;
+  }
+
+  .lampe::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: -3px;
+    height: 4px;
+    border-radius: 1px;
+    background: var(--tinte-70);
+  }
+
+  .lampe--gold {
+    --farbe: #f3c45f;
+    --schein: rgba(243, 196, 95, 0.55);
+  }
+  .lampe--glut {
+    --farbe: #ee7440;
+    --schein: rgba(238, 116, 64, 0.5);
+  }
+  .lampe--creme {
+    --farbe: #fff1cf;
+    --schein: rgba(255, 236, 190, 0.6);
+  }
+  .lampe--rot {
+    --farbe: #d2463a;
+    --schein: rgba(210, 70, 58, 0.45);
   }
 
   /* Knöpfe nur am Telefon, und nur der eigenen Plattform. */
@@ -562,6 +678,17 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
     }
   }
 
+  @keyframes funkeln {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 0.55;
+      box-shadow: 0 0 4px 0 var(--schein);
+    }
+  }
+
   @keyframes puls {
     50% {
       opacity: 0.35;
@@ -583,6 +710,7 @@ const zahl = (n: number) => n.toLocaleString('de-DE');
     }
 
     .punkt,
+    .lampe,
     .schluss__sonne {
       animation: none;
     }
