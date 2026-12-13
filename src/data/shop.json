@@ -18,5 +18,45 @@
   },
   "telefon": false,
   "agb_haken": false,
-  "produkte": []
+  "produkte": [
+    {
+      "id": "camp-cap",
+      "name": "Club Ludwig Camp Cap",
+      "kurz": "Leichte Laufcap mit Stick vorn und der Club-Sonne im Nacken.",
+      "beschreibung": [
+        "Für die langen Tage draußen: Die Camp Cap ist leicht und atmungsaktiv, damit es auch auf der zweiten Hälfte der Strecke luftig bleibt. Der flache Schirm hält dir die Sonne aus dem Gesicht.",
+        "Vorn steht „club ludwig“ mit der Sonne dazwischen, im Nacken sitzt die Club-Sonne allein – beides gestickt, nicht gedruckt. Wer hinter dir läuft, sieht gleich, zu welchem Club du gehörst."
+      ],
+      "details": [
+        "Atmungsaktive Laufcap im Camp-Schnitt mit fünf Feldern",
+        "Leichtes Ripstop-Gewebe, flacher Schirm",
+        "Vorn „club ludwig“ gestickt, hinten die Club-Sonne gestickt",
+        "One Size – hinten mit Gurt und Steckschnalle verstellbar"
+      ],
+      "preis": 2295,
+      "bilder": [
+        "/shop/camp-cap/schwarz-vorn.jpg",
+        "/shop/camp-cap/schwarz-hinten.jpg"
+      ],
+      "optionen": [
+        {
+          "name": "Farbe",
+          "werte": [
+            "Schwarz"
+          ],
+          "muster": {
+            "Schwarz": "#1d1d1b"
+          }
+        },
+        {
+          "name": "Größe",
+          "werte": [
+            "One Size"
+          ]
+        }
+      ],
+      "neu": true,
+      "tapstitch": "Camp Cap Schwarz – Stick vorn „club ludwig“, Sonne hinten"
+    }
+  ]
 }
