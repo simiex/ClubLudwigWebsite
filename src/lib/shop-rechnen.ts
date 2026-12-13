@@ -37,6 +37,8 @@ export type Produkt = {
   neu?: boolean;
   /** Größentabelle: Kopf und Zeilen, z. B. [["S","50","70"], …]. */
   groessen?: { kopf: string[]; zeilen: string[][] };
+  /** Kurzer Hinweis unter der Größenwahl, z. B. „Fällt kurz aus – lieber eine Größe größer.“ */
+  groessen_hinweis?: string;
   /** Nur für dich: wie das Stück in Tapstitch heißt (steht in /intern/#shop). */
   tapstitch?: string;
 };

@@ -20,6 +20,50 @@
   "agb_haken": false,
   "produkte": [
     {
+      "id": "logo-hoodie",
+      "name": "Club Ludwig Logo Hoodie",
+      "kurz": "Schwerer Fleece-Hoodie, weit geschnitten. Das Logo auf der Brust, die Sonne im Nacken.",
+      "beschreibung": [
+        "Für den kalten Morgen am Start, die Pause am Gipfel und den Abend danach: ein schwerer Hoodie mit 345 g/m², innen weich angeraut. Der Boxy Fit ist weit und etwas kürzer geschnitten – bequem über dem Laufshirt und über allem anderen.",
+        "Vorn steht schlicht „club ludwig“ mit der Sonne dazwischen, hinten im Nacken sitzt die Club-Sonne allein. Mehr braucht es nicht, damit man sich am Start erkennt."
+      ],
+      "details": [
+        "Schwerer Fleece-Hoodie, 345 g/m², innen angeraut",
+        "Boxy Fit, unisex – weit und etwas kürzer geschnitten",
+        "Kapuze, Kängurutasche, gerippte Bündchen und Saum",
+        "Vorn „club ludwig“, im Nacken die Club-Sonne"
+      ],
+      "preis": 3995,
+      "bilder": [
+        "/shop/logo-hoodie/schwarz-vorn.jpg",
+        "/shop/logo-hoodie/schwarz-hinten.jpg"
+      ],
+      "optionen": [
+        {
+          "name": "Farbe",
+          "werte": [
+            "Schwarz"
+          ],
+          "muster": {
+            "Schwarz": "#1d1d1b"
+          }
+        },
+        {
+          "name": "Größe",
+          "werte": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL"
+          ]
+        }
+      ],
+      "groessen_hinweis": "Der Boxy Fit fällt etwas kurz aus – wer es länger mag, nimmt eine Größe größer.",
+      "neu": true,
+      "tapstitch": "Essential Oversized Boxy Fit Fleece Hoodie (RW0041-P001-V4), Schwarz – Logo vorn, Sonne im Nacken"
+    },
+    {
       "id": "camp-cap",
       "name": "Club Ludwig Camp Cap",
       "kurz": "Leichte Laufcap mit Stick vorn und der Club-Sonne im Nacken.",

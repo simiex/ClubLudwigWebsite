@@ -99,6 +99,7 @@ const strukturiert = {
                 ),
               )}
             </div>
+            {o.name === 'Größe' && p.groessen_hinweis && <p class="pd-hinweis">{p.groessen_hinweis}</p>}
           </fieldset>
         ))
       }
@@ -271,6 +272,12 @@ const strukturiert = {
 
   .pd-steuer a {
     color: var(--tinte-70);
+  }
+
+  .pd-hinweis {
+    margin: 10px 0 0;
+    color: var(--tinte-45);
+    font-size: 14px;
   }
 
   .pd-option {

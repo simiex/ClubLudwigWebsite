@@ -76,6 +76,9 @@ in der nächsten Mail. Die Hülle beim Umbauen behalten.
 - `tapstitch` sieht nur du in /intern, nie die Kundschaft.
 - Ausblenden ohne Löschen: `"aktiv": false`.
 - Ausverkauft: ein Wert (`"XXL"`) oder eine Kombination (`"XXL / Natur"`).
+- `groessen_hinweis`: ein Satz unter der Größenwahl (z. B. „Fällt kurz aus – lieber eine Größe größer.“).
+- Bilder werden im Shop im Hochformat 4:5 gezeigt und sonst seitlich beschnitten. Quadratische Mockups
+  oben und unten im Hintergrund verlängern (so beim Logo Hoodie).
 
 3. Versand oben in `versand`: `preis` und `frei_ab` (Cent, `null` = nie frei), Lieferzeit
    `tage_min`/`tage_max`, `laender` (ISO-Codes). Die Länder stehen dann von selbst in der Kasse,
