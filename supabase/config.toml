@@ -13,3 +13,9 @@ verify_jwt = false
 # Versand: nur mit Service-Role-Key (Cron und Admin).
 [functions.newsletter-weekly]
 verify_jwt = true
+
+# Shop (Simon, 13.12.2026): eine Function mit vier Wegen, jeder prüft selbst –
+# kasse und widerruf sind öffentlich, stripe prüft Stripes Signatur,
+# intern lässt die Datenbank die Admin-Anmeldung prüfen.
+[functions.shop]
+verify_jwt = false

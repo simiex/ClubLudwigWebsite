@@ -1,0 +1,661 @@
+---
+/**
+ * Rahmen aller Shopseiten: Marschpass-Seite mit Warenkorb-Knopf im Kopf, der
+ * Warenkorb-Schublade und den Pflichtlinks im Fuß (AGB, Widerruf, Versand,
+ * „Vertrag widerrufen“). Der Katalog liegt als JSON in der Seite, das Skript
+ * src/scripts/shop.ts liest ihn – kein Abruf beim Öffnen.
+ */
+import MarschpassLayout from './MarschpassLayout.astro';
+import { fuerBrowser, katalog, euro } from '../lib/shop';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  bild?: string;
+}
+
+const { title, description, noindex = false, bild } = Astro.props;
+const daten = JSON.stringify(fuerBrowser());
+const freiAb = katalog.versand.frei_ab;
+---
+
+<MarschpassLayout title={title} description={description} aktiv="shop" noindex={noindex} bild={bild}>
+  <slot name="head" slot="head" />
+
+  <button class="korb-knopf" type="button" slot="kopf" data-korb-auf aria-label="Warenkorb öffnen">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 8.5h14l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8.5Z" />
+      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
+    </svg>
+    <span class="korb-knopf__zahl" data-korb-zahl hidden>0</span>
+  </button>
+
+  <slot />
+
+  <div class="korb" data-korb hidden>
+    <div class="korb__grund" data-korb-zu></div>
+    <aside class="korb__blatt" role="dialog" aria-modal="true" aria-labelledby="korb-titel">
+      <header class="korb__kopf">
+        <p class="etikett korb__etikett">Club Ludwig · Shop</p>
+        <h2 id="korb-titel" class="korb__titel">Warenkorb</h2>
+        <button class="korb__zu" type="button" data-korb-zu aria-label="Warenkorb schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </header>
+
+      <div class="korb__leer" data-korb-leer>
+        <p class="korb__leer-titel">Noch leer.</p>
+        <p>Such dir etwas für den nächsten Marsch aus.</p>
+        <a class="knopf knopf--leise" href="/shop/#stuecke" data-korb-zu>Zum Shop</a>
+      </div>
+
+      <ul class="korb__liste" data-korb-liste></ul>
+
+      <footer class="korb__fuss" data-korb-fuss hidden>
+        {
+          freiAb != null && (
+            <div class="korb__frei" data-korb-frei>
+              <p class="etikett" data-korb-frei-text>Ab {euro(freiAb)} versandfrei</p>
+              <div class="korb__frei-spur"><span data-korb-frei-balken></span></div>
+            </div>
+          )
+        }
+        <dl class="korb__summen">
+          <div><dt>Zwischensumme</dt><dd data-korb-zwischen>0,00 €</dd></div>
+          <div><dt>Versand</dt><dd data-korb-versand>0,00 €</dd></div>
+          <div class="korb__gesamt"><dt>Gesamt</dt><dd data-korb-gesamt>0,00 €</dd></div>
+        </dl>
+        <p class="korb__steuer">{katalog.steuer} Gutscheincode? Den gibst du an der Kasse ein.</p>
+        <button class="knopf knopf--voll" type="button" data-kasse>
+          <span>Zur Kasse</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+        </button>
+        <p class="meldung" data-korb-meldung role="alert"></p>
+        <p class="korb__klein">
+          Sicher bezahlen bei Stripe – mit Karte, Apple Pay, Google Pay und weiteren Wegen. Es gelten
+          unsere <a href="/agb/">AGB</a> und die <a href="/widerruf/">Widerrufsbelehrung</a>.
+        </p>
+      </footer>
+    </aside>
+  </div>
+
+  <div class="shop-toast" data-shop-toast role="status" aria-live="polite" hidden></div>
+
+  <script is:inline type="application/json" id="shop-katalog" set:html={daten} />
+</MarschpassLayout>
+
+<script>
+  import { initShop } from '../scripts/shop';
+
+  initShop();
+</script>
+
+<style is:global>
+  /* ---------- Bauteile, die alle Shopseiten teilen ---------- */
+  .knopf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font: inherit;
+    font-weight: 650;
+    font-size: 16px;
+    padding: 14px 22px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 4px;
+    background: var(--tinte);
+    color: var(--grund);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background 0.15s,
+      border-color 0.15s,
+      transform 0.15s;
+  }
+
+  .knopf svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .knopf:hover,
+  .knopf:focus-visible {
+    background: var(--glut);
+    border-color: var(--glut);
+  }
+
+  .knopf:active {
+    transform: translateY(1px);
+  }
+
+  .knopf:disabled {
+    opacity: 0.5;
+    cursor: default;
+    background: var(--tinte);
+    border-color: var(--tinte);
+  }
+
+  .knopf--voll {
+    width: 100%;
+  }
+
+  .knopf--leise {
+    background: transparent;
+    color: var(--tinte);
+    font-size: 15px;
+    padding: 10px 16px;
+  }
+
+  .knopf--leise:hover,
+  .knopf--leise:focus-visible {
+    background: transparent;
+    border-color: var(--glut);
+    color: var(--glut);
+  }
+
+  .meldung {
+    min-height: 1.2em;
+    margin: 10px 0 0;
+    color: var(--glut);
+    font-size: 15px;
+  }
+
+  .meldung:empty {
+    display: none;
+  }
+
+  /* Mengenregler (Warenkorb und Produktseite) */
+  .menge {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--tinte-45);
+    border-radius: 4px;
+  }
+
+  .menge button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinte);
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .menge button:disabled {
+    color: var(--tinte-14);
+    cursor: default;
+  }
+
+  .menge__wert {
+    min-width: 26px;
+    text-align: center;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .menge--gross {
+    border-color: var(--tinte);
+  }
+
+  .menge--gross button {
+    width: 44px;
+    height: 50px;
+  }
+
+  /* Runder, gestrichelter Stempel – wie die Zielstempel in der App. */
+  .stempel {
+    display: inline-grid;
+    place-items: center;
+    padding: 6px 10px;
+    border: 1.5px dashed currentColor;
+    border-radius: 999px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--glut);
+    background: var(--flaeche);
+    transform: rotate(-6deg);
+  }
+
+  /* ---------- Rechtstexte (AGB, Widerruf, Versand) ---------- */
+  .rechtstext {
+    max-width: 760px;
+    padding: 40px 0 0;
+  }
+
+  .rechtstext h1 {
+    margin: 10px 0 8px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(34px, 6vw, 52px);
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+
+  .rechtstext h2 {
+    margin: 36px 0 8px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 22px;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .rechtstext h3 {
+    margin: 22px 0 6px;
+    font-size: 17px;
+  }
+
+  .rechtstext p,
+  .rechtstext li {
+    color: var(--tinte-70);
+  }
+
+  .rechtstext a {
+    color: var(--tinte);
+    text-decoration: underline;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 3px;
+  }
+
+  .rechtstext .stand {
+    color: var(--tinte-45);
+  }
+
+  .rechtstext .kasten {
+    margin: 18px 0;
+    padding: 18px 20px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    background: var(--flaeche);
+  }
+
+  .rechtstext .kasten p {
+    margin: 0 0 8px;
+  }
+
+  .rechtstext .kasten p:last-child {
+    margin-bottom: 0;
+  }
+</style>
+
+<style>
+  /* ---------- Knopf im Kopf ---------- */
+  .korb-knopf {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: -6px -6px -6px 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tinte);
+    cursor: pointer;
+  }
+
+  .korb-knopf svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .korb-knopf:hover,
+  .korb-knopf:focus-visible {
+    color: var(--glut);
+  }
+
+  .korb-knopf__zahl {
+    position: absolute;
+    top: 3px;
+    right: 1px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--glut);
+    color: #fff8ef;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  .korb-knopf.hupf .korb-knopf__zahl {
+    animation: hupf 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  @keyframes hupf {
+    0% {
+      transform: scale(0.4);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* ---------- Schublade ---------- */
+  .korb {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+  }
+
+  .korb__grund {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 20, 18, 0.42);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .korb__blatt {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100%);
+    display: flex;
+    flex-direction: column;
+    background: var(--grund);
+    border-left: 1.5px solid var(--tinte);
+    transform: translateX(104%);
+    transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    padding: max(18px, env(safe-area-inset-top)) 22px 0;
+  }
+
+  .korb.offen .korb__grund {
+    opacity: 1;
+  }
+
+  .korb.offen .korb__blatt {
+    transform: none;
+  }
+
+  .korb__kopf {
+    position: relative;
+    padding: 6px 0 16px;
+    border-bottom: 1.5px solid var(--tinte);
+  }
+
+  .korb__etikett {
+    margin: 0 0 4px;
+    color: var(--glut);
+  }
+
+  .korb__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .korb__zu {
+    position: absolute;
+    top: 4px;
+    right: -8px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--tinte);
+    cursor: pointer;
+  }
+
+  .korb__zu svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .korb__leer {
+    padding: 36px 0;
+    color: var(--tinte-70);
+  }
+
+  .korb__leer[hidden] {
+    display: none;
+  }
+
+  .korb__leer-titel {
+    margin: 0 0 4px;
+    font-family: var(--f-titel);
+    font-size: 24px;
+    color: var(--tinte);
+  }
+
+  .korb__leer .knopf {
+    margin-top: 12px;
+  }
+
+  .korb__liste {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+  }
+
+  .korb__liste :global(li) {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--tinte-14);
+  }
+
+  .korb__liste :global(.kp-bild) {
+    width: 72px;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--flaeche2);
+    display: block;
+  }
+
+  .korb__liste :global(.kp-name) {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 17px;
+    line-height: 1.2;
+  }
+
+  .korb__liste :global(.kp-name a) {
+    text-decoration: none;
+  }
+
+  .korb__liste :global(.kp-variante) {
+    margin: 3px 0 10px;
+    color: var(--tinte-70);
+    font-size: 14px;
+  }
+
+  .korb__liste :global(.kp-preis) {
+    margin: 0;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 14px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .korb__liste :global(.kp-weg) {
+    display: block;
+    margin: 8px 0 0 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tinte-45);
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .korb__liste :global(.kp-weg:hover) {
+    color: var(--glut);
+  }
+
+  .korb__fuss {
+    padding: 14px 0 max(20px, env(safe-area-inset-bottom));
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .korb__fuss[hidden] {
+    display: none;
+  }
+
+  .korb__frei {
+    margin: 0 0 14px;
+  }
+
+  .korb__frei .etikett {
+    margin: 0 0 7px;
+    color: var(--tinte-70);
+  }
+
+  .korb__frei-spur {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--tinte-08);
+    overflow: hidden;
+  }
+
+  .korb__frei-spur span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--glut);
+    transition: width 0.4s;
+  }
+
+  .korb__frei.voll .korb__frei-spur span {
+    background: var(--wald);
+  }
+
+  .korb__summen {
+    margin: 0;
+  }
+
+  .korb__summen div {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    color: var(--tinte-70);
+  }
+
+  .korb__summen dt,
+  .korb__summen dd {
+    margin: 0;
+  }
+
+  .korb__summen dd {
+    font-family: var(--f-mono);
+    font-weight: 500;
+  }
+
+  .korb__summen .korb__gesamt {
+    margin-top: 6px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--tinte-45);
+    color: var(--tinte);
+    font-weight: 650;
+  }
+
+  .korb__summen .korb__gesamt dd {
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  .korb__steuer {
+    margin: 6px 0 14px;
+    color: var(--tinte-45);
+    font-size: 13px;
+  }
+
+  .korb__klein {
+    margin: 12px 0 0;
+    color: var(--tinte-45);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .korb__klein a {
+    color: var(--tinte-70);
+  }
+
+  /* ---------- Hinweis nach „In den Warenkorb“ ---------- */
+  .shop-toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    z-index: 40;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    padding: 12px 18px;
+    border-radius: 4px;
+    background: var(--tinte);
+    color: var(--grund);
+    font-size: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+    white-space: nowrap;
+  }
+
+  .shop-toast.da {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .shop-toast :global(button) {
+    margin-left: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .korb__blatt,
+    .korb__grund,
+    .shop-toast {
+      transition: none;
+    }
+  }
+</style>

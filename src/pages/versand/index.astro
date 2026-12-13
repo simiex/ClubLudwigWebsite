@@ -1,0 +1,49 @@
+---
+/** Versand & Zahlung – Zahlen aus src/data/shop.json. */
+import ShopLayout from '../../layouts/ShopLayout.astro';
+import { euro, katalog } from '../../lib/shop';
+import { anbieter, laenderText, RECHT_STAND } from '../../lib/recht';
+
+const v = katalog.versand;
+---
+
+<ShopLayout title="Versand & Zahlung – Club Ludwig" description="Versandkosten, Lieferzeit und Zahlungswege im Club-Ludwig-Shop.">
+  <article class="rechtstext">
+    <p class="etikett" style="color: var(--glut)">Shop · Rechtliches</p>
+    <h1>Versand &amp; Zahlung</h1>
+
+    <h2>Wohin wir liefern</h2>
+    <p>Wir liefern nach {laenderText()}.</p>
+
+    <h2>Versandkosten</h2>
+    <div class="kasten">
+      <p><strong>{euro(v.preis)}</strong> je Bestellung, egal wie viele Stücke.</p>
+      {v.frei_ab != null && <p><strong>Kostenlos</strong> ab einem Warenwert von {euro(v.frei_ab)}.</p>}
+    </div>
+    <p>Die Versandkosten siehst du im Warenkorb und an der Kasse, bevor du bestellst. {katalog.steuer}</p>
+
+    <h2>Lieferzeit</h2>
+    <p>
+      Jedes Stück wird erst nach deiner Bestellung von unserem Produktionspartner für dich gedruckt bzw.
+      bestickt und dann verschickt. Die Lieferzeit beträgt {v.tage_min}–{v.tage_max} Werktage ab Zahlungseingang.
+      Bestellst du mehrere Stücke, können sie in getrennten Paketen ankommen – ohne Mehrkosten für dich.
+    </p>
+
+    <h2>Bezahlen</h2>
+    <p>
+      Bezahlt wird sicher über Stripe (Stripe Payments Europe, Ltd., Dublin). Je nach Gerät und Land stehen dir
+      dort unter anderem Kredit- und Debitkarte, Apple Pay und Google Pay zur Verfügung; welche Wege es genau
+      sind, siehst du an der Kasse. Der Betrag wird mit der Bestellung fällig. Deine Kartendaten sehen wir nie –
+      sie gehen direkt an Stripe.
+    </p>
+    <p>Einen Gutscheincode gibst du an der Kasse ein.</p>
+
+    <h2>Rücksendung</h2>
+    <p>
+      Du hast 14 Tage Widerrufsrecht – am schnellsten über <a href="/shop/widerrufen/">„Vertrag widerrufen“</a>.
+      Zurück geht die Ware an {anbieter.name}, {anbieter.strasse}, {anbieter.ort}. Alles Weitere steht in der
+      <a href="/widerruf/">Widerrufsbelehrung</a>.
+    </p>
+    <p class="stand">Stand: {RECHT_STAND}</p>
+  </article>
+</ShopLayout>

@@ -1,0 +1,22 @@
+{
+  "$hinweis": "Shop – Produkte und Versand. Preise in Cent, inkl. MwSt. Der Server (Edge Function shop, Weg kasse) liest genau diese Datei über /shop/katalog.json – was hier steht, kostet an der Kasse genau so viel. Anleitung: SHOP.md.",
+  "steuer": "Alle Preise inkl. 19 % MwSt.",
+  "lieferzeit": "Jedes Stück wird erst nach deiner Bestellung gedruckt bzw. bestickt. Lieferung in 7–14 Werktagen.",
+  "versand": {
+    "name": "Versand",
+    "preis": 495,
+    "frei_ab": 7500,
+    "tage_min": 7,
+    "tage_max": 14,
+    "laender": [
+      "DE",
+      "AT",
+      "NL",
+      "BE",
+      "LU"
+    ]
+  },
+  "telefon": false,
+  "agb_haken": false,
+  "produkte": []
+}

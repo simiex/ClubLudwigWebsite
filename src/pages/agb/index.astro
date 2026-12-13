@@ -1,0 +1,113 @@
+---
+/**
+ * AGB des Shops (Simon, 13.12.2026). Entwurf nach gängigem Muster für einen
+ * kleinen Shop mit Fertigung auf Bestellung und Zahlung über Stripe – vor dem
+ * ersten Verkauf von einer Rechtsberatung gegenlesen lassen (SHOP.md).
+ */
+import ShopLayout from '../../layouts/ShopLayout.astro';
+import { euro, katalog } from '../../lib/shop';
+import { anbieter, laenderText, RECHT_STAND } from '../../lib/recht';
+
+const v = katalog.versand;
+---
+
+<ShopLayout title="AGB – Club Ludwig" description="Allgemeine Geschäftsbedingungen des Club-Ludwig-Shops.">
+  <article class="rechtstext">
+    <p class="etikett" style="color: var(--glut)">Shop · Rechtliches</p>
+    <h1>Allgemeine Geschäfts&shy;bedingungen</h1>
+    <p class="stand">für den Shop unter clubludwig.app/shop</p>
+
+    <h2>1. Geltungsbereich und Anbieter</h2>
+    <p>
+      Diese Bedingungen gelten für alle Bestellungen im Shop unter clubludwig.app/shop. Dein Vertragspartner ist
+      {anbieter.name}, {anbieter.strasse}, {anbieter.ort}, E-Mail:
+      <a href={`mailto:${anbieter.email}`}>{anbieter.email}</a>{anbieter.ustId && <>, USt-IdNr. {anbieter.ustId}</>}
+      („wir“). Abweichende Bedingungen gelten nicht.
+    </p>
+
+    <h2>2. Vertragsschluss</h2>
+    <p>
+      Die Darstellung der Produkte im Shop ist noch kein verbindliches Angebot. Du legst Stücke in den
+      Warenkorb und gehst über „Zur Kasse“ zu unserem Zahlungsdienstleister Stripe. Dort gibst du deine
+      E-Mail-Adresse, Lieferadresse und Zahlart an und siehst vor dem Absenden noch einmal alle Stücke, Preise und
+      Versandkosten. Bis dahin kannst du alles korrigieren oder den Vorgang abbrechen – über den Zurück-Link
+      kommst du jederzeit in den Warenkorb zurück.
+    </p>
+    <p>
+      Mit dem Klick auf „Bezahlen“ gibst du ein verbindliches Angebot zum Kauf ab. Wir bestätigen den Eingang
+      deiner Bestellung unmittelbar per E-Mail; mit dieser E-Mail nehmen wir dein Angebot an und der Vertrag kommt
+      zustande. Vertragssprache ist Deutsch.
+    </p>
+
+    <h2>3. Preise und Versandkosten</h2>
+    <p>
+      Alle Preise sind Endpreise in Euro. {katalog.steuer} Dazu kommen Versandkosten von {euro(v.preis)} je
+      Bestellung{v.frei_ab != null && <>, ab einem Warenwert von {euro(v.frei_ab)} versenden wir kostenlos</>}.
+      Einzelheiten stehen unter <a href="/versand/">Versand &amp; Zahlung</a>.
+    </p>
+
+    <h2>4. Zahlung</h2>
+    <p>
+      Du bezahlst über Stripe (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland) mit
+      einer der dort angebotenen Zahlarten. Der Betrag wird mit der Bestellung fällig. Wird eine Zahlung nicht
+      ausgeführt oder zurückgebucht, fertigen wir die Bestellung nicht bzw. nicht weiter.
+    </p>
+
+    <h2>5. Fertigung und Lieferung</h2>
+    <p>
+      Unsere Stücke werden erst nach deiner Bestellung von einem Produktionspartner für dich gefertigt (Druck
+      bzw. Stickerei) und von dort verschickt. Wir liefern nach {laenderText()}. Die Lieferzeit beträgt
+      {v.tage_min}–{v.tage_max} Werktage ab Zahlungseingang. Teillieferungen sind möglich, soweit sie dir zumutbar
+      sind; Mehrkosten entstehen dir dadurch nicht.
+    </p>
+    <p>
+      Ist ein Stück nicht lieferbar, informieren wir dich sofort und erstatten bereits gezahlte Beträge
+      unverzüglich.
+    </p>
+
+    <h2>6. Eigentumsvorbehalt</h2>
+    <p>Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.</p>
+
+    <h2>7. Widerrufsrecht</h2>
+    <p>
+      Als Verbraucher hast du ein Widerrufsrecht von 14 Tagen. Alles dazu steht in der
+      <a href="/widerruf/">Widerrufsbelehrung</a>; widerrufen kannst du jederzeit über
+      <a href="/shop/widerrufen/">„Vertrag widerrufen“</a>.
+    </p>
+
+    <h2>8. Gewährleistung</h2>
+    <p>
+      Es gilt das gesetzliche Mängelhaftungsrecht. Druck und Stickerei werden für jedes Stück einzeln gefertigt;
+      Farben können auf Bildschirmen leicht anders wirken als auf dem Stoff. Kommt etwas beschädigt oder fehlerhaft
+      bei dir an, schreib uns bitte mit einem Foto an <a href={`mailto:${anbieter.email}`}>{anbieter.email}</a> –
+      wir kümmern uns um Ersatz oder Erstattung. Deine gesetzlichen Rechte bleiben davon unberührt.
+    </p>
+
+    <h2>9. Transportschäden</h2>
+    <p>
+      Siehst du beim Auspacken einen Transportschaden, melde ihn bitte möglichst bald bei uns. Das hilft uns
+      gegenüber dem Paketdienst; deine Rechte hängen davon nicht ab.
+    </p>
+
+    <h2>10. Vertragstext</h2>
+    <p>
+      Wir speichern den Vertragstext nicht so, dass du ihn später bei uns abrufen kannst. Alle Angaben deiner
+      Bestellung, diese AGB und die Widerrufsbelehrung im Wortlaut bekommst du mit der
+      Bestellbestätigung per E-Mail. Diese Seite kannst du jederzeit aufrufen, ausdrucken oder speichern.
+    </p>
+
+    <h2>11. Streitbeilegung</h2>
+    <p>
+      Wir sind nicht verpflichtet und nicht bereit, an einem Streitbeilegungsverfahren vor einer
+      Verbraucherschlichtungsstelle teilzunehmen. Schreib uns einfach – wir finden eine Lösung.
+    </p>
+
+    <h2>12. Schlussbestimmungen</h2>
+    <p>
+      Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Bist du Verbraucher,
+      gilt diese Rechtswahl nur, soweit dir dadurch nicht der Schutz zwingender Bestimmungen des Rechts des Staates
+      entzogen wird, in dem du deinen gewöhnlichen Aufenthalt hast.
+    </p>
+    <p class="stand">Stand: {RECHT_STAND}</p>
+  </article>
+</ShopLayout>

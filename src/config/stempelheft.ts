@@ -40,7 +40,7 @@ export const reward = {
   description:
     'Fünf Stempel, ein Shirt. Sammeln kannst du sie beim Mitwandern, über Bestellungen im Shop und über deinen Empfehlungscode.',
   /** Verweis auf den Shop, damit man sieht, worum es geht. */
-  shopUrl: 'https://www.clubludwig.shop',
+  shopUrl: '/shop/',
 } as const;
 
 /**

@@ -20,14 +20,16 @@ interface Props {
   title: string;
   description: string;
   /** Welcher Kopf-Link als aktuelle Seite markiert wird. */
-  aktiv?: 'start' | 'maersche';
+  aktiv?: 'start' | 'maersche' | 'shop';
   /** Interne Seiten gehören nicht in den Suchindex. */
   noindex?: boolean;
+  /** Vorschaubild für Linkvorschauen (Pfad), sonst das allgemeine. */
+  bild?: string;
 }
 
-const { title, description, aktiv, noindex = false } = Astro.props;
+const { title, description, aktiv, noindex = false, bild } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/assets/og-image.png', Astro.site);
+const ogImage = new URL(bild ?? '/assets/og-image.png', Astro.site);
 
 /*
  * Höhenlinien im Hintergrund: zwei Kuppen, je ein paar geschlossene, leicht
@@ -129,7 +131,15 @@ const hoehenlinien = kuppen.flatMap((k) =>
           >
             Marschkalender
           </a>
+          <a
+            class="etikett kopf__link"
+            href="/shop/"
+            aria-current={aktiv === 'shop' ? 'page' : undefined}
+          >
+            Shop
+          </a>
           <span class="etikett kopf__ort">Hiking Club · Bonn</span>
+          <slot name="kopf" />
         </nav>
       </header>
 
@@ -142,10 +152,21 @@ const hoehenlinien = kuppen.flatMap((k) =>
         <nav aria-label="Weitere Seiten">
           <a href="/">App laden</a>
           <a href="/maersche/">Marschkalender</a>
+          <a href="/shop/">Shop</a>
           <a href="/wandern-bonn/">Wandern in Bonn</a>
           <a href="/impressum/">Impressum</a>
           <a href="/datenschutz/">Datenschutz</a>
           <a href="/nutzungsbedingungen/">Nutzungsbedingungen</a>
+          {
+            aktiv === 'shop' && (
+              <>
+                <a href="/agb/">AGB</a>
+                <a href="/widerruf/">Widerrufsbelehrung</a>
+                <a href="/versand/">Versand &amp; Zahlung</a>
+                <a href="/shop/widerrufen/">Vertrag widerrufen</a>
+              </>
+            )
+          }
         </nav>
       </footer>
     </div>
@@ -348,6 +369,17 @@ const hoehenlinien = kuppen.flatMap((k) =>
   @media (max-width: 620px) {
     .kopf__ort {
       display: none;
+    }
+  }
+
+  /* Seit dem Shop stehen drei Dinge rechts – auf schmalen Telefonen enger. */
+  @media (max-width: 420px) {
+    .kopf__nav {
+      gap: 14px;
+    }
+
+    .marke__logo {
+      height: 22px;
     }
   }
 

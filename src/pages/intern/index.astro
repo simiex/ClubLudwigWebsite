@@ -50,6 +50,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
             <button type="button" role="tab" data-reiter="mitglieder" aria-pressed="true">Mitglieder</button>
             <button type="button" role="tab" data-reiter="nachrichten" aria-pressed="false">Nachrichten <span class="nb-punkt" data-nb-zaehler hidden></span></button>
             <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
+            <button type="button" role="tab" data-reiter="shop" aria-pressed="false">Shop <span class="nb-punkt" data-sh-zaehler hidden></span></button>
           </div>
           <div class="zeitraum" role="group" aria-label="Zeitraum" data-nur-mitglieder>
             <button type="button" data-tage="30">30 Tage</button>
@@ -87,6 +88,18 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <p class="in__text mr-erkl">Selbst eingetragene Termine aus dem Club. Übernommene stehen danach als „geplant“ im Marschkalender – Strecken, Veranstalter und Anmeldelink trägst du selbst nach.</p>
         <p class="meldung" data-mr-meldung></p>
         <div class="mr-liste" data-mr-liste></div>
+      </div>
+      <!-- Shop: Bestellungen und Widerrufe (src/scripts/intern-shop.ts, SHOP.md) -->
+      <div class="sh" data-teil="shop" hidden>
+        <h2 class="in__h2" data-sh-wr-kopf hidden>Widerrufe</h2>
+        <div class="sh-liste" data-sh-widerrufe hidden></div>
+        <div class="sh-zeile-kopf">
+          <h2 class="in__h2">Bestellungen <span class="etikett leise" data-sh-anzahl></span></h2>
+          <label class="sh-alle"><input type="checkbox" data-sh-alle /> auch ältere</label>
+        </div>
+        <p class="in__text sh-erkl">Bezahlt heißt: in Tapstitch aufgeben (Adresse und Stücke kopieren), dann „In Tapstitch aufgegeben“. Kommt die Sendungsnummer, „Versendet – Mail schicken“. Erstatten geht in Stripe – der Status folgt von selbst.</p>
+        <p class="meldung" data-sh-meldung></p>
+        <div class="sh-liste" data-sh-liste></div>
       </div>
       <div data-teil="mitglieder">
       <p class="etikett stand" data-stand></p>
@@ -983,4 +996,49 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
   .mr :global(.mr-formate) { display: flex; flex-wrap: wrap; gap: 6px; }
   .mr :global(.mr-formate button) { font: inherit; font-size: 13.5px; padding: 6px 12px; border: 1.5px solid var(--tinte-45); border-radius: 999px; background: transparent; color: var(--tinte); cursor: pointer; }
   .mr :global(.mr-formate button[aria-pressed='true']) { background: var(--tinte); border-color: var(--tinte); color: var(--grund); }
+
+  /* Shop (src/scripts/intern-shop.ts) */
+  .sh { display: grid; gap: 14px; padding: 12px 0 48px; }
+  .sh-erkl { margin: -6px 0 0; max-width: 70ch; }
+  .sh .meldung { margin: 0; min-height: 0; }
+  .sh-zeile-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sh-alle { font-size: 14px; color: var(--tinte-70); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .sh-liste { display: grid; gap: 12px; margin-bottom: 18px; }
+  .sh :global(.sh-karte) { border: 1.5px solid var(--tinte); border-radius: 6px; padding: 16px 18px; display: grid; gap: 8px; }
+  .sh :global(.sh-karte--bezahlt) { border-color: var(--glut); box-shadow: inset 4px 0 0 var(--glut); }
+  .sh :global(.sh-karte--wartet), .sh :global(.sh-karte--fehlgeschlagen), .sh :global(.sh-karte--erstattet), .sh :global(.sh-karte--storniert), .sh :global(.sh-karte--erledigt) { border-color: var(--tinte-45); opacity: 0.75; }
+  .sh :global(.sh-karte--widerruf:not(.sh-karte--erledigt)) { border-color: var(--glut); border-style: dashed; }
+  .sh :global(.sh-kopf) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+  .sh :global(.sh-nummer) { margin: 0; font-family: var(--f-mono); font-weight: 600; font-size: 18px; }
+  .sh :global(.sh-status) { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border: 1.5px solid var(--tinte-45); border-radius: 999px; color: var(--tinte-70); }
+  .sh :global(.sh-status--bezahlt), .sh :global(.sh-status--widerruf) { border-color: var(--glut); color: var(--glut); }
+  .sh :global(.sh-status--versendet) { border-color: var(--wald); color: var(--wald); }
+  .sh :global(.sh-status--test) { border-style: dashed; }
+  .sh :global(.sh-wann) { font-size: 14px; color: var(--tinte-45); }
+  .sh :global(.sh-summe) { margin-left: auto; font-family: var(--f-mono); font-weight: 600; }
+  .sh :global(.sh-posten) { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .sh :global(.sh-posten li) { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 15.5px; }
+  .sh :global(.sh-tap) { font-family: var(--f-mono); font-size: 12.5px; color: var(--tinte-45); }
+  .sh :global(.sh-klein) { margin: 0; font-size: 13.5px; color: var(--tinte-70); }
+  .sh :global(.sh-etikett) { margin: 0 0 4px; color: var(--tinte-45); }
+  .sh :global(.sh-adresse) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 18px; padding: 12px 14px; background: color-mix(in srgb, var(--tinte) 5%, transparent); border-radius: 4px; }
+  .sh :global(.sh-adr) { margin: 0 0 4px; white-space: pre-line; font-size: 15px; }
+  .sh :global(.sh-kopierreihe) { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+  .sh :global(.sh-kopier) { font: inherit; font-size: 13px; padding: 5px 10px; border: 1.5px solid var(--tinte-45); border-radius: 999px; background: transparent; color: var(--tinte); cursor: pointer; }
+  .sh :global(.sh-kopier:hover) { border-color: var(--glut); color: var(--glut); }
+  .sh :global(.sh-felder) { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px 14px; }
+  .sh :global(.sh-feld) { display: grid; gap: 4px; align-content: start; }
+  .sh :global(.sh-feld .etikett) { color: var(--tinte-45); }
+  .sh :global(.sh-feld input), .sh :global(.sh-feld textarea) { font: inherit; font-size: 14.5px; padding: 8px 10px; border: 1.5px solid var(--tinte-45); border-radius: 4px; background: transparent; color: var(--tinte); width: 100%; box-sizing: border-box; }
+  .sh :global(.sh-feld input:focus), .sh :global(.sh-feld textarea:focus) { outline: none; border-color: var(--glut); }
+  .sh :global(.sh-zeile) { margin: 0; font-size: 15px; }
+  .sh :global(.sh-warn) { margin: 0; font-size: 14px; color: var(--glut); font-weight: 600; }
+  .sh :global(.sh-nachricht) { margin: 0; white-space: pre-wrap; padding: 10px 12px; border-left: 3px solid var(--glut); background: color-mix(in srgb, var(--glut) 7%, transparent); }
+  .sh :global(.sh-leer) { margin: 0; color: var(--tinte-45); }
+  .sh :global(.sh-knoepfe) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+  .sh :global(.knopf) { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; border: 2px solid var(--tinte); border-radius: 4px; background: var(--tinte); color: var(--grund); cursor: pointer; }
+  .sh :global(.knopf--leise) { background: transparent; color: var(--tinte); padding: 8px 14px; }
+  .sh :global(.sh-leise) { border-color: var(--tinte-45); color: var(--tinte-70); }
+  .sh :global(.knopf:disabled) { opacity: 0.5; cursor: default; }
+  .sh :global(.sh-stripe) { margin-left: auto; font-size: 14px; color: var(--glut); }
 </style>

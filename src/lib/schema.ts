@@ -3,7 +3,7 @@ import { venues } from '../data/venues';
 
 /** schema.org/Organization – Basisdaten des Clubs. */
 export function organizationSchema(): Record<string, unknown> {
-  const sameAs = [social.instagram, social.strava, social.shop, app.appStore, app.playStore].filter(Boolean);
+  const sameAs = [social.instagram, social.strava, app.appStore, app.playStore].filter(Boolean);
   const email = resolve(contact.email);
 
   const org: Record<string, unknown> = {

@@ -9,6 +9,7 @@
 import { getSupabase } from '../lib/supabase';
 import { initNachrichten } from './intern-chat';
 import { initMaersche } from './intern-maersche';
+import { initShop } from './intern-shop';
 
 type Tag = { tag: string; neu: number; neu_ios: number; neu_android: number; gesamt: number; aktiv: number };
 type Mitglied = {
@@ -665,9 +666,10 @@ export function initIntern() {
   /* ---------- Nachrichten (erst nach geprüftem Admin) ---------- */
   let nachrichten: ReturnType<typeof initNachrichten> | null = null;
   let maersche: ReturnType<typeof initMaersche> | null = null;
-  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche' } as const;
-  let reiter: keyof typeof TITEL =
-    location.hash === '#nachrichten' ? 'nachrichten' : location.hash === '#maersche' ? 'maersche' : 'mitglieder';
+  let shop: ReturnType<typeof initShop> | null = null;
+  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche', shop: 'Shop' } as const;
+  const hashReiter = location.hash.slice(1);
+  let reiter: keyof typeof TITEL = hashReiter in TITEL ? (hashReiter as keyof typeof TITEL) : 'mitglieder';
   function reiterZeigen() {
     root!.querySelectorAll<HTMLElement>('[data-teil]').forEach((t) => (t.hidden = t.dataset.teil !== reiter));
     root!.querySelectorAll<HTMLElement>('[data-nur-mitglieder]').forEach((t) => (t.hidden = reiter !== 'mitglieder'));
@@ -677,12 +679,20 @@ export function initIntern() {
     if (etikett) etikett.textContent = `Intern · ${TITEL[reiter]}`;
     nachrichten?.sichtbar(reiter === 'nachrichten');
     void maersche?.sichtbar(reiter === 'maersche');
+    void shop?.sichtbar(reiter === 'shop');
     if (reiter === 'mitglieder' && stand) zeichnen();
   }
   async function nachrichtenStarten() {
     if (!maersche) {
       const punkt = root!.querySelector<HTMLElement>('[data-mr-zaehler]')!;
       maersche = initMaersche(root!.querySelector<HTMLElement>('[data-teil="maersche"]')!, supabase, (n) => {
+        punkt.hidden = n === 0;
+        punkt.textContent = String(n);
+      });
+    }
+    if (!shop) {
+      const punkt = root!.querySelector<HTMLElement>('[data-sh-zaehler]')!;
+      shop = initShop(root!.querySelector<HTMLElement>('[data-teil="shop"]')!, supabase, (n) => {
         punkt.hidden = n === 0;
         punkt.textContent = String(n);
       });

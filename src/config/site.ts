@@ -39,7 +39,7 @@ export type Todo = typeof TODO_REQUIRED;
  * geschrieben.
  *
  * NICHT BETROFFEN
- * clubludwig.shop hat einen eigenen Vertrag und liegt bei Shopify.
+ * clubludwig.shop (Shopify) ist seit 2026 aus; der Shop liegt unter /shop/ (SHOP.md).
  * `de.clubludwig.app` in der App ist die Bundle-ID, keine Adresse – wer die
  * ändert, veröffentlicht eine andere App.
  *
@@ -134,15 +134,14 @@ export const contact = {
 export const social = {
   instagram: 'https://www.instagram.com/clubludwig/',
   strava: 'https://strava.app.link/ecgsqmoG84b',
-  /** Shop – auf der USC-Partnerseite als offizielle Webseite hinterlegt. */
-  shop: 'https://www.clubludwig.shop',
+  /** Eigener Shop mit Stripe (Simon, 13.12.2026) – vorher Shopify unter clubludwig.shop, das gibt es nicht mehr. */
+  shop: '/shop/',
 } as const;
 
-/** Nur Einträge mit URL werden gerendert. */
+/** Nur Einträge mit URL werden gerendert. Der Shop ist kein fremdes Profil mehr – er steht oben im Menü. */
 export const socialLinks = [
   { label: 'Instagram', href: social.instagram },
   { label: 'Strava', href: social.strava },
-  { label: 'Shop', href: social.shop },
 ].filter((l) => Boolean(resolve(l.href)));
 
 /* -------------------------------------------------------------------------- */

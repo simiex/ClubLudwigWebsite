@@ -20,6 +20,10 @@ npm run preview   # Build lokal testen
 npm run check     # Typprüfung (astro check)
 ```
 
+## Shop
+
+Produkte, Stripe und Bestellungen: **[SHOP.md](SHOP.md)**.
+
 ## Eventdaten pflegen
 
 Alle Wanderungen stehen in **`src/data/events.json`**. Die Website zeigt automatisch das

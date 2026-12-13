@@ -100,8 +100,8 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     Schriften und Grafiken liegen auf demselben Server wie die Seite.
   </p>
   <p>
-    Personenbezogene Daten verarbeiten wir erst, wenn du dir freiwillig ein Konto anlegst. Was
-    dabei passiert, steht unten im Einzelnen.
+    Personenbezogene Daten verarbeiten wir erst, wenn du dir freiwillig ein Konto anlegst oder im
+    <a href="#shop">Shop</a> bestellst. Was dabei passiert, steht unten im Einzelnen.
   </p>
 
   <h2>Hosting und Server-Logfiles</h2>
@@ -376,6 +376,56 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     Die Vormerkung im Mitgliederbereich ist davon unabhängig und bleibt bei uns.
   </p>
 
+  <h2 id="shop">Shop</h2>
+  <p>
+    Bestellst du im Shop, verarbeiten wir, was für den Kaufvertrag nötig ist: Name,
+    E-Mail-Adresse, Lieferadresse, falls die Kasse danach fragt deine Telefonnummer für den Paketdienst, die
+    bestellten Stücke, die Beträge und ob die Zahlung durch ist. Rechtsgrundlage ist die Erfüllung
+    des Vertrags (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO). Ein Konto brauchst du dafür nicht.
+  </p>
+  <p>
+    Den Warenkorb merkt sich nur dein Browser im lokalen Speicher – er geht erst an uns, wenn du
+    „Zur Kasse“ tippst, und auch dann nur die gewählten Stücke. Das ist technisch erforderlich
+    (§&nbsp;25 Abs.&nbsp;2 Nr.&nbsp;2 TDDDG). Leeren kannst du ihn jederzeit selbst.
+  </p>
+  <p>
+    <strong>Bezahlung.</strong> Mit „Zur Kasse“ wechselst du zu Stripe (Stripe Payments Europe,
+    Ltd., 1 Grand Canal Street Lower, Dublin 2, Irland). Dort gibst du Zahlungsdaten und Adresse
+    direkt bei Stripe ein; Kartendaten sehen wir nie. Stripe verarbeitet die Daten zur
+    Zahlungsabwicklung und teils als eigener Verantwortlicher, etwa zur Betrugsprävention und für
+    gesetzliche Pflichten. Daten können dabei auch an Stripe, Inc. in den USA gehen; Stripe stützt
+    sich dafür auf das EU-US Data Privacy Framework und Standardvertragsklauseln. Näheres in der
+    <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener">Datenschutzerklärung von Stripe</a>.
+    Von Stripe erhalten wir Name, E-Mail-Adresse, Lieferadresse, gegebenenfalls Telefonnummer,
+    die bestellten Stücke, die Beträge und den Zahlungsstatus.
+  </p>
+  <p>
+    <strong>Fertigung und Versand.</strong> Jedes Stück wird erst nach deiner Bestellung von
+    unserem Produktionspartner Tapstitch gefertigt und von dort direkt an dich geschickt. Dafür
+    geben wir Tapstitch deinen Namen, die Lieferadresse, gegebenenfalls die Telefonnummer und die
+    bestellten Stücke weiter – deine E-Mail-Adresse nicht. Tapstitch fertigt und versendet auch
+    von Standorten außerhalb der EU; diese Übermittlung ist für die Erfüllung deines Vertrags
+    erforderlich (Art.&nbsp;49 Abs.&nbsp;1 lit.&nbsp;b DSGVO). Name und Adresse gehen für die
+    Zustellung außerdem an den jeweiligen Paketdienst.
+  </p>
+  <p>
+    <strong>Mails und Benachrichtigung.</strong> Bestellbestätigung, Versandmail und die
+    Bestätigung eines Widerrufs verschicken wir über Resend (siehe <a href="#newsletter">Newsletter</a>).
+    Über eine neue Bestellung benachrichtigen wir uns selbst mit einer Push-Mitteilung aufs eigene
+    Telefon; darin stehen Bestellnummer, Betrag und dein Name.
+  </p>
+  <p>
+    <strong>Widerruf.</strong> Nutzt du die <a href="/shop/widerrufen/">Widerrufsfunktion</a>,
+    speichern wir Name, E-Mail-Adresse, Bestellnummer, den Umfang, deine Nachricht und den
+    Zeitpunkt des Eingangs, um den Widerruf zu bearbeiten und nachzuweisen
+    (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b und c DSGVO).
+  </p>
+  <p>
+    Bestellungen und Widerrufe liegen bei Supabase (siehe oben). Wir heben sie so lange auf, wie
+    Handels- und Steuerrecht es verlangen – in der Regel sechs bis acht Jahre –, und löschen sie
+    danach.
+  </p>
+
   <h2 id="newsletter">Newsletter</h2>
   <p>
     Für unseren wöchentlichen Newsletter verarbeiten wir deine E-Mail-Adresse. Die Anmeldung
@@ -438,7 +488,7 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
 
   <h2>Externe Links</h2>
   <p>
-    Diese Website verlinkt auf externe Plattformen, unter anderem Urban Sports Club, unseren Shop,
+    Diese Website verlinkt auf externe Plattformen, unter anderem Urban Sports Club,
     <a href={social.instagram} target="_blank" rel="noopener">Instagram</a> und
     <a href={social.strava} target="_blank" rel="noopener">Strava</a>. Es handelt sich um reine
     Textlinks – es werden keine Inhalte dieser Anbieter eingebettet und beim Aufruf unserer Seite

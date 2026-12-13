@@ -1,515 +1,446 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Kicker from '../../components/Kicker.astro';
+/**
+ * /shop – Club-Ludwig-Stücke, bezahlt über Stripe (Simon, 13.12.2026).
+ * Vorher ein Shopify-Buy-Button – der Shop dort ist geschlossen.
+ * Produkte stehen in src/data/shop.json (Anleitung SHOP.md).
+ */
+import ShopLayout from '../../layouts/ShopLayout.astro';
+import { euro, katalog, preisAb, produkte } from '../../lib/shop';
+import { social } from '../../config/site';
+import { SUN_PATH, SUN_VIEWBOX } from '../../lib/sun';
+
+const title = 'Shop – Club Ludwig';
+const description =
+  'Club-Ludwig-Stücke für Wanderungen, Märsche und alles danach. Erst gefertigt, wenn du bestellst – sicher bezahlt mit Stripe.';
+const v = katalog.versand;
 ---
 
-<BaseLayout
-  title="Club Ludwig Shop – Merch für draußen und unterwegs"
-  description="Entdecke Club-Ludwig-Merch für Wanderungen, Trails und gemeinsame Kilometer rund um Bonn."
->
-  <main class="shop-page">
-    <section class="shop-hero">
-      <div class="shop-hero__glow" aria-hidden="true"></div>
-      <div class="shop-hero__sun" aria-hidden="true">✦</div>
+<ShopLayout title={title} description={description}>
+  <section class="sh-kopf">
+    <p class="etikett sh-kopf__etikett">Shop · Club Ludwig</p>
+    <h1 class="sh-kopf__titel">Für draußen. <em>Und alles danach.</em></h1>
+    <p class="sh-kopf__text">
+      Stücke für Wanderungen, Märsche und die Kilometer dazwischen. Jedes wird erst gefertigt, wenn
+      du bestellst – nichts liegt auf Halde.
+    </p>
+    <ul class="sh-fakten">
+      <li class="etikett">Auf Bestellung gefertigt</li>
+      <li class="etikett">Lieferung {v.tage_min}–{v.tage_max} Werktage</li>
+      {v.frei_ab != null && <li class="etikett">Ab {euro(v.frei_ab)} versandfrei</li>}
+    </ul>
+  </section>
 
-      <div class="shop-hero__inner">
-        <Kicker>Club Ludwig Shop</Kicker>
-
-        <h1>
-          Für draußen.<br />
-          <span>Und alles danach.</span>
-        </h1>
-
-        <p>
-          Club-Ludwig-Merch für Wanderungen, Trails und gemeinsame Kilometer.
-          Direkt hier auswählen, in den Warenkorb legen und sicher über Shopify bezahlen.
-        </p>
-
-        <div class="shop-hero__actions">
-          <a class="shop-hero__link" href="#produkte">
-            Produkte ansehen
-            <span aria-hidden="true">↓</span>
-          </a>
-
-          <div class="shop-hero__meta" aria-label="Shop Vorteile">
-            <span>Designed in Bonn</span>
-            <span>Sicherer Checkout</span>
-            <span>Club Merch</span>
-          </div>
+  <section id="stuecke" class="sh-stuecke" aria-label="Produkte">
+    {
+      produkte.length > 0 ? (
+        <ul class="sh-gitter">
+          {produkte.map((p) => {
+            const ab = preisAb(p);
+            const farben = p.optionen?.find((o) => o.muster);
+            return (
+              <li>
+                <a class="sh-karte" href={`/shop/${p.id}/`}>
+                  <div class="sh-karte__bild">
+                    {p.bilder[0] && <img src={p.bilder[0]} alt={p.name} loading="lazy" decoding="async" />}
+                    {p.bilder[1] && (
+                      <img class="sh-karte__zweit" src={p.bilder[1]} alt="" loading="lazy" decoding="async" />
+                    )}
+                    {p.neu && <span class="stempel sh-karte__neu">Neu</span>}
+                  </div>
+                  <div class="sh-karte__perfo" aria-hidden="true" />
+                  <div class="sh-karte__text">
+                    <h2 class="sh-karte__name">{p.name}</h2>
+                    <p class="sh-karte__kurz">{p.kurz}</p>
+                    <div class="sh-karte__zeile">
+                      <span class="sh-karte__preis">
+                        {ab.ab && <span class="sh-karte__ab">ab </span>}
+                        {euro(ab.cent)}
+                      </span>
+                      {farben && (
+                        <span class="sh-karte__muster" aria-label={`${farben.werte.length} Farben`}>
+                          {farben.werte.slice(0, 5).map((w) => (
+                            <i style={`background:${farben.muster![w] ?? 'transparent'}`} title={w} />
+                          ))}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div class="sh-bald">
+          <svg class="sh-bald__sonne" viewBox={SUN_VIEWBOX} aria-hidden="true">
+            <path d={SUN_PATH} />
+          </svg>
+          <p class="etikett sh-bald__etikett">Gleich im Regal</p>
+          <h2 class="sh-bald__titel">Die erste Kollektion wird gerade gedruckt.</h2>
+          <p class="sh-bald__text">
+            Auf Instagram siehst du sie zuerst – und erfährst, wann es losgeht.
+          </p>
+          <a class="knopf knopf--leise" href={social.instagram} rel="noopener">Club Ludwig auf Instagram</a>
         </div>
-      </div>
-    </section>
+      )
+    }
+  </section>
 
-    <section id="produkte" class="shop-products">
-      <div class="shop-products__inner">
-        <div class="shop-products__header">
-          <div>
-            <Kicker>Kollektion</Kicker>
-            <h2>Club Ludwig tragen.</h2>
-          </div>
-        </div>
-
-        <div class="shop-products__embed">
-          <div id="collection-component-1785939752730"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script is:inline>
-    (function () {
-      var scriptURL =
-        'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
-
-      if (window.ShopifyBuy) {
-        if (window.ShopifyBuy.UI) {
-          ShopifyBuyInit();
-        } else {
-          loadScript();
-        }
-      } else {
-        loadScript();
-      }
-
-      function loadScript() {
-        var script = document.createElement('script');
-        script.async = true;
-        script.src = scriptURL;
-
-        (
-          document.getElementsByTagName('head')[0] ||
-          document.getElementsByTagName('body')[0]
-        ).appendChild(script);
-
-        script.onload = ShopifyBuyInit;
-      }
-
-      function ShopifyBuyInit() {
-        var client = ShopifyBuy.buildClient({
-          domain: '4fvn00-zm.myshopify.com',
-          storefrontAccessToken: '88b1eae4e1856167991aba445a7d8643',
-        });
-
-        ShopifyBuy.UI.onReady(client).then(function (ui) {
-          ui.createComponent('collection', {
-            id: '674158412101',
-            node: document.getElementById(
-              'collection-component-1785939752730'
-            ),
-            moneyFormat: '%E2%82%AC%7B%7Bamount_with_comma_separator%7D%7D',
-
-            options: {
-              product: {
-                styles: {
-                  product: {
-                    '@media (min-width: 601px)': {
-                      'max-width': 'calc(25% - 20px)',
-                      'margin-left': '20px',
-                      'margin-bottom': '50px',
-                      width: 'calc(25% - 20px)',
-                    },
-                  },
-
-                  img: {
-                    'border-radius': '0px',
-                    'background-color': 'transparent',
-                  },
-
-                  imgWrapper: {
-                    'border-radius': '0px',
-                    overflow: 'visible',
-                    'background-color': 'transparent',
-                  },
-
-                  title: {
-                    color: '#f2eee4',
-                    'font-size': '18px',
-                    'font-weight': '700',
-                  },
-
-                  price: {
-                    color: 'rgba(242, 238, 228, 0.72)',
-                    'font-size': '16px',
-                    'margin-bottom': '22px',
-                  },
-
-                  button: {
-                    'background-color': '#dbff3e',
-                    color: '#060d16',
-                    'font-size': '13px',
-                    'font-weight': '800',
-                    'letter-spacing': '0.06em',
-                    'text-transform': 'uppercase',
-                    'border-radius': '8px',
-                    padding: '15px 22px',
-                    'box-shadow': '0 0 0 1px rgba(219, 255, 62, 0.14), 0 10px 28px rgba(219, 255, 62, 0.08)',
-
-                    ':hover': {
-                      'background-color': '#eaff7a',
-                    },
-
-                    ':focus': {
-                      'background-color': '#eaff7a',
-                    },
-                  },
-                },
-
-                text: {
-                  button: 'In den Warenkorb',
-                },
-              },
-
-              productSet: {
-                styles: {
-                  products: {
-                    '@media (min-width: 601px)': {
-                      'margin-left': '-20px',
-                    },
-                  },
-                },
-              },
-
-              modalProduct: {
-                contents: {
-                  img: false,
-                  imgWithCarousel: true,
-                  button: false,
-                  buttonWithQuantity: true,
-                },
-
-                styles: {
-                  product: {
-                    '@media (min-width: 601px)': {
-                      'max-width': '100%',
-                      'margin-left': '0px',
-                      'margin-bottom': '0px',
-                    },
-                  },
-
-                  button: {
-                    'background-color': '#dbff3e',
-                    color: '#060d16',
-                    'font-weight': '800',
-                    'border-radius': '8px',
-
-                    ':hover': {
-                      'background-color': '#eaff7a',
-                    },
-                  },
-                },
-
-                text: {
-                  button: 'In den Warenkorb',
-                },
-              },
-
-              option: {
-                styles: {
-                  label: {
-                    color: 'rgba(242, 238, 228, 0.5)',
-                    'font-size': '11px',
-                    'font-weight': '800',
-                    'letter-spacing': '0.12em',
-                    'text-transform': 'uppercase',
-                    'margin-bottom': '8px',
-                  },
-
-                  select: {
-                    color: '#f2eee4',
-                    'background-color': '#0b141e',
-                    border: '1px solid rgba(219, 255, 62, 0.3)',
-                    'border-radius': '9px',
-                    height: '48px',
-                    padding: '0 46px 0 15px',
-                    'font-size': '14px',
-                    'font-weight': '700',
-                    'box-shadow': 'inset 0 0 0 1px rgba(255, 255, 255, 0.02)',
-                    outline: 'none',
-                  },
-
-                  selectIcon: {
-                    fill: '#dbff3e',
-                    right: '15px',
-                  },
-
-                  option: {
-                    color: '#060d16',
-                  },
-                },
-              },
-
-              cart: {
-                styles: {
-                  button: {
-                    'background-color': '#dbff3e',
-                    color: '#060d16',
-                    'font-weight': '800',
-                    'border-radius': '8px',
-
-                    ':hover': {
-                      'background-color': '#eaff7a',
-                    },
-                  },
-                },
-
-                text: {
-                  title: 'Warenkorb',
-                  total: 'Zwischensumme',
-                  empty: 'Dein Warenkorb ist noch leer.',
-                  button: 'Zum Checkout',
-                },
-              },
-
-              toggle: {
-                styles: {
-                  toggle: {
-                    'background-color': '#dbff3e',
-
-                    ':hover': {
-                      'background-color': '#eaff7a',
-                    },
-                  },
-
-                  count: {
-                    color: '#060d16',
-                  },
-
-                  iconPath: {
-                    fill: '#060d16',
-                  },
-                },
-              },
-            },
-          });
-        });
-      }
-    })();
-  </script>
-</BaseLayout>
+  <section class="sh-weg" aria-label="So läuft’s">
+    <h2 class="sh-weg__titel">So läuft’s</h2>
+    <ol class="sh-weg__liste">
+      <li>
+        <span class="sh-weg__nr">I</span>
+        <h3>Aussuchen</h3>
+        <p>Größe und Farbe wählen, in den Warenkorb legen.</p>
+      </li>
+      <li>
+        <span class="sh-weg__nr">II</span>
+        <h3>Sicher bezahlen</h3>
+        <p>Bei Stripe – mit Karte, Apple Pay, Google Pay und weiteren Wegen. Gutscheincodes gibst du dort ein.</p>
+      </li>
+      <li>
+        <span class="sh-weg__nr">III</span>
+        <h3>Für dich gefertigt</h3>
+        <p>{katalog.lieferzeit} Du bekommst eine Bestätigung per Mail.</p>
+      </li>
+    </ol>
+  </section>
+</ShopLayout>
 
 <style>
-  .shop-page {
-    background: var(--color-night);
-    color: var(--color-cream);
-    min-height: 100vh;
+  .sh-kopf {
+    padding: 44px 0 8px;
+    max-width: 760px;
   }
 
-  .shop-hero {
-    position: relative;
-    overflow: hidden;
-    min-height: 720px;
-    display: flex;
-    align-items: flex-end;
-    padding: 180px var(--pad-x) 100px;
-    background:
-      linear-gradient(rgba(219, 255, 62, 0.045) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(219, 255, 62, 0.045) 1px, transparent 1px),
-      radial-gradient(circle at 78% 30%, rgba(219, 255, 62, 0.16), transparent 32%),
-      linear-gradient(145deg, var(--color-night-deep) 0%, var(--color-night) 58%, var(--color-forest-mid) 100%);
-    background-size: 64px 64px, 64px 64px, auto, auto;
+  .sh-kopf__etikett {
+    margin: 0 0 12px;
+    color: var(--glut);
   }
 
-  .shop-hero::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 150px;
-    background: linear-gradient(to bottom, transparent, var(--color-night-deep));
-    pointer-events: none;
-  }
-
-  .shop-hero__glow {
-    position: absolute;
-    top: 80px;
-    right: -130px;
-    width: 620px;
-    height: 620px;
-    border: 1px solid rgba(219, 255, 62, 0.22);
-    border-radius: 50%;
-    box-shadow:
-      0 0 140px rgba(219, 255, 62, 0.12),
-      inset 0 0 110px rgba(219, 255, 62, 0.045);
-    pointer-events: none;
-  }
-
-  .shop-hero__glow::before,
-  .shop-hero__glow::after {
-    content: '';
-    position: absolute;
-    border-radius: 50%;
-    border: 1px solid rgba(219, 255, 62, 0.12);
-  }
-
-  .shop-hero__glow::before {
-    inset: 78px;
-  }
-
-  .shop-hero__glow::after {
-    inset: 158px;
-  }
-
-  .shop-hero__sun {
-    position: absolute;
-    top: 245px;
-    right: 116px;
-    color: var(--color-lime);
-    font-size: 92px;
-    line-height: 1;
-    text-shadow: 0 0 42px rgba(219, 255, 62, 0.45);
-    transform: rotate(16deg);
-    pointer-events: none;
-  }
-
-  .shop-hero__inner {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    max-width: var(--max-width-content);
-    margin: 0 auto;
-  }
-
-  .shop-hero h1 {
-    margin: 24px 0 0;
-    max-width: 920px;
-    font-size: clamp(54px, 8vw, 118px);
-    line-height: 0.88;
-    letter-spacing: -0.055em;
-    font-weight: 800;
-  }
-
-  .shop-hero h1 span {
-    color: var(--color-lime);
-  }
-
-  .shop-hero p {
-    max-width: 620px;
-    margin: 34px 0 0;
-    color: rgba(242, 238, 228, 0.7);
-    font-size: 18px;
-    line-height: 1.7;
-  }
-
-  .shop-hero__actions {
-    display: flex;
-    align-items: center;
-    gap: 34px;
-    flex-wrap: wrap;
-    margin-top: 42px;
-  }
-
-  .shop-hero__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--color-cream);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .shop-hero__link span {
-    color: var(--color-lime);
-    font-size: 18px;
-  }
-
-  .shop-hero__link:hover {
-    color: var(--color-lime);
-  }
-
-  .shop-hero__meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .shop-hero__meta span {
-    padding: 8px 12px;
-    border: 1px solid rgba(242, 238, 228, 0.14);
-    border-radius: 999px;
-    background: rgba(6, 13, 22, 0.38);
-    backdrop-filter: blur(8px);
-    color: rgba(242, 238, 228, 0.6);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .shop-products {
-    padding: 110px var(--pad-x) 130px;
-    background: var(--color-night-deep);
-    border-top: 1px solid rgba(219, 255, 62, 0.16);
-  }
-
-  .shop-products__inner {
-    max-width: var(--max-width-content);
-    margin: 0 auto;
-  }
-
-  .shop-products__header {
-    display: grid;
-    grid-template-columns: minmax(0, 820px);
-    gap: 24px;
-    align-items: start;
-    margin-bottom: 72px;
-  }
-
-  .shop-products__header h2 {
-    margin: 18px 0 0;
-    font-size: clamp(38px, 5vw, 74px);
+  .sh-kopf__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(42px, 8vw, 84px);
     line-height: 0.98;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
   }
 
-  .shop-products__embed {
-    min-height: 320px;
+  .sh-kopf__titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glut);
   }
 
-  @media (max-width: 899px) {
-    .shop-hero {
-      min-height: 650px;
-      padding: 150px 24px 72px;
-      background-size: 42px 42px, 42px 42px, auto, auto;
+  .sh-kopf__text {
+    margin: 20px 0 0;
+    max-width: 560px;
+    color: var(--tinte-70);
+    font-size: 18px;
+  }
+
+  .sh-fakten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sh-fakten li {
+    padding: 7px 12px;
+    border: 1.5px solid var(--tinte-14);
+    border-radius: 999px;
+    color: var(--tinte-70);
+    font-size: 10.5px;
+  }
+
+  /* ---------- Gitter ---------- */
+  .sh-stuecke {
+    padding: 40px 0 0;
+  }
+
+  .sh-gitter {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Jede Karte ist ein Anhänger: Bild, Perforation mit Kerben, Etikett. */
+  .sh-karte {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    background: var(--flaeche);
+    color: var(--tinte);
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+
+  .sh-karte:hover,
+  .sh-karte:focus-visible {
+    transform: translateY(-3px);
+  }
+
+  .sh-karte:focus-visible {
+    outline: 2px solid var(--glut);
+    outline-offset: 3px;
+  }
+
+  .sh-karte__bild {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--flaeche2);
+  }
+
+  .sh-karte__bild img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sh-karte__zweit {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .sh-karte:hover .sh-karte__zweit {
+    opacity: 1;
+  }
+
+  .sh-karte__neu {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+
+  .sh-karte__perfo {
+    position: relative;
+    height: 0;
+    border-top: 1.5px dashed var(--tinte-45);
+  }
+
+  .sh-karte__perfo::before,
+  .sh-karte__perfo::after {
+    content: '';
+    position: absolute;
+    top: -9px;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 50%;
+    background: var(--grund);
+  }
+
+  .sh-karte__perfo::before {
+    left: -10px;
+  }
+
+  .sh-karte__perfo::after {
+    right: -10px;
+  }
+
+  .sh-karte__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 16px 18px 18px;
+  }
+
+  .sh-karte__name {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 21px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .sh-karte__kurz {
+    margin: 6px 0 14px;
+    color: var(--tinte-70);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .sh-karte__zeile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .sh-karte__preis {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .sh-karte__ab {
+    color: var(--tinte-45);
+    font-weight: 500;
+  }
+
+  .sh-karte__muster {
+    display: flex;
+    gap: 4px;
+  }
+
+  .sh-karte__muster i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1px solid var(--tinte-45);
+  }
+
+  /* ---------- Noch keine Produkte ---------- */
+  .sh-bald {
+    position: relative;
+    max-width: 640px;
+    padding: 38px 30px 34px;
+    border: 1.5px dashed var(--tinte-45);
+    border-radius: 6px;
+    background: var(--flaeche);
+    overflow: hidden;
+  }
+
+  .sh-bald__sonne {
+    position: absolute;
+    right: -46px;
+    top: -46px;
+    width: 190px;
+    height: 190px;
+    fill: var(--glut);
+    opacity: 0.14;
+    animation: dreh 80s linear infinite;
+  }
+
+  @keyframes dreh {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .sh-bald__etikett {
+    margin: 0 0 10px;
+    color: var(--glut);
+  }
+
+  .sh-bald__titel {
+    margin: 0;
+    max-width: 460px;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(26px, 4.5vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .sh-bald__text {
+    margin: 12px 0 20px;
+    color: var(--tinte-70);
+  }
+
+  /* ---------- So läuft’s ---------- */
+  .sh-weg {
+    margin-top: 64px;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .sh-weg__titel {
+    margin: 0 0 18px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+
+  .sh-weg__liste {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sh-weg__liste h3 {
+    margin: 10px 0 4px;
+    font-size: 17px;
+  }
+
+  .sh-weg__liste p {
+    margin: 0;
+    color: var(--tinte-70);
+    font-size: 15px;
+  }
+
+  .sh-weg__nr {
+    display: inline-grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 1.5px dashed var(--glut);
+    border-radius: 50%;
+    color: var(--glut);
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  @media (max-width: 720px) {
+    .sh-gitter {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
     }
 
-    .shop-hero__glow {
-      top: 100px;
-      right: -360px;
+    .sh-karte__text {
+      padding: 12px 13px 14px;
     }
 
-    .shop-hero__sun {
-      top: 205px;
-      right: 24px;
-      font-size: 56px;
-      opacity: 0.75;
+    .sh-karte__name {
+      font-size: 17px;
     }
 
-    .shop-hero h1 {
-      font-size: clamp(50px, 17vw, 82px);
+    .sh-karte__kurz {
+      display: none;
     }
 
-    .shop-hero p {
-      font-size: 16px;
+    .sh-karte__zeile {
+      margin-top: 8px;
     }
 
-    .shop-hero__actions {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 24px;
+    .sh-karte__preis {
+      font-size: 13.5px;
     }
 
-    .shop-products {
-      padding: 76px 24px 90px;
-    }
-
-    .shop-products__header {
+    .sh-weg__liste {
       grid-template-columns: 1fr;
-      gap: 26px;
-      margin-bottom: 50px;
+      gap: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sh-bald__sonne {
+      animation: none;
+    }
+
+    .sh-karte {
+      transition: none;
     }
   }
 </style>

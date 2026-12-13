@@ -1,0 +1,135 @@
+---
+/**
+ * /shop/danke – hierher schickt Stripe nach dem Bezahlen (?b=<Checkout-Session>).
+ * Leert den Warenkorb (src/scripts/shop.ts). Die Bestellung selbst schreibt der
+ * Webhook (Edge Function `shop`, Weg stripe), nicht diese Seite.
+ */
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import { katalog } from '../../../lib/shop';
+import { SUN_PATH, SUN_VIEWBOX } from '../../../lib/sun';
+import { contact } from '../../../config/site';
+---
+
+<ShopLayout title="Danke – Shop | Club Ludwig" description="Deine Bestellung ist angekommen." noindex>
+  <section class="dk" data-danke>
+    <div class="dk-stempel" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="92" class="dk-ring" />
+        <circle cx="100" cy="100" r="80" class="dk-ring dk-ring--fein" />
+        <defs>
+          <path id="dk-bogen" d="M100 100 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0" />
+        </defs>
+        <text class="dk-umschrift"><textPath href="#dk-bogen" startOffset="0">BESTELLT · CLUB LUDWIG · BESTELLT · CLUB LUDWIG ·</textPath></text>
+        <svg x="64" y="64" width="72" height="72" viewBox={SUN_VIEWBOX}><path d={SUN_PATH} class="dk-sonne" /></svg>
+      </svg>
+    </div>
+    <p class="etikett dk-etikett">Shop · Club Ludwig</p>
+    <h1 class="dk-titel">Danke! <em>Ist angekommen.</em></h1>
+    <p class="dk-text">
+      Die Bestätigung mit allen Angaben ist per Mail zu dir unterwegs. {katalog.lieferzeit}
+    </p>
+    <p class="dk-text dk-leise">
+      Keine Mail da? Schau in den Spam-Ordner oder schreib an <a href={`mailto:${contact.email}`}>{contact.email}</a>.
+    </p>
+    <a class="knopf knopf--leise" href="/shop/">Zurück zum Shop</a>
+  </section>
+</ShopLayout>
+
+<style>
+  .dk {
+    max-width: 640px;
+    padding: 48px 0 0;
+  }
+
+  .dk-stempel {
+    width: 150px;
+    height: 150px;
+    margin: 0 0 18px;
+    color: var(--glut);
+    transform: rotate(-8deg);
+    animation: auf 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+
+  .dk-stempel svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .dk-ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-dasharray: 7 5;
+  }
+
+  .dk-ring--fein {
+    stroke-width: 1.5;
+    stroke-dasharray: none;
+    opacity: 0.6;
+  }
+
+  .dk-umschrift {
+    fill: currentColor;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 2.4px;
+  }
+
+  .dk-sonne {
+    fill: currentColor;
+  }
+
+  @keyframes auf {
+    from {
+      opacity: 0;
+      transform: rotate(-8deg) scale(1.5);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+
+  .dk-etikett {
+    margin: 0 0 10px;
+    color: var(--glut);
+  }
+
+  .dk-titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(40px, 7vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .dk-titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glut);
+  }
+
+  .dk-text {
+    margin: 18px 0 0;
+    color: var(--tinte-70);
+    font-size: 18px;
+  }
+
+  .dk-leise {
+    margin-bottom: 26px;
+    font-size: 15px;
+  }
+
+  .dk-leise a {
+    color: var(--tinte);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dk-stempel {
+      animation: none;
+    }
+  }
+</style>

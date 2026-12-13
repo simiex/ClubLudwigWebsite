@@ -1,0 +1,155 @@
+---
+/**
+ * /shop/widerrufen – die Widerrufsfunktion (§ 356a BGB, seit 19.6.2026 Pflicht
+ * für Verträge, die über eine Website geschlossen werden): klar beschriftet,
+ * Angaben, dann „Widerruf bestätigen“. Die Edge Function `shop` (Weg widerruf)
+ * speichert den Eingang, schickt sofort eine Eingangsbestätigung per Mail und
+ * Simon einen Push.
+ */
+import ShopLayout from '../../../layouts/ShopLayout.astro';
+import { contact } from '../../../config/site';
+---
+
+<ShopLayout
+  title="Vertrag widerrufen – Shop | Club Ludwig"
+  description="Hier widerrufst du eine Bestellung aus dem Club-Ludwig-Shop."
+  noindex
+>
+  <section class="rechtstext wr">
+    <p class="etikett" style="color: var(--glut)">Shop · Widerrufsfunktion</p>
+    <h1>Vertrag widerrufen</h1>
+    <p>
+      Du kannst deine Bestellung innerhalb von 14 Tagen nach Erhalt der Ware ohne Angabe von Gründen
+      widerrufen. Trag hier ein, um welche Bestellung es geht – die Bestellnummer (CL-…) steht in deiner
+      Bestätigungsmail. Eine Eingangsbestätigung bekommst du sofort per Mail. Alles zum Widerruf steht in
+      der <a href="/widerruf/">Widerrufsbelehrung</a>.
+    </p>
+
+    <form class="wr-form" data-widerruf-form novalidate>
+      <label class="wr-feld">
+        <span class="etikett">Dein Name</span>
+        <input name="name" autocomplete="name" required maxlength="120" />
+      </label>
+      <label class="wr-feld">
+        <span class="etikett">E-Mail-Adresse aus der Bestellung</span>
+        <input name="email" type="email" autocomplete="email" required maxlength="200" />
+      </label>
+      <label class="wr-feld">
+        <span class="etikett">Bestellnummer</span>
+        <input name="nummer" placeholder="CL-1001" required maxlength="20" autocapitalize="characters" />
+      </label>
+
+      <fieldset class="wr-umfang">
+        <legend class="etikett">Was widerrufst du?</legend>
+        <label><input type="radio" name="umfang" value="alles" checked /> Die ganze Bestellung</label>
+        <label><input type="radio" name="umfang" value="teil" /> Nur einzelne Stücke</label>
+      </fieldset>
+      <label class="wr-feld" data-widerruf-teile hidden>
+        <span class="etikett">Welche Stücke?</span>
+        <textarea name="artikel" rows="3" maxlength="600" placeholder="z. B. Hoodie, Größe M"></textarea>
+      </label>
+
+      <label class="wr-feld">
+        <span class="etikett">Nachricht (freiwillig)</span>
+        <textarea name="nachricht" rows="3" maxlength="1000"></textarea>
+      </label>
+
+      <button class="knopf" type="submit">Widerruf bestätigen</button>
+      <p class="meldung" data-widerruf-meldung role="alert"></p>
+      <p class="wr-klein">
+        Lieber per Mail? Eine formlose Nachricht an <a href={`mailto:${contact.email}`}>{contact.email}</a> reicht
+        genauso.
+      </p>
+    </form>
+
+    <div class="kasten wr-fertig" data-widerruf-fertig hidden tabindex="-1">
+      <p class="etikett" style="color: var(--glut)">Eingegangen</p>
+      <p><strong>Dein Widerruf ist bei uns angekommen</strong> – am <span data-widerruf-zeit></span>.</p>
+      <p>
+        <span data-widerruf-mail>Die Eingangsbestätigung ist per Mail unterwegs.</span> Wie du die Ware zurückschickst, steht in der
+        <a href="/widerruf/">Widerrufsbelehrung</a>; wir melden uns außerdem persönlich bei dir.
+      </p>
+    </div>
+  </section>
+</ShopLayout>
+
+<style>
+  .wr-form {
+    display: grid;
+    gap: 16px;
+    margin: 26px 0 0;
+    max-width: 520px;
+  }
+
+  .wr-feld {
+    display: grid;
+    gap: 6px;
+  }
+
+  .wr-feld .etikett,
+  .wr-umfang legend {
+    color: var(--tinte-70);
+  }
+
+  .wr-feld input,
+  .wr-feld textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    padding: 11px 12px;
+    border: 1.5px solid var(--tinte-45);
+    border-radius: 4px;
+    background: var(--flaeche);
+    color: var(--tinte);
+  }
+
+  .wr-feld input:focus,
+  .wr-feld textarea:focus {
+    outline: none;
+    border-color: var(--glut);
+  }
+
+  .wr-feld[hidden] {
+    display: none;
+  }
+
+  .wr-umfang {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .wr-umfang legend {
+    margin-bottom: 8px;
+    padding: 0;
+  }
+
+  .wr-umfang label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: var(--tinte);
+  }
+
+  .wr-umfang input {
+    accent-color: var(--glut);
+    width: 18px;
+    height: 18px;
+  }
+
+  .wr-form .knopf {
+    justify-self: start;
+  }
+
+  .wr-klein {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .wr-fertig {
+    max-width: 520px;
+    margin-top: 26px;
+  }
+</style>
