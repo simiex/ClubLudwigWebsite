@@ -117,6 +117,12 @@ Schlüssel nie in den Chat und nie ins Repo – nur in Supabase eintragen.
 Fehlt `STRIPE_SECRET_KEY`, sagt die Kasse freundlich „Die Kasse öffnet in Kürze“. Der Shop lässt
 sich also schon ansehen, bevor Stripe fertig ist.
 
+## Produktsicherheit (GPSR)
+
+Unter eigener Marke gilt Simon als Hersteller (VO (EU) 2023/988). Jede Produktseite zeigt deshalb unter „Produktsicherheit“
+Hersteller mit Post- und Mailadresse (aus `src/config/site.ts`), die Artikelnummer `CL-<ID>` (Pflegehinweise stehen
+direkt darüber unter Details). Offen: Herstellerangabe auch am Produkt bzw. auf Verpackung/Lieferschein – mit Tapstitch klären.
+
 ## Bevor der erste echte Verkauf läuft
 
 Die Rechtstexte (AGB, Widerrufsbelehrung, Versand, Datenschutz-Abschnitt „Shop“) sind sorgfältige

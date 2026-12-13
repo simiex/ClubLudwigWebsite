@@ -6,6 +6,7 @@
 import ShopLayout from '../../layouts/ShopLayout.astro';
 import { euro, katalog, preisAb, produkte, type Produkt } from '../../lib/shop';
 import { site } from '../../config/site';
+import { anbieter } from '../../lib/recht';
 
 export function getStaticPaths() {
   return produkte.map((p) => ({ params: { id: p.id }, props: { p } }));
@@ -17,6 +18,9 @@ const v = katalog.versand;
 const titel = `${p.name} – Shop | Club Ludwig`;
 const beschreibung = (p.kurz + ' ' + (p.beschreibung[0] ?? '')).slice(0, 155);
 const bildUrl = (b: string) => new URL(b, Astro.site).href;
+/* Produktsicherheit (GPSR, Art. 19 VO (EU) 2023/988): Wer unter eigener Marke verkauft, gilt als Hersteller – Name, Post- und
+   Mailadresse und eine Produktkennung stehen deshalb auf jeder Produktseite (Michael/Simon, 13.12.2026). */
+const artikelNr = `CL-${p.id.toUpperCase()}`;
 const strukturiert = {
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -153,6 +157,15 @@ const strukturiert = {
           </>
         )
       }
+
+      <h2 class="etikett pd-details-kopf">Produktsicherheit</h2>
+      <div class="pd-gpsr">
+        <p>
+          <strong>Hersteller:</strong> {anbieter.name} · {site.name}, {anbieter.strasse}, {anbieter.ort}, Deutschland ·
+          <a href={`mailto:${anbieter.email}`}>{anbieter.email}</a>
+        </p>
+        <p><strong>Artikelnummer:</strong> {artikelNr}</p>
+      </div>
     </div>
   </article>
 
@@ -472,6 +485,17 @@ const strukturiert = {
     height: 6px;
     border-radius: 50%;
     background: var(--glut);
+  }
+
+  .pd-gpsr p {
+    margin: 0 0 6px;
+    color: var(--tinte-70);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .pd-gpsr a {
+    color: inherit;
   }
 
   .pd-zurueck {

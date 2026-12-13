@@ -18,6 +18,7 @@ const v = katalog.versand;
     <h2>Versandkosten</h2>
     <div class="kasten">
       <p><strong>{euro(v.preis)}</strong> je Bestellung, egal wie viele Stücke.</p>
+      {v.frei_ab != null && <p>Ab einem Warenwert von <strong>{euro(v.frei_ab)}</strong> versenden wir kostenlos.</p>}
       {v.frei_ab != null && <p><strong>Kostenlos</strong> ab einem Warenwert von {euro(v.frei_ab)}.</p>}
     </div>
     <p>Die Versandkosten siehst du im Warenkorb und an der Kasse, bevor du bestellst. {katalog.steuer}</p>
