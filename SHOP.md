@@ -130,7 +130,7 @@ Entwürfe, aber keine Rechtsberatung. Einmal gegenlesen lassen, besonders:
 - **Widerrufsfunktion** (seit 19.6.2026 Pflicht): `/shop/widerrufen/` mit sofortiger
   Eingangsbestätigung per Mail ist eingebaut.
 - **Online-Streitbeilegung:** Die EU-Plattform ist seit Juli 2025 abgeschaltet. Die neuen Texte
-  nennen sie nicht mehr. Das Impressum verlinkt sie noch.
+  nennen sie nicht mehr, das Impressum seit 13.12.2026 auch nicht.
 - Die USC-Partnerseite nennt noch clubludwig.shop als offizielle Webseite → auf
   `https://clubludwig.app` ändern.
 
