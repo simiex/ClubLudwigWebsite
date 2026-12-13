@@ -121,7 +121,8 @@ sich also schon ansehen, bevor Stripe fertig ist.
 
 Unter eigener Marke gilt Simon als Hersteller (VO (EU) 2023/988). Jede Produktseite zeigt deshalb unter „Produktsicherheit“
 Hersteller mit Post- und Mailadresse (aus `src/config/site.ts`), die Artikelnummer `CL-<ID>` (Pflegehinweise stehen
-direkt darüber unter Details). Offen: Herstellerangabe auch am Produkt bzw. auf Verpackung/Lieferschein – mit Tapstitch klären.
+direkt darüber unter Details). Tapstitch liefert an Simon, er verschickt selbst aus Deutschland (Simon, 13.12.2026) – Tapstitch bekommt keine Kundendaten,
+Kundinnen zahlen keinen Zoll. Herstellerangabe am Paket: beim Verpacken einen Beileger bzw. Aufkleber mit Adresse dazulegen.
 
 ## Bevor der erste echte Verkauf läuft
 
@@ -131,8 +132,7 @@ Entwürfe, aber keine Rechtsberatung. Einmal gegenlesen lassen, besonders:
 - **Bestellknopf:** Stripe beschriftet ihn mit „Bezahlen“. Das Gesetz verlangt eine eindeutige
   Beschriftung wie „zahlungspflichtig bestellen“ (§ 312j BGB). „Bezahlen“ gilt meist als
   ausreichend, ist aber nicht ausgeurteilt.
-- **Tapstitch im Datenschutz:** Sitz und Standorte von Tapstitch prüfen. Der Text sagt
-  „fertigt und versendet auch von Standorten außerhalb der EU“.
+- **Tapstitch im Datenschutz:** erledigt – Tapstitch liefert an Simon und bekommt keine Kundendaten (13.12.2026).
 - **Widerrufsfunktion** (seit 19.6.2026 Pflicht): `/shop/widerrufen/` mit sofortiger
   Eingangsbestätigung per Mail ist eingebaut.
 - **Online-Streitbeilegung:** Die EU-Plattform ist seit Juli 2025 abgeschaltet. Die neuen Texte
