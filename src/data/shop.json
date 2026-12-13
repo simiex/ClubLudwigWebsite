@@ -67,6 +67,50 @@
       "tapstitch": "Essential Oversized Boxy Fit Fleece Hoodie (RW0041-P001-V4), Schwarz – Logo vorn, Sonne im Nacken"
     },
     {
+      "id": "windbreaker",
+      "name": "Club Ludwig Windbreaker",
+      "kurz": "Leichte Kapuzenjacke für windige Tage. Klein vorn, die große Sonne auf dem Rücken.",
+      "beschreibung": [
+        "Die Jacke für den Grat, auf dem es plötzlich zieht, und für den Abend, an dem der Hoodie zu warm ist: leichter Polyester mit 130 g/m², durchgehender Reißverschluss, Kapuze. Sie passt über das Laufshirt und lässt sich schnell an- und ausziehen.",
+        "Vorn sitzt klein „club ludwig“ auf der Brust. Hinten trägst du die Club-Sonne groß über den ganzen Rücken – damit die Gruppe hinter dir weiß, wem sie folgt."
+      ],
+      "details": [
+        "Material: 100 % Polyester, 130 g/m²",
+        "Leicht und atmungsaktiv, normale Passform",
+        "Kapuze, durchgehender Reißverschluss, zwei Seitentaschen",
+        "Elastische Bündchen am Ärmel",
+        "Vorn „club ludwig“ auf der Brust, hinten die Club-Sonne groß"
+      ],
+      "preis": 3995,
+      "bilder": [
+        "/shop/windbreaker/schwarz-vorn.jpg",
+        "/shop/windbreaker/schwarz-hinten.jpg"
+      ],
+      "optionen": [
+        {
+          "name": "Farbe",
+          "werte": [
+            "Schwarz"
+          ],
+          "muster": {
+            "Schwarz": "#1d1d1b"
+          }
+        },
+        {
+          "name": "Größe",
+          "werte": [
+            "M",
+            "L",
+            "XL",
+            "XXL"
+          ]
+        }
+      ],
+      "groessen_hinweis": "Herrenschnitt in normaler Passform, von M bis XXL.",
+      "neu": true,
+      "tapstitch": "Soft Hooded Sports Jacket (R00156-P001-V3), Schwarz – Logo vorn links, große Sonne hinten"
+    },
+    {
       "id": "camp-cap",
       "name": "Club Ludwig Camp Cap",
       "kurz": "Leichte Laufcap mit Stick vorn und der Club-Sonne im Nacken.",
@@ -75,6 +119,7 @@
         "Vorn steht „club ludwig“ mit der Sonne dazwischen, im Nacken sitzt die Club-Sonne allein – beides gestickt, nicht gedruckt. Wer hinter dir läuft, sieht gleich, zu welchem Club du gehörst."
       ],
       "details": [
+        "Material: 100 % Polyester",
         "Atmungsaktive Laufcap im Camp-Schnitt mit fünf Feldern",
         "Leichtes Ripstop-Gewebe, flacher Schirm",
         "Vorn „club ludwig“ gestickt, hinten die Club-Sonne gestickt",
