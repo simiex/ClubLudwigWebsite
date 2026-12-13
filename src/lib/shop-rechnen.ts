@@ -114,6 +114,9 @@ export function versandAus(v: Katalog['versand'], zwischensumme: number): number
 /** Adresse der Edge Function, die die Stripe-Kasse öffnet. */
 export const KASSE_URL = 'https://glkugldixsgtiqwdjouj.supabase.co/functions/v1/shop/kasse';
 export const WIDERRUF_URL = 'https://glkugldixsgtiqwdjouj.supabase.co/functions/v1/shop/widerruf';
+/** Stiller Zähler (club_shop_zaehlen, supabase/shop-zaehler.sql im App-Repo) – nur Zahlen je Tag, keine Person, kein Cookie. */
+export const ZAEHLER_URL = 'https://glkugldixsgtiqwdjouj.supabase.co/rest/v1/rpc/club_shop_zaehlen';
+export const ZAEHLER_SCHLUESSEL = 'sb_publishable_3qcl4FGcXKcET-GbXb2uqA_UBeAg0r9';
 /** Nur für /intern/#shop (Admins): Status setzen mit Versandmail, Bestätigung erneut senden. */
 export const INTERN_URL = 'https://glkugldixsgtiqwdjouj.supabase.co/functions/v1/shop/intern';
 export const KORB_SCHLUESSEL = 'clubludwig.shop.korb.v1';

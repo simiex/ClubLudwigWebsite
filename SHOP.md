@@ -140,6 +140,13 @@ Entwürfe, aber keine Rechtsberatung. Einmal gegenlesen lassen, besonders:
 - Die USC-Partnerseite nennt noch clubludwig.shop als offizielle Webseite → auf
   `https://clubludwig.app` ändern.
 
+## Zahlen
+
+Die Shopseiten zählen still je Tag, Seite und Quelle (Instagram, App, sonst): Aufrufe (einmal je Sitzung und Seite),
+„In den Warenkorb“ und „Zur Kasse“ – nur Zahlen, keine Person, kein Cookie (`club_shop_zaehlen`, `supabase/shop-zaehler.sql`
+im App-Repo). Mit den Bestellungen zusammen: `select * from club_shop_bilanz(14);` (nur Admins/SQL). Links aus der App tragen
+`?von=app`.
+
 ## Fehlersuche
 
 - Supabase → Edge Functions → `shop` → Logs (Präfixe `[shop/kasse]`, `[shop/stripe]` …).
