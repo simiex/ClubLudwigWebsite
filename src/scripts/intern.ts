@@ -10,6 +10,7 @@ import { getSupabase } from '../lib/supabase';
 import { initNachrichten } from './intern-chat';
 import { initMaersche } from './intern-maersche';
 import { initShop } from './intern-shop';
+import { initLive } from './intern-live';
 
 type Tag = { tag: string; neu: number; neu_ios: number; neu_android: number; gesamt: number; aktiv: number };
 type Mitglied = {
@@ -667,7 +668,8 @@ export function initIntern() {
   let nachrichten: ReturnType<typeof initNachrichten> | null = null;
   let maersche: ReturnType<typeof initMaersche> | null = null;
   let shop: ReturnType<typeof initShop> | null = null;
-  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche', shop: 'Shop' } as const;
+  let live: ReturnType<typeof initLive> | null = null;
+  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche', shop: 'Shop', live: 'Live' } as const;
   const hashReiter = location.hash.slice(1);
   let reiter: keyof typeof TITEL = hashReiter in TITEL ? (hashReiter as keyof typeof TITEL) : 'mitglieder';
   function reiterZeigen() {
@@ -680,6 +682,7 @@ export function initIntern() {
     nachrichten?.sichtbar(reiter === 'nachrichten');
     void maersche?.sichtbar(reiter === 'maersche');
     void shop?.sichtbar(reiter === 'shop');
+    void live?.sichtbar(reiter === 'live');
     if (reiter === 'mitglieder' && stand) zeichnen();
   }
   async function nachrichtenStarten() {
@@ -693,6 +696,13 @@ export function initIntern() {
     if (!shop) {
       const punkt = root!.querySelector<HTMLElement>('[data-sh-zaehler]')!;
       shop = initShop(root!.querySelector<HTMLElement>('[data-teil="shop"]')!, supabase, (n) => {
+        punkt.hidden = n === 0;
+        punkt.textContent = String(n);
+      });
+    }
+    if (!live) {
+      const punkt = root!.querySelector<HTMLElement>('[data-lv-zaehler]')!;
+      live = initLive(root!.querySelector<HTMLElement>('[data-teil="live"]')!, supabase, (n) => {
         punkt.hidden = n === 0;
         punkt.textContent = String(n);
       });

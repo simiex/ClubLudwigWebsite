@@ -23,6 +23,7 @@ import {
   type Produkt,
   type Wahl,
 } from '../lib/shop-rechnen';
+import { pulsStarten } from './shop-puls';
 
 type Posten = { id: string; wahl: Wahl; menge: number };
 type BrowserKatalog = Pick<Katalog, 'steuer' | 'lieferzeit' | 'versand' | 'produkte'>;
@@ -78,8 +79,14 @@ export function initShop() {
       /* privates Fenster: dann nur für diese Seite */
     }
     zeichnen();
+    puls.aenderung();
   }
   let korb = lesen();
+  // Live-Ansicht in /intern (src/scripts/shop-puls.ts): Seite, Stücke und Wert im Warenkorb.
+  const puls = pulsStarten(() => ({
+    stueck: korb.reduce((s, x) => s + x.menge, 0),
+    cent: korb.reduce((s, x) => s + preisFuer(nachId.get(x.id)!, x.wahl) * x.menge, 0),
+  }));
 
   /* ---------- Schublade ---------- */
   const schublade = document.querySelector<HTMLElement>('[data-korb]');
@@ -197,6 +204,7 @@ export function initShop() {
     if (ev.key === KORB_SCHLUESSEL) {
       korb = lesen();
       zeichnen();
+      puls.aenderung();
     }
   });
 
@@ -218,6 +226,7 @@ export function initShop() {
       });
       const daten = await res.json().catch(() => ({}));
       if (res.ok && typeof daten.url === 'string' && daten.url.startsWith('https://checkout.stripe.com/')) {
+        puls.kasse();
         location.assign(daten.url);
         return;
       }

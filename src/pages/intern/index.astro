@@ -51,6 +51,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
             <button type="button" role="tab" data-reiter="nachrichten" aria-pressed="false">Nachrichten <span class="nb-punkt" data-nb-zaehler hidden></span></button>
             <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
             <button type="button" role="tab" data-reiter="shop" aria-pressed="false">Shop <span class="nb-punkt" data-sh-zaehler hidden></span></button>
+            <button type="button" role="tab" data-reiter="live" aria-pressed="false">Live <span class="nb-punkt nb-punkt--live" data-lv-zaehler hidden></span></button>
           </div>
           <div class="zeitraum" role="group" aria-label="Zeitraum" data-nur-mitglieder>
             <button type="button" data-tage="30">30 Tage</button>
@@ -101,6 +102,8 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <p class="meldung" data-sh-meldung></p>
         <div class="sh-liste" data-sh-liste></div>
       </div>
+      <!-- Live: wer gerade im Shop ist (src/scripts/intern-live.ts, SHOP.md) -->
+      <div class="lv" data-teil="live" hidden></div>
       <div data-teil="mitglieder">
       <p class="etikett stand" data-stand></p>
 
@@ -1041,4 +1044,107 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
   .sh :global(.sh-leise) { border-color: var(--tinte-45); color: var(--tinte-70); }
   .sh :global(.knopf:disabled) { opacity: 0.5; cursor: default; }
   .sh :global(.sh-stripe) { margin-left: auto; font-size: 14px; color: var(--glut); }
+
+  /* Live (src/scripts/intern-live.ts) */
+  .lv { display: grid; gap: 16px; padding: 12px 0 48px; }
+  .lv :global(.lv-kopf) { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; }
+  .lv :global(.lv-jetzt) { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .lv :global(.lv-livepunkt) { position: relative; flex: none; align-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--tinte-45); }
+  .lv :global(.lv-jetzt--an .lv-livepunkt) { background: var(--glut); }
+  .lv :global(.lv-jetzt--an .lv-livepunkt::after) { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--glut); animation: lv-ring 1.8s ease-out infinite; }
+  .lv :global(.lv-jetzt-zahl) { font-family: var(--f-titel); font-weight: 600; font-size: 64px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .lv :global(.lv-jetzt-wort) { font-family: var(--f-titel); font-style: italic; font-size: 22px; color: var(--tinte-70); }
+  .lv :global(.lv-neben) { margin: 8px 0 0; color: var(--tinte-45); }
+  .lv :global(.lv-selbst) { font-size: 14px; color: var(--tinte-70); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .lv :global(.lv-meldung) { margin: 0; min-height: 0; }
+  .lv :global(.lv-meldung:empty) { display: none; }
+  .lv :global(.lv-raster) { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 16px; align-items: start; }
+  .lv :global(.lv-seite) { display: grid; gap: 16px; min-width: 0; }
+  .lv :global(.lv-zwei) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .lv :global(.lv-drei) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 920px) {
+    .lv :global(.lv-raster), .lv :global(.lv-zwei), .lv :global(.lv-drei) { grid-template-columns: minmax(0, 1fr); }
+  }
+  .lv :global(.lv-box) { display: grid; gap: 12px; min-width: 0; padding: 14px 16px; border: 1.5px solid var(--tinte); border-radius: 6px; }
+  .lv :global(.lv-box-kopf) { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .lv :global(.lv-h3) { margin: 0; color: var(--tinte-45); }
+  .lv :global(.lv-schalter) { display: flex; padding: 2px; border: 1.5px solid var(--tinte-45); border-radius: 999px; }
+  .lv :global(.lv-schalter button) { font: inherit; font-size: 13px; padding: 3px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--tinte-70); cursor: pointer; }
+  .lv :global(.lv-schalter button[aria-pressed='true']) { background: var(--tinte); color: var(--grund); }
+  .lv :global(.lv-karte-flaeche) { aspect-ratio: 1000 / 760; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--tinte) 3%, transparent); }
+  .lv :global(.lv-karte-flaeche[data-art='welt']) { aspect-ratio: 2 / 1; }
+  .lv :global(.lv-svg) { display: block; width: 100%; height: 100%; }
+  .lv :global(.lv-land) { fill: color-mix(in srgb, var(--tinte) 9%, transparent); }
+  .lv :global(.lv-liefer) { fill: color-mix(in srgb, var(--gold) 20%, transparent); }
+  .lv :global(.lv-grenzen) { fill: none; stroke: var(--tinte-14); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .lv :global(.lv-ort) { fill: color-mix(in srgb, var(--gold) 40%, transparent); stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .lv :global(.lv-kern) { fill: var(--glut); stroke: var(--grund); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: default; }
+  .lv :global(.lv-kern--korb) { stroke: var(--gold); stroke-width: 3; }
+  .lv :global(.lv-ring) { fill: var(--glut); pointer-events: none; transform-box: fill-box; transform-origin: center; animation: lv-ring 2s ease-out infinite; }
+  .lv :global(.lv-schild) { font-family: var(--f-text); font-weight: 650; fill: var(--tinte); stroke: var(--grund); stroke-linejoin: round; paint-order: stroke; pointer-events: none; }
+  .lv :global(.lv-karte-fuss) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .lv :global(.lv-legende) { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--tinte-70); }
+  .lv :global(.lv-leg::before) { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
+  .lv :global(.lv-leg--jetzt::before) { background: var(--glut); }
+  .lv :global(.lv-leg--heute::before) { background: color-mix(in srgb, var(--gold) 40%, transparent); box-shadow: inset 0 0 0 1px var(--gold); }
+  .lv :global(.lv-leg--liefer::before) { border-radius: 2px; background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 0 0 0 1px var(--tinte-14); }
+  .lv :global(.lv-draussen) { font: inherit; font-size: 13px; padding: 4px 10px; border: 1.5px solid var(--glut); border-radius: 999px; background: transparent; color: var(--glut); cursor: pointer; }
+  .lv :global(.lv-draussen[hidden]) { display: none; }
+  .lv :global(.lv-trichter) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lv :global(.lv-stufe) { display: grid; gap: 1px; padding: 10px 12px; border: 1.5px dashed var(--tinte-14); border-radius: 4px; }
+  .lv :global(.lv-stufe--an) { border-style: solid; border-color: var(--glut); }
+  .lv :global(.lv-stufe-n) { font-family: var(--f-titel); font-weight: 600; font-size: 30px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .lv :global(.lv-stufe--an .lv-stufe-n) { color: var(--glut); }
+  .lv :global(.lv-stufe-name) { font-weight: 650; font-size: 14.5px; }
+  .lv :global(.lv-stufe-unter) { color: var(--tinte-45); font-size: 10px; letter-spacing: 0.1em; }
+  .lv :global(.lv-kacheln) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .lv :global(.lv-kachel) { display: grid; gap: 1px; align-content: start; }
+  .lv :global(.lv-kachel-wert) { font-family: var(--f-titel); font-weight: 600; font-size: 24px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .lv :global(.lv-kachel-name) { color: var(--tinte-45); font-size: 10px; letter-spacing: 0.1em; }
+  .lv :global(.lv-kachel-unter) { font-size: 12.5px; color: var(--tinte-70); }
+  .lv :global(.lv-stunden) { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 2px; align-items: end; height: 60px; padding-top: 4px; border-bottom: 1.5px solid var(--tinte); }
+  .lv :global(.lv-stunde) { height: var(--h); background: var(--tinte-45); border-radius: 2px 2px 0 0; }
+  .lv :global(.lv-stunde--jetzt) { background: var(--glut); }
+  .lv :global(.lv-stunde--kommt) { background: var(--tinte-14); }
+  .lv :global(.lv-achse) { display: flex; justify-content: space-between; margin-top: -8px; font-family: var(--f-mono); font-size: 10.5px; color: var(--tinte-45); }
+  .lv :global(.lv-klein) { margin: 0; font-size: 13px; color: var(--tinte-45); }
+  .lv :global(.lv-liste), .lv :global(.lv-feed), .lv :global(.lv-balken) { list-style: none; margin: 0; padding: 0; display: grid; }
+  .lv :global(.lv-person) { display: grid; gap: 3px; padding: 10px 0; border-top: 1px solid var(--tinte-14); }
+  .lv :global(.lv-person:first-child) { border-top: 0; padding-top: 2px; }
+  .lv :global(.lv-person--korb) { padding-left: 12px; box-shadow: inset 3px 0 0 var(--glut); }
+  .lv :global(.lv-person-ort) { display: flex; align-items: baseline; gap: 8px; font-weight: 650; }
+  .lv :global(.lv-flagge) { font-size: 17px; line-height: 1; }
+  .lv :global(.lv-person-was) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 15px; }
+  .lv :global(.lv-seite--produkt) { font-family: var(--f-titel); font-style: italic; }
+  .lv :global(.lv-person-meta) { color: var(--tinte-45); font-size: 10.5px; letter-spacing: 0.08em; }
+  .lv :global(.lv-marke) { margin-left: 6px; padding: 1px 7px; border: 1.5px solid var(--tinte-45); border-radius: 999px; font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinte-70); white-space: nowrap; }
+  .lv :global(.lv-person-was .lv-marke) { margin-left: 0; }
+  .lv :global(.lv-marke--korb) { border-color: var(--gold); color: var(--gold); }
+  .lv :global(.lv-marke--kasse) { border-color: var(--glut); color: var(--glut); }
+  .lv :global(.lv-marke--test) { border-style: dashed; }
+  .lv :global(.lv-feed) { max-height: 480px; overflow-y: auto; }
+  .lv :global(.lv-ereignis) { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 4px; border-top: 1px solid var(--tinte-14); border-radius: 3px; }
+  .lv :global(.lv-ereignis:first-child) { border-top: 0; }
+  .lv :global(.lv-ereignis-zeit) { color: var(--tinte-45); font-size: 10.5px; letter-spacing: 0.08em; }
+  .lv :global(.lv-ereignis-satz) { margin: 0; font-size: 15px; }
+  .lv :global(.lv-ereignis-satz::before) { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--tinte-14); vertical-align: 1px; }
+  .lv :global(.lv-ereignis--korb .lv-ereignis-satz::before) { background: var(--gold); }
+  .lv :global(.lv-ereignis--kasse .lv-ereignis-satz::before) { background: var(--glut); }
+  .lv :global(.lv-ereignis--bestellung .lv-ereignis-satz) { font-weight: 650; }
+  .lv :global(.lv-ereignis--bestellung .lv-ereignis-satz::before) { background: var(--wald); }
+  .lv :global(.lv-ereignis--frisch) { animation: lv-frisch 2.6s ease-out; }
+  .lv :global(.lv-zeile) { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; font-size: 14.5px; }
+  .lv :global(.lv-zeile::before) { content: ''; position: absolute; left: 0; top: 2px; bottom: 2px; width: var(--anteil); background: var(--tinte-08); border-radius: 3px; }
+  .lv :global(.lv-zeile-name), .lv :global(.lv-zeile-n) { position: relative; }
+  .lv :global(.lv-zeile-name) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lv :global(.lv-zeile-name--produkt) { font-family: var(--f-titel); font-style: italic; }
+  .lv :global(.lv-zeile-n) { font-family: var(--f-mono); font-weight: 600; }
+  .lv :global(.lv-leer) { color: var(--tinte-45); font-size: 14.5px; }
+  .lv :global(.lv-hinweis) { margin: 0; max-width: 80ch; font-size: 13px; color: var(--tinte-45); }
+  @keyframes lv-ring { from { transform: scale(1); opacity: 0.5; } to { transform: scale(3.2); opacity: 0; } }
+  @keyframes lv-frisch { from { background: color-mix(in srgb, var(--glut) 16%, transparent); } to { background: transparent; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lv :global(.lv-ring), .lv :global(.lv-jetzt--an .lv-livepunkt::after) { animation: none; opacity: 0; }
+    .lv :global(.lv-ereignis--frisch) { animation: none; }
+  }
 </style>

@@ -1,11 +1,18 @@
 // Cloudflare-Konfiguration: statische Auslieferung des Astro-Builds
 // (für den Workers-Git-Flow mit "npx wrangler deploy")
+//
+// Seit 13.12.2026 sitzt ein kleiner Worker davor (worker/index.ts), aber nur für
+// /shop/puls (Shop-Live-Ansicht in /intern/#live). Alle anderen Anfragen gehen wie
+// bisher direkt an die Dateien in dist/.
 {
   "name": "clubludwigwebsite",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-07-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     // 404.html für unbekannte Pfade ausliefern
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/shop/puls"]
   }
 }

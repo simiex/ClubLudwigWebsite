@@ -29,6 +29,7 @@ Erstattungen machst du in Stripe. Der Status in /intern folgt von selbst (Ereign
 | Kasse, Webhook, Widerruf, Intern | `supabase/functions/shop/` (Wege `kasse`, `stripe`, `widerruf`, `intern`), Gemeinsames in `supabase/functions/_shared/shop.ts` |
 | Datenbank | `supabase/migrations/20261213120000_shop.sql` |
 | Intern | `src/scripts/intern-shop.ts`, Reiter „Shop“ in `src/pages/intern/index.astro` |
+| Live-Ansicht | `src/scripts/shop-puls.ts` (Puls im Shop), `worker/index.ts` (Cloudflare-Worker `/shop/puls`), `supabase/migrations/20261213190000_shop_live.sql`, `src/scripts/intern-live.ts` (Reiter „Live“), Karte `public/intern/live-karte.json` |
 
 Der Server rechnet Preise nie aus dem, was der Browser schickt. Er liest den Katalog von
 `https://clubludwig.app/shop/katalog.json`, also genau den Stand, der gerade live ist.
@@ -85,6 +86,29 @@ in der nächsten Mail. Die Hülle beim Umbauen behalten.
    den AGB und auf „Versand & Zahlung“. Die Werte aus Tapstitch übernehmen (Produktionszeit plus
    Versand).
 4. Pushen – Cloudflare baut, und Seiten, Katalog und Kasse sind auf dem neuen Stand.
+
+## Live-Ansicht (/intern/#live)
+
+Wie bei Shopify: wer gerade von wo im Shop ist, was im Warenkorb liegt, wer zur Kasse geht,
+dazu die Zahlen von heute (Besuche, Aufrufe, Warenkörbe, Bestellungen, Umsatz, Quellen, Geräte).
+
+- Jede offene Shopseite schickt alle 15 s einen Puls an `/shop/puls` – auch beim Verstecken
+  der Seite sofort ein „weg“. Kein Cookie, keine IP; die Nummer gilt nur für diesen
+  Seitenaufruf. Mit „Do Not Track“/„Global Privacy Control“ meldet die Seite nichts
+  (so steht es in der Datenschutzerklärung).
+- `/shop/puls` beantwortet der Worker `worker/index.ts` (in `wrangler.jsonc` über
+  `run_worker_first`, alles andere bleibt statisch). Er legt Land/Region/Stadt und gerundete
+  Koordinaten aus `request.cf` dazu und ruft `shop_puls` mit dem Publishable Key auf.
+- `shop_puls` (anon, in `anon-zusperren.sql` der App freigegeben) bremst Fluten (300 neue
+  Aufrufe je Minute, ein Puls je 5 s), schreibt in `shop_live`/`shop_live_ereignis`
+  (unlogged, ohne Lese-Regeln). Lesen nur Admins über `club_shop_live()`. pg_cron
+  `shop-live-aufraeumen` löscht nach 36 Std.
+- „Diesen Browser im Shop nicht mitzählen“ im Reiter setzt einen Merker im Browser – auf
+  jedem eigenen Gerät einmal /intern öffnen und den Haken setzen.
+- Die Karte (Natural Earth) baut `scripts/live-karte.mjs` (Anleitung im Kopf der Datei). Neue
+  Lieferländer dort in `LIEFER` eintragen und neu bauen.
+- Der Ort ist ungefähr: Cloudflare schätzt ihn aus der IP, im Mobilfunk oft die Stadt des
+  Netzbetreibers.
 
 ## Stripe einrichten (einmal)
 

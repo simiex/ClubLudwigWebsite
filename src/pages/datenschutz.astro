@@ -8,6 +8,7 @@ import { contact, hosting, legal, resolve, social } from '../config/site';
  * ============================================================================
  * Beschreibt den tatsächlichen technischen Stand:
  *   - statische Website über Cloudflare Pages
+ *   - Shop: Live-Statistik über einen Cloudflare-Worker (/shop/puls, ohne Cookie/IP, 36 Std.)
  *   - Nutzerkonten über Supabase (E-Mail + Passwort)
  *   - Speicherung von Teilnahmen, Anmeldungen, Stempeln, Profilbild
  *   - kein Tracking, keine Cookies zu Werbezwecken, keine Embeds
@@ -387,6 +388,22 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     Den Warenkorb merkt sich nur dein Browser im lokalen Speicher – er geht erst an uns, wenn du
     „Zur Kasse“ tippst, und auch dann nur die gewählten Stücke. Das ist technisch erforderlich
     (§&nbsp;25 Abs.&nbsp;2 Nr.&nbsp;2 TDDDG). Leeren kannst du ihn jederzeit selbst.
+  </p>
+  <p>
+    <strong>Live-Statistik.</strong> Solange eine Shopseite bei dir offen und sichtbar ist, meldet
+    sie alle 15&nbsp;Sekunden an unseren Server, welche Seite das ist, wie viele Stücke im
+    Warenkorb liegen und mit welchem Wert, ob du zur Kasse gegangen bist, von wo du gekommen bist
+    (etwa Instagram oder Google) und ob du mit Handy, Tablet oder Computer unterwegs bist. Unser
+    Hoster Cloudflare ergänzt beim Eingang aus deiner IP-Adresse einen ungefähren Ort (Land,
+    Region, Stadt, Koordinaten auf etwa einen Kilometer gerundet) – oft ist das der Ort deines
+    Netzbetreibers. Die IP-Adresse selbst speichern wir nicht, wir setzen kein Cookie und legen
+    nichts auf deinem Gerät ab: Ein Seitenaufruf trägt nur eine Zufallsnummer, die mit dem
+    Schließen der Seite vergessen ist. Wir sehen so, wie viele gerade im Shop sind und was sie
+    sich ansehen; mit deinem Namen, einem Konto oder einer Bestellung verknüpfen wir das nicht.
+    Rechtsgrundlage ist unser berechtigtes Interesse, den Shop zu betreiben und zu verbessern
+    (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;f DSGVO). Die Angaben liegen bei Supabase und sind nach
+    36&nbsp;Stunden gelöscht. Hast du in deinem Browser „Do Not Track“ oder „Global Privacy
+    Control“ eingeschaltet, meldet der Shop nichts.
   </p>
   <p>
     <strong>Bezahlung.</strong> Mit „Zur Kasse“ wechselst du zu Stripe (Stripe Payments Europe,
