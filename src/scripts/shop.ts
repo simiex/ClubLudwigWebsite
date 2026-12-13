@@ -12,6 +12,8 @@ import {
   KASSE_URL,
   KORB_SCHLUESSEL,
   WIDERRUF_URL,
+  ZAEHLER_SCHLUESSEL,
+  ZAEHLER_URL,
   bilderFuer,
   euro,
   istAusverkauft,
@@ -53,6 +55,42 @@ export function initShop() {
     return;
   }
   const nachId = new Map(k.produkte.map((p) => [p.id, p]));
+
+  /* ---------- Stiller Zähler (Simon, 13.12.2026) ----------
+     Je Tag, Seite und Quelle: Aufrufe (einmal je Sitzung und Seite), in den Warenkorb, Zur Kasse.
+     Nur Zahlen – keine Person, kein Cookie, nichts im Gerät außer dem Sitzungsmerker. */
+  const quelleBestimmen = (): 'insta' | 'app' | 'sonst' => {
+    try {
+      const gemerkt = sessionStorage.getItem('shop.quelle');
+      if (gemerkt === 'insta' || gemerkt === 'app' || gemerkt === 'sonst') return gemerkt;
+    } catch { /* egal */ }
+    const von = new URLSearchParams(location.search).get('von');
+    const q = von === 'app' ? 'app'
+      : /instagram/i.test(navigator.userAgent) || /instagram\.com/i.test(document.referrer) || von === 'insta' ? 'insta' : 'sonst';
+    try { sessionStorage.setItem('shop.quelle', q); } catch { /* egal */ }
+    return q;
+  };
+  const herkunft = quelleBestimmen();
+  const zaehlen = (seiteId: string, art: 'aufruf' | 'korb' | 'kasse') => {
+    if (navigator.webdriver || location.hostname === 'localhost') return;
+    try {
+      fetch(ZAEHLER_URL, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: ZAEHLER_SCHLUESSEL, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_seite: seiteId, p_art: art, p_quelle: herkunft }),
+      }).catch(() => {});
+    } catch { /* egal */ }
+  };
+  {
+    const id = document.querySelector<HTMLElement>('[data-produkt]')?.dataset.produkt
+      ?? (/^\/shop\/?$/.test(location.pathname) ? 'uebersicht' : null);
+    if (id) {
+      try {
+        const merker = `shop.gezaehlt.${id}`;
+        if (!sessionStorage.getItem(merker)) { sessionStorage.setItem(merker, '1'); zaehlen(id, 'aufruf'); }
+      } catch { zaehlen(id, 'aufruf'); }
+    }
+  }
 
   /* ---------- Speicher ---------- */
   function lesen(): Posten[] {
@@ -214,6 +252,7 @@ export function initShop() {
     const meldung = document.querySelector<HTMLElement>('[data-korb-meldung]')!;
     meldung.textContent = '';
     if (korb.length === 0) return;
+    zaehlen('uebersicht', 'kasse');
     kasse.disabled = true;
     const text = kasse.querySelector('span');
     const vorher = text?.textContent;
@@ -356,6 +395,7 @@ export function initShop() {
         return;
       }
       if (!wahlGueltig(p, wahl) || istAusverkauft(p, wahl)) return;
+      zaehlen(p.id, 'korb');
       const neu = korb.slice();
       const da = neu.findIndex((x) => x.id === p.id && gleich(x.wahl, wahl));
       if (da >= 0) neu[da] = { ...neu[da], menge: Math.min(MAX_MENGE, neu[da].menge + menge) };

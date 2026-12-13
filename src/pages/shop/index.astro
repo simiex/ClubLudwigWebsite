@@ -6,7 +6,7 @@
  */
 import ShopLayout from '../../layouts/ShopLayout.astro';
 import { euro, katalog, preisAb, produkte } from '../../lib/shop';
-import { social } from '../../config/site';
+import { app, social } from '../../config/site';
 import { SUN_PATH, SUN_VIEWBOX } from '../../lib/sun';
 
 const title = 'Shop – Club Ludwig';
@@ -27,6 +27,7 @@ const v = katalog.versand;
       <li class="etikett">Auf Bestellung gefertigt</li>
       <li class="etikett">Lieferung {v.tage_min}–{v.tage_max} Werktage</li>
       {v.frei_ab != null && <li class="etikett">Ab {euro(v.frei_ab)} versandfrei</li>}
+      <li class="etikett"><a href="#rahmen">Mit Rahmen in der App</a></li>
     </ul>
   </section>
 
@@ -105,6 +106,24 @@ const v = katalog.versand;
         <p>{katalog.lieferzeit} Du bekommst eine Bestätigung per Mail.</p>
       </li>
     </ol>
+  </section>
+
+  <section id="rahmen" class="sh-rahmen" aria-labelledby="sh-rahmen-titel">
+    <img class="sh-rahmen__bild" src="/shop/rahmen.webp" width="520" height="520" alt="Der Profilrahmen für Shop-Kunden: gestickt wie ein Aufnäher, mit Naht in Glut, Höhenlinien und der Club-Sonne oben und unten" loading="lazy" decoding="async" />
+    <div class="sh-rahmen__text">
+      <p class="etikett sh-rahmen__etikett">Dankeschön in der App</p>
+      <h2 id="sh-rahmen-titel" class="sh-rahmen__titel">Dein Rahmen <em>im Club.</em></h2>
+      <p>
+        Wer im Shop bestellt, bekommt in der Club-Ludwig-App einen eigenen Profilrahmen – gestickt wie ein
+        Aufnäher, mit der Club-Sonne oben und unten. Den gibt es nur hier, nicht im Laden der App.
+      </p>
+      <p class="sh-rahmen__leise">
+        Bestell mit derselben E-Mail-Adresse wie dein App-Konto – nach der Zahlung hängt er von selbst an
+        deinem Profil. Noch kein Konto? Die App gibt’s im
+        <a href={app.appStore} rel="noopener">App Store</a> und bei
+        <a href={app.playStore} rel="noopener">Google Play</a>.
+      </p>
+    </div>
   </section>
 </ShopLayout>
 
@@ -402,7 +421,68 @@ const v = katalog.versand;
     font-size: 15px;
   }
 
+  /* ---------- Rahmen in der App ---------- */
+  .sh-rahmen {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 34px;
+    align-items: center;
+    margin-top: 64px;
+    padding-top: 26px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .sh-rahmen__bild {
+    width: 200px;
+    height: auto;
+    transform: rotate(-4deg);
+  }
+
+  .sh-rahmen__etikett {
+    margin: 0 0 8px;
+    color: var(--glut);
+  }
+
+  .sh-rahmen__titel {
+    margin: 0 0 12px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+
+  .sh-rahmen__titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glut);
+  }
+
+  .sh-rahmen__text p {
+    margin: 0 0 10px;
+    max-width: 560px;
+    font-size: 16px;
+  }
+
+  .sh-rahmen__text .sh-rahmen__leise {
+    color: var(--tinte-70);
+    font-size: 15px;
+  }
+
+  .sh-fakten a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   @media (max-width: 720px) {
+    .sh-rahmen {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .sh-rahmen__bild {
+      width: 150px;
+    }
+
     .sh-gitter {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;

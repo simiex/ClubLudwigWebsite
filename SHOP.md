@@ -141,6 +141,13 @@ Schlüssel nie in den Chat und nie ins Repo – nur in Supabase eintragen.
 Fehlt `STRIPE_SECRET_KEY`, sagt die Kasse freundlich „Die Kasse öffnet in Kürze“. Der Shop lässt
 sich also schon ansehen, bevor Stripe fertig ist.
 
+## Produktsicherheit (GPSR)
+
+Unter eigener Marke gilt Simon als Hersteller (VO (EU) 2023/988). Jede Produktseite zeigt deshalb unter „Produktsicherheit“
+Hersteller mit Post- und Mailadresse (aus `src/config/site.ts`), die Artikelnummer `CL-<ID>` (Pflegehinweise stehen
+direkt darüber unter Details). Tapstitch liefert an Simon, er verschickt selbst aus Deutschland (Simon, 13.12.2026) – Tapstitch bekommt keine Kundendaten,
+Kundinnen zahlen keinen Zoll. Herstellerangabe am Paket: beim Verpacken einen Beileger bzw. Aufkleber mit Adresse dazulegen.
+
 ## Bevor der erste echte Verkauf läuft
 
 Die Rechtstexte (AGB, Widerrufsbelehrung, Versand, Datenschutz-Abschnitt „Shop“) sind sorgfältige
@@ -149,14 +156,20 @@ Entwürfe, aber keine Rechtsberatung. Einmal gegenlesen lassen, besonders:
 - **Bestellknopf:** Stripe beschriftet ihn mit „Bezahlen“. Das Gesetz verlangt eine eindeutige
   Beschriftung wie „zahlungspflichtig bestellen“ (§ 312j BGB). „Bezahlen“ gilt meist als
   ausreichend, ist aber nicht ausgeurteilt.
-- **Tapstitch im Datenschutz:** Sitz und Standorte von Tapstitch prüfen. Der Text sagt
-  „fertigt und versendet auch von Standorten außerhalb der EU“.
+- **Tapstitch im Datenschutz:** erledigt – Tapstitch liefert an Simon und bekommt keine Kundendaten (13.12.2026).
 - **Widerrufsfunktion** (seit 19.6.2026 Pflicht): `/shop/widerrufen/` mit sofortiger
   Eingangsbestätigung per Mail ist eingebaut.
 - **Online-Streitbeilegung:** Die EU-Plattform ist seit Juli 2025 abgeschaltet. Die neuen Texte
-  nennen sie nicht mehr. Das Impressum verlinkt sie noch.
+  nennen sie nicht mehr, das Impressum seit 13.12.2026 auch nicht.
 - Die USC-Partnerseite nennt noch clubludwig.shop als offizielle Webseite → auf
   `https://clubludwig.app` ändern.
+
+## Zahlen
+
+Die Shopseiten zählen still je Tag, Seite und Quelle (Instagram, App, sonst): Aufrufe (einmal je Sitzung und Seite),
+„In den Warenkorb“ und „Zur Kasse“ – nur Zahlen, keine Person, kein Cookie (`club_shop_zaehlen`, `supabase/shop-zaehler.sql`
+im App-Repo). Mit den Bestellungen zusammen: `select * from club_shop_bilanz(14);` (nur Admins/SQL). Links aus der App tragen
+`?von=app`.
 
 ## Fehlersuche
 
