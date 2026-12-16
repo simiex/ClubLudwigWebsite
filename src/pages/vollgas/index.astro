@@ -1,0 +1,1450 @@
+---
+/**
+ * /vollgas – Kostüm-Event mit Buttermütze (Janine), Simon 16.12.2026.
+ *
+ * Versteckt: nicht in Navigation, Fuß, Sitemap oder Suchindex (noindex) – man
+ * kommt nur über den Link hin, den Janine teilt.
+ *
+ * Drei Teile:
+ *   1. Bühne – die vier Weggefährten im Buttermütze-Kostüm (Bilder aus dem
+ *      Bucket weggefaehrten/v3, Sockelbild über dem breiten Sockel, vorab
+ *      zusammengesetzt in public/assets/vollgas/).
+ *   2. Code einlösen – Anmelden mit dem Club-Konto (Mail + Passwort), dann
+ *      `club_code_einloesen` (supabase/codes-einloesen.sql im App-Repo). Danach
+ *      zeigt die Seite den eigenen Weggefährten im Kostüm und zieht es auf Wunsch
+ *      an (`club_weggefaehrte_outfit_setzen`).
+ *   3. Janine – ihr YouTube-Kanal und Instagram als Link-Karten (kein Einbetten:
+ *      ohne Einwilligung keine Verbindung zu YouTube), dazu ihr Partnercode.
+ *
+ * Die App selbst verlinkt diese Seite nie (Apple 3.1.1) – auf dem iPhone gibt es
+ * in der App kein Einlösen. Das Kostüm wird nie verkauft.
+ */
+import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
+import Fahrkarten from '../../components/marschpass/Fahrkarten.astro';
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
+
+const title = 'Always Vollgas – Club Ludwig × Buttermütze';
+const description =
+  'Das Buttermütze-Kostüm für deinen Weggefährten in Club Ludwig – nicht im Laden, nur mit Code. Hier einlösen.';
+
+/* Janines eigene Angaben aus ihrem Club-Profil. */
+const YOUTUBE = `https://www.youtube.com/@${encodeURIComponent('Buttermütze')}`;
+const INSTAGRAM = 'https://www.instagram.com/butter_muetze/';
+
+const TIERE = [
+  { art: 'fuchs', name: 'Glutfuchs' },
+  { art: 'otter', name: 'Bachotter' },
+  { art: 'murmel', name: 'Murmeltier' },
+  { art: 'dohle', name: 'Alpendohle' },
+];
+
+const TEILE = ['Laufshirt mit Herzschlag', 'Startnummer „Always Vollgas“', 'Cap mit Blitz', 'Rosen-Tattoos', 'Tunnel in den Ohren'];
+
+/* Der Blitz aus ihrem Logo (wie im Buttermütze-Rahmen der App). */
+const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
+---
+
+<MarschpassLayout title={title} description={description} noindex>
+  <!-- ---------------------------------------------------------------- Bühne -->
+  <section class="buehne">
+    <div class="buehne__grund" aria-hidden="true">
+      <span class="spritzer s1"></span><span class="spritzer s2"></span><span class="spritzer s3"></span>
+      <span class="spritzer s4"></span><span class="spritzer s5"></span>
+    </div>
+
+    <div class="buehne__text">
+      <p class="etikett kicker">
+        <svg class="kicker__blitz" viewBox="0 0 8 12" aria-hidden="true"><path d={BLITZ} /></svg>
+        Club Ludwig × Buttermütze
+      </p>
+
+      <h1 class="titel">
+        Always <span class="pinsel"><svg class="pinsel__strich" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M14 70 C 40 30, 120 22, 210 26 C 290 29, 360 20, 392 44 C 398 60, 380 84, 352 92 C 300 104, 220 98, 150 102 C 92 106, 34 112, 10 94 C 2 86, 6 78, 14 70 Z" />
+          <path class="pinsel__faser" d="M30 98 C 110 92, 230 94, 340 88" />
+          <path class="pinsel__faser" d="M40 40 C 130 32, 250 34, 370 38" />
+        </svg><em>Vollgas.</em></span>
+      </h1>
+
+      <svg class="herzschlag" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 40 H190 L204 30 L214 48 L224 40 H262 L280 4 L290 62 L304 22 L312 40 H600" />
+      </svg>
+
+      <p class="satz">
+        Dein Weggefährte im Look von <strong>Buttermütze</strong>. Ein ganzes Kostüm – nicht im Laden,
+        nicht zu kaufen. Nur mit Code.
+      </p>
+
+      <ul class="teile" aria-label="Im Kostüm">
+        {TEILE.map((t) => <li class="etikett">{t}</li>)}
+      </ul>
+
+      <a class="knopf knopf--pink" href="#einloesen">
+        <span class="knopf__klein etikett">Code hast du?</span>
+        <span class="knopf__gross">Jetzt einlösen ↓</span>
+      </a>
+    </div>
+
+    <ul class="vier" aria-label="Alle vier Weggefährten tragen es">
+      {
+        TIERE.map((t, i) => (
+          <li class="vier__tier" style={`--i:${i}`}>
+            <img src={`/assets/vollgas/${t.art}.webp`} width="544" height="507" alt={`${t.name} im Buttermütze-Kostüm`} loading={i < 2 ? 'eager' : 'lazy'} />
+            <span class="etikett">{t.name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- ---------------------------------------------------------- Einlösen -->
+  <section class="einloesen" id="einloesen">
+    <header class="kopfzeile">
+      <p class="etikett abschnitt">Code einlösen</p>
+      <h2 class="abschnitt__titel">In drei Schritten <em>angezogen.</em></h2>
+      <p class="abschnitt__satz">
+        Mit deinem Club-Ludwig-Konto – egal ob iPhone oder Android. Das Kostüm landet in deinem
+        Kleiderschrank und bleibt dir.
+      </p>
+    </header>
+
+    <ol class="spur" aria-label="Schritte">
+      <li data-spur="anmelden"><span class="spur__nr">I</span> Anmelden</li>
+      <li data-spur="code"><span class="spur__nr">II</span> Code eingeben</li>
+      <li data-spur="fertig"><span class="spur__nr">III</span> Anziehen</li>
+    </ol>
+
+    <div class="ticket" data-zustand="laden">
+      <span class="ticket__kerbe ticket__kerbe--l" aria-hidden="true"></span>
+      <span class="ticket__kerbe ticket__kerbe--r" aria-hidden="true"></span>
+
+      <div class="ticket__links">
+        <!-- Lädt -->
+        <p class="nur nur--laden etikett leise">Einen Moment …</p>
+
+        <!-- I · Anmelden -->
+        <form class="nur nur--anmelden formular" data-form="anmelden" novalidate>
+          <p class="etikett leise">I · Anmelden</p>
+          <h3 class="ticket__titel">Wer bist du im Club?</h3>
+          <label class="feld">
+            <span class="etikett">E-Mail</span>
+            <input name="mail" type="email" autocomplete="email" inputmode="email" required />
+          </label>
+          <label class="feld">
+            <span class="etikett">Passwort</span>
+            <input name="passwort" type="password" autocomplete="current-password" required />
+          </label>
+          <p class="fehler" data-fehler="anmelden" role="alert"></p>
+          <button class="knopf knopf--tinte" type="submit"><span class="knopf__gross">Anmelden</span></button>
+          <p class="klein">
+            Dasselbe Konto wie in der App. Passwort vergessen? In der App auf „Anmelden“ und dann „Passwort
+            vergessen?“.
+          </p>
+        </form>
+
+        <!-- II · Code -->
+        <form class="nur nur--code formular" data-form="code" novalidate>
+          <p class="etikett leise">II · Code eingeben</p>
+          <h3 class="ticket__titel">Hallo, <span data-name>du</span>.</h3>
+          <label class="feld">
+            <span class="etikett">Dein Code</span>
+            <input
+              class="feld__code"
+              name="code"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="40"
+              placeholder="CODE"
+              required
+            />
+          </label>
+          <p class="fehler" data-fehler="code" role="alert"></p>
+          <button class="knopf knopf--pink" type="submit"><span class="knopf__gross">Einlösen</span></button>
+          <p class="klein">
+            Den Code verrät Buttermütze – auf <a href={YOUTUBE} rel="noopener" target="_blank">YouTube</a> und
+            <a href={INSTAGRAM} rel="noopener" target="_blank">Instagram</a>. Groß, klein und Leerzeichen sind egal.
+          </p>
+          <p class="klein leise">Angemeldet als <span data-mail></span> · <button class="textknopf" type="button" data-abmelden>Abmelden</button></p>
+        </form>
+
+        <!-- III · Fertig -->
+        <div class="nur nur--fertig formular">
+          <p class="etikett leise">III · Anziehen</p>
+          <h3 class="ticket__titel" data-fertig-titel>Gehört dir.</h3>
+          <p class="ticket__satz" data-fertig-satz></p>
+          <p class="fehler" data-fehler="anziehen" role="alert"></p>
+          <button class="knopf knopf--pink" type="button" data-anziehen><span class="knopf__gross">Gleich anziehen</span></button>
+          <p class="klein" data-fertig-weg>
+            In der App: Weggefährte → Kleiderschrank → Kostüme.
+          </p>
+          <p class="klein leise">Angemeldet als <span data-mail></span> · <button class="textknopf" type="button" data-abmelden>Abmelden</button></p>
+        </div>
+      </div>
+
+      <div class="ticket__rechts" aria-live="polite">
+        <figure class="probe">
+          <div class="probe__bild" data-probe>
+            <img class="probe__fallback" src="/assets/vollgas/fuchs.webp" width="544" height="507" alt="" />
+          </div>
+          <figcaption>
+            <span class="stempel etikett" data-stempel>Zur Probe</span>
+            <span class="probe__name" data-probe-name>Dein Weggefährte</span>
+            <span class="probe__zeile etikett" data-probe-zeile>im Buttermütze-Kostüm</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------- Janine -->
+  <section class="janine" aria-labelledby="janine-titel">
+    <div class="janine__text">
+      <p class="etikett kicker">Wer ist Buttermütze?</p>
+      <h2 class="janine__titel" id="janine-titel">Janine läuft <em>Vollgas.</em></h2>
+      <p>
+        Hinter der Buttermütze steckt Janine – Läuferin, YouTuberin und Mitglied im Club. Schwarz, Pink,
+        Cap und Tattoos: Ihren Look kennt man. Genau den trägt jetzt dein Weggefährte.
+      </p>
+      <p>Den Code fürs Kostüm gibt's bei ihr. Schau vorbei und lass ein Abo da.</p>
+      <div class="janine__links">
+        <a class="knopf knopf--pink" href={YOUTUBE} rel="noopener" target="_blank" data-janine="youtube">
+          <span class="knopf__klein etikett">YouTube</span>
+          <span class="knopf__gross">Buttermütze abonnieren</span>
+        </a>
+        <a class="knopf knopf--rand" href={INSTAGRAM} rel="noopener" target="_blank" data-janine="instagram">
+          <span class="knopf__klein etikett">Instagram</span>
+          <span class="knopf__gross">@butter_muetze</span>
+        </a>
+      </div>
+    </div>
+
+    <a class="kanal" href={YOUTUBE} rel="noopener" target="_blank" aria-label="Buttermütze auf YouTube" data-janine="youtube">
+      <span class="kanal__bild" aria-hidden="true">
+        <svg class="kanal__pinsel" viewBox="0 0 400 225" preserveAspectRatio="none">
+          <path d="M-10 150 C 60 120, 150 132, 230 116 C 300 102, 360 70, 420 84 L 420 180 C 340 170, 280 196, 200 190 C 120 184, 40 206, -10 196 Z" />
+        </svg>
+        <svg class="kanal__herz" viewBox="0 0 600 70" preserveAspectRatio="none">
+          <path d="M0 40 H190 L204 30 L214 48 L224 40 H262 L280 4 L290 62 L304 22 L312 40 H600" />
+        </svg>
+        <span class="kanal__marke">Buttermütze</span>
+        <span class="kanal__play"><svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" /></svg></span>
+      </span>
+      <span class="kanal__zeile">
+        <span class="etikett">YouTube</span>
+        <span>@Buttermütze</span>
+        <span class="kanal__pfeil" aria-hidden="true">↗</span>
+      </span>
+    </a>
+  </section>
+
+  <!-- ------------------------------------------------------- Neu im Club -->
+  <section class="neu" id="laden">
+    <p class="etikett abschnitt">Noch nicht im Club?</p>
+    <h2 class="abschnitt__titel">Erst laden, <em>dann Vollgas.</em></h2>
+    <ol class="neu__schritte">
+      <li><span class="spur__nr">I</span><span>App laden – kostenlos für iPhone und Android.</span></li>
+      <li>
+        <span class="spur__nr">II</span><span>Bei der Registrierung den Partnercode <strong class="code">Buttermütze</strong> eintragen – dann
+        trägst du ihren Rahmen.</span>
+      </li>
+      <li><span class="spur__nr">III</span><span>Weggefährten wählen und hier oben den Code einlösen.</span></li>
+    </ol>
+    <Fahrkarten />
+  </section>
+</MarschpassLayout>
+
+<script define:vars={{ sbUrl: SUPABASE_URL, sbKey: SUPABASE_PUBLISHABLE_KEY }}>
+  /* Still zählen wie /los (club_los_zaehlen, Variante „vollgas“) – nur Zähler, keine Person, kein Cookie. */
+  window.__vollgasZaehlen = (art) => {
+    if (navigator.webdriver) return;
+    try {
+      fetch(`${sbUrl}/rest/v1/rpc/club_los_zaehlen`, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: sbKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_variante: 'vollgas', p_art: art }),
+      }).catch(() => {});
+    } catch (e) { /* egal */ }
+  };
+  try {
+    if (!sessionStorage.getItem('vollgas.gezaehlt')) { sessionStorage.setItem('vollgas.gezaehlt', '1'); window.__vollgasZaehlen('aufruf'); }
+  } catch (e) { window.__vollgasZaehlen('aufruf'); }
+  document.querySelectorAll('[data-fahrkarte]').forEach((a) => a.addEventListener('click', () => {
+    const ziel = a.getAttribute('data-fahrkarte');
+    if (ziel === 'ios' || ziel === 'android') window.__vollgasZaehlen(`store_${ziel}`);
+  }));
+</script>
+
+<script>
+  import { getSupabase } from '../../lib/supabase';
+
+  const KOSTUEM = 'buttermuetze';
+  const BUCKET = 'https://glkugldixsgtiqwdjouj.supabase.co/storage/v1/object/public/weggefaehrten/v3';
+  const NAMEN: Record<string, string> = { fuchs: 'Glutfuchs', otter: 'Bachotter', murmel: 'Murmeltier', dohle: 'Alpendohle' };
+  const STUFEN: Record<string, string[]> = {
+    fuchs: ['Funke', 'Glut', 'Pfadfinder', 'Bergführer', 'Legende'],
+    otter: ['Tropfen', 'Quelle', 'Flussfinder', 'Bergseehüter', 'Legende'],
+    murmel: ['Kiesel', 'Pfeifer', 'Sammler', 'Hüttenwirt', 'Legende'],
+    dohle: ['Flaum', 'Aufwind', 'Kundschafter', 'Gipfelwächter', 'Legende'],
+  };
+  /* Wo die Figur im Sockelbild oben anfängt (HELD_OBEN in weggefaehrtenBuehne.ts, mit Outfit). */
+  const OBEN: Record<string, number> = {
+    dohle_1: 0.2811, dohle_2: 0.1911, dohle_3: 0.1133, dohle_4: 0.0767, dohle_5: 0.2367,
+    fuchs_1: 0.3578, fuchs_2: 0.2789, fuchs_3: 0.2033, fuchs_4: 0.1244, fuchs_5: 0.1589,
+    murmel_1: 0.2522, murmel_2: 0.1844, murmel_3: 0.1111, murmel_4: 0.0822, murmel_5: 0.2111,
+    otter_1: 0.2633, otter_2: 0.1967, otter_3: 0.1244, otter_4: 0.0667, otter_5: 0.2411,
+  };
+
+  type Weg = { art: string | null; stufe?: number; name?: string | null; outfit?: string | null };
+
+  const sb = getSupabase();
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T | null;
+  const $$ = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
+  const ticket = $('.ticket')!;
+
+  let weg: Weg | null = null;
+  let ergebnis: { schon?: boolean } | null = null;
+
+  function zustand(z: 'laden' | 'anmelden' | 'code' | 'fertig') {
+    ticket.dataset.zustand = z;
+    const reihe = ['anmelden', 'code', 'fertig'];
+    $$('[data-spur]').forEach((li) => {
+      const i = reihe.indexOf(li.dataset.spur!);
+      li.classList.toggle('jetzt', li.dataset.spur === z);
+      li.classList.toggle('geschafft', i < reihe.indexOf(z));
+    });
+    const fokus = z === 'anmelden' ? 'input[name=mail]' : z === 'code' ? 'input[name=code]' : null;
+    if (fokus && location.hash === '#einloesen') ($(fokus) as HTMLInputElement | null)?.focus({ preventScroll: true });
+  }
+
+  function fehler(wo: string, text: string) {
+    const el = $(`[data-fehler="${wo}"]`);
+    if (el) el.textContent = text;
+  }
+
+  function besetzt(form: Element | null, an: boolean) {
+    form?.querySelectorAll('button, input').forEach((e) => ((e as HTMLButtonElement).disabled = an));
+    ticket.classList.toggle('arbeitet', an);
+  }
+
+  /* Der eigene Weggefährte im Kostüm – Sockelbild über dem breiten Sockel, Himmel abgeschnitten. */
+  function probeZeigen(stempel: string) {
+    const bild = $('[data-probe]')!;
+    const name = $('[data-probe-name]')!;
+    const zeile = $('[data-probe-zeile]')!;
+    $('[data-stempel]')!.textContent = stempel;
+    if (!weg?.art || !NAMEN[weg.art]) {
+      name.textContent = 'Noch kein Weggefährte';
+      zeile.textContent = 'In der App wählen – das Kostüm wartet';
+      return;
+    }
+    const stufe = Math.min(5, Math.max(1, weg.stufe ?? 1));
+    const k = `${weg.art}_${stufe}`;
+    const oben = Math.max(0, (OBEN[k] ?? 0.2) - 0.04);
+    bild.innerHTML = '';
+    const huelle = document.createElement('div');
+    huelle.className = 'probe__huelle';
+    huelle.style.aspectRatio = `936 / ${Math.round(900 * (1 - oben))}`;
+    const innen = document.createElement('div');
+    innen.className = 'probe__innen';
+    innen.style.marginTop = `${(-(900 / 936) * oben * 100).toFixed(2)}%`;
+    const sockel = new Image();
+    sockel.className = 'probe__sockel';
+    sockel.alt = '';
+    sockel.src = `${BUCKET}/sockelbreit/${k}.webp`;
+    const held = new Image();
+    held.className = 'probe__held';
+    held.alt = `${weg.name || NAMEN[weg.art]} im Buttermütze-Kostüm`;
+    held.src = `${BUCKET}/held/${k}_${KOSTUEM}.webp`;
+    innen.append(sockel, held);
+    huelle.append(innen);
+    bild.append(huelle);
+    bild.classList.add('probe__bild--eigen');
+    name.textContent = weg.name || NAMEN[weg.art];
+    zeile.textContent = `${NAMEN[weg.art]} · ${STUFEN[weg.art]?.[stufe - 1] ?? `Stufe ${stufe}`}`;
+  }
+
+  async function wegHolen() {
+    try {
+      const { data } = await sb.rpc('club_weggefaehrte_stand');
+      weg = (data as Weg | null) ?? null;
+    } catch {
+      weg = null;
+    }
+  }
+
+  async function angemeldet() {
+    const { data } = await sb.auth.getUser();
+    const user = data.user;
+    if (!user) {
+      zustand('anmelden');
+      return;
+    }
+    $$('[data-mail]').forEach((e) => (e.textContent = user.email ?? ''));
+    const [profil] = await Promise.all([
+      sb.rpc('club_my_profile').then((r) => (r.data as { display_name: string | null }[] | null)?.[0] ?? null, () => null),
+      wegHolen(),
+    ]);
+    $('[data-name]')!.textContent = profil?.display_name || 'du';
+    if (weg?.outfit === 'buttermuetze') {
+      ergebnis = { schon: true };
+      fertigZeigen();
+      return;
+    }
+    probeZeigen('Zur Probe');
+    zustand('code');
+  }
+
+  function fertigZeigen() {
+    const traegt = weg?.outfit === KOSTUEM;
+    const titel = $('[data-fertig-titel]')!;
+    const satz = $('[data-fertig-satz]')!;
+    const knopf = $('[data-anziehen]') as HTMLButtonElement;
+    const wegZeile = $('[data-fertig-weg]')!;
+    if (!weg?.art) {
+      titel.textContent = 'Gehört dir.';
+      satz.textContent =
+        'Du hast noch keinen Weggefährten. Wähl ihn in der App auf Heute – das Kostüm wartet schon im Kleiderschrank.';
+      knopf.hidden = true;
+      wegZeile.hidden = true;
+      probeZeigen('Gehört dir');
+    } else if (traegt) {
+      titel.textContent = ergebnis?.schon ? 'Trägt es schon.' : 'Trägt es jetzt.';
+      satz.textContent = `${weg.name || NAMEN[weg.art] || 'Dein Weggefährte'} läuft ab sofort im Buttermütze-Look. Always Vollgas.`;
+      knopf.hidden = true;
+      wegZeile.hidden = false;
+      probeZeigen('Trägt es');
+    } else {
+      titel.textContent = ergebnis?.schon ? 'Hast du schon.' : 'Gehört dir.';
+      satz.textContent = ergebnis?.schon
+        ? 'Das Kostüm liegt schon in deinem Kleiderschrank.'
+        : `Das Buttermütze-Kostüm liegt jetzt in deinem Kleiderschrank. Soll ${weg.name || NAMEN[weg.art] || 'dein Weggefährte'} es gleich tragen?`;
+      knopf.hidden = false;
+      wegZeile.hidden = false;
+      probeZeigen('Gehört dir');
+    }
+    zustand('fertig');
+  }
+
+  /* I · Anmelden */
+  $('[data-form="anmelden"]')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const mail = (form.elements.namedItem('mail') as HTMLInputElement).value.trim();
+    const passwort = (form.elements.namedItem('passwort') as HTMLInputElement).value;
+    fehler('anmelden', '');
+    if (!mail || !passwort) {
+      fehler('anmelden', 'Bitte Mail und Passwort eintragen.');
+      return;
+    }
+    besetzt(form, true);
+    const { error } = await sb.auth.signInWithPassword({ email: mail, password: passwort });
+    besetzt(form, false);
+    if (error) {
+      const code = (error as { code?: string }).code;
+      fehler(
+        'anmelden',
+        code === 'email_not_confirmed'
+          ? 'Bestätige erst deine Mail-Adresse – der Link steckt in der Mail vom Club.'
+          : code === 'over_request_rate_limit' || error.status === 429
+            ? 'Zu viele Versuche. Warte kurz und probier es dann noch mal.'
+            : 'Mail oder Passwort stimmen nicht.',
+      );
+      return;
+    }
+    (form.elements.namedItem('passwort') as HTMLInputElement).value = '';
+    await angemeldet();
+  });
+
+  /* II · Code */
+  $('[data-form="code"]')!.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const code = (form.elements.namedItem('code') as HTMLInputElement).value.trim();
+    fehler('code', '');
+    if (code.replace(/[^a-z0-9äöüß]/gi, '').length < 4) {
+      fehler('code', 'Der Code hat mindestens vier Zeichen.');
+      return;
+    }
+    besetzt(form, true);
+    const { data, error } = await sb.rpc('club_code_einloesen', { p_code: code, p_quelle: 'web' });
+    besetzt(form, false);
+    if (error) {
+      fehler('code', error.status === 401 ? 'Du bist nicht mehr angemeldet – bitte neu anmelden.' : 'Das hat nicht geklappt. Probier es gleich noch mal.');
+      if (error.status === 401) zustand('anmelden');
+      return;
+    }
+    const r = data as { ok: boolean; grund?: string; schon?: boolean; weg?: Weg | null };
+    if (!r?.ok) {
+      fehler(
+        'code',
+        r?.grund === 'zu_oft'
+          ? 'Zu viele falsche Versuche. Probier es in einer Stunde noch mal.'
+          : r?.grund === 'aufgebraucht'
+            ? 'Dieser Code gilt leider nicht mehr.'
+            : 'Diesen Code kennen wir nicht. Vertippt?',
+      );
+      return;
+    }
+    ergebnis = r;
+    await wegHolen();
+    fertigZeigen();
+  });
+
+  /* III · Anziehen */
+  $('[data-anziehen]')!.addEventListener('click', async (e) => {
+    const knopf = e.currentTarget as HTMLButtonElement;
+    fehler('anziehen', '');
+    knopf.disabled = true;
+    const { error } = await sb.rpc('club_weggefaehrte_outfit_setzen', { p_outfit: KOSTUEM });
+    knopf.disabled = false;
+    if (error) {
+      fehler('anziehen', 'Anziehen hat nicht geklappt – in der App geht es im Kleiderschrank.');
+      return;
+    }
+    await wegHolen();
+    if (weg) weg.outfit = KOSTUEM;
+    ergebnis = { schon: false };
+    fertigZeigen();
+  });
+
+  $$('[data-abmelden]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      await sb.auth.signOut();
+      weg = null;
+      ergebnis = null;
+      const bild = $('[data-probe]')!;
+      bild.classList.remove('probe__bild--eigen');
+      bild.innerHTML = '<img class="probe__fallback" src="/assets/vollgas/fuchs.webp" width="544" height="507" alt="" />';
+      $('[data-probe-name]')!.textContent = 'Dein Weggefährte';
+      $('[data-probe-zeile]')!.textContent = 'im Buttermütze-Kostüm';
+      $('[data-stempel]')!.textContent = 'Zur Probe';
+      zustand('anmelden');
+    }),
+  );
+
+  /* Code aus der Adresse übernehmen (?code=…), falls Janine einen Link mit Code teilt. */
+  const ausAdresse = new URLSearchParams(location.search).get('code');
+  if (ausAdresse) ($('input[name=code]') as HTMLInputElement).value = ausAdresse.slice(0, 40);
+
+  angemeldet().catch(() => zustand('anmelden'));
+</script>
+
+<style>
+  /* Buttermütze-Farben wie im Rahmen der App (ButtermuetzeRahmen.tsx). */
+  .buehne,
+  .janine {
+    --bm-schwarz: #0a0306;
+    --bm-nacht: #160810;
+    --bm-pink: #ff1f72;
+    --bm-tief: #b3004b;
+    --bm-weiss: #fff4f8;
+  }
+
+  :root {
+    --pink-text: #b3004b;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --pink-text: #ff5a94;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Bühne */
+  .buehne {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(20px, 4vw, 48px);
+    align-items: center;
+    margin: clamp(18px, 3vw, 30px) calc(50% - 50vw) 0;
+    padding: clamp(36px, 6vw, 76px) max(20px, calc(50vw - 520px)) clamp(30px, 5vw, 60px);
+    background:
+      radial-gradient(120% 90% at 78% 60%, rgba(255, 31, 114, 0.22), transparent 60%),
+      radial-gradient(80% 60% at 10% 0%, rgba(255, 31, 114, 0.1), transparent 70%),
+      var(--bm-schwarz);
+    color: var(--bm-weiss);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .buehne__grund {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .spritzer {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--bm-pink);
+  }
+  .s1 { width: 10px; height: 10px; left: 8%; top: 18%; opacity: 0.8; }
+  .s2 { width: 5px; height: 5px; left: 11%; top: 23%; opacity: 0.6; }
+  .s3 { width: 14px; height: 9px; right: 7%; top: 12%; opacity: 0.55; rotate: -20deg; }
+  .s4 { width: 6px; height: 6px; right: 12%; bottom: 14%; opacity: 0.7; }
+  .s5 { width: 4px; height: 4px; left: 46%; bottom: 9%; opacity: 0.5; }
+
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    color: var(--bm-pink);
+  }
+
+  .kicker__blitz {
+    width: 10px;
+    height: 15px;
+    fill: var(--bm-weiss);
+    stroke: var(--bm-pink);
+    stroke-width: 0.5;
+    animation: zucken 3.2s ease-in-out infinite;
+  }
+
+  .titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(54px, 9vw, 112px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-variation-settings: 'SOFT' 50, 'WONK' 0;
+  }
+
+  .pinsel {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.12em 0.04em 0.06em;
+    white-space: nowrap;
+  }
+
+  .pinsel em {
+    position: relative;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--bm-weiss);
+  }
+
+  .pinsel__strich {
+    position: absolute;
+    left: -0.08em;
+    right: -0.1em;
+    top: 0.12em;
+    bottom: -0.06em;
+    width: calc(100% + 0.18em);
+    height: calc(100% - 0.06em);
+    overflow: visible;
+    rotate: -2deg;
+    transform-origin: left center;
+    animation: streichen 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
+  }
+
+  .pinsel__strich path {
+    fill: var(--bm-pink);
+  }
+
+  .pinsel__strich .pinsel__faser {
+    fill: none;
+    stroke: var(--bm-tief);
+    stroke-width: 3;
+    stroke-linecap: round;
+    opacity: 0.7;
+  }
+
+  .herzschlag {
+    display: block;
+    width: min(100%, 460px);
+    height: 44px;
+    margin: 18px 0 0;
+    overflow: visible;
+  }
+
+  .herzschlag path {
+    fill: none;
+    stroke: var(--bm-pink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 900;
+    stroke-dashoffset: 900;
+    animation: schlag 3.2s ease-in-out infinite;
+  }
+
+  .satz {
+    max-width: 460px;
+    margin: 14px 0 0;
+    font-size: clamp(17px, 2vw, 20px);
+    color: rgba(255, 244, 248, 0.82);
+  }
+
+  .satz strong {
+    color: var(--bm-weiss);
+  }
+
+  .teile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .teile li {
+    padding: 6px 10px;
+    border: 1px solid rgba(255, 31, 114, 0.55);
+    border-radius: 999px;
+    color: rgba(255, 244, 248, 0.88);
+    font-size: 10.5px;
+  }
+
+  /* Knöpfe */
+  .knopf {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 14px 22px;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    font: inherit;
+    transition: translate 0.15s ease-out, filter 0.15s;
+  }
+
+  .knopf:active {
+    translate: 2px 2px;
+  }
+
+  .knopf[hidden],
+  .klein[hidden] {
+    display: none;
+  }
+
+  .knopf:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .knopf__klein {
+    font-size: 10.5px;
+    opacity: 0.85;
+  }
+
+  .knopf__gross {
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 24px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .knopf--pink {
+    background: var(--bm-pink, #ff1f72);
+    color: #fff;
+    box-shadow: 0 6px 22px rgba(255, 31, 114, 0.35);
+  }
+
+  .knopf--pink:hover {
+    filter: brightness(1.06);
+  }
+
+  .knopf--tinte {
+    background: var(--tinte);
+    color: var(--grund);
+  }
+
+  .knopf--rand {
+    background: transparent;
+    color: var(--bm-weiss);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 244, 248, 0.55);
+  }
+
+  .buehne .knopf {
+    margin-top: 26px;
+  }
+
+  /* Die vier */
+  .vier {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vier__tier {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    animation: auftritt 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.25s + var(--i) * 0.12s);
+  }
+
+  .vier__tier img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+  }
+
+  .vier__tier:nth-child(odd) img {
+    animation: wippen 4.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.1s);
+  }
+
+  .vier__tier span {
+    margin-top: -6px;
+    color: rgba(255, 244, 248, 0.6);
+    font-size: 10.5px;
+  }
+
+  /* ------------------------------------------------------------ Einlösen */
+  .einloesen {
+    margin-top: clamp(48px, 8vw, 96px);
+    scroll-margin-top: 20px;
+  }
+
+  .abschnitt {
+    margin: 0 0 10px;
+    color: var(--pink-text);
+  }
+
+  .abschnitt__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(34px, 5.4vw, 58px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .abschnitt__titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--pink-text);
+  }
+
+  .abschnitt__satz {
+    max-width: 560px;
+    margin: 14px 0 0;
+    color: var(--tinte-70);
+  }
+
+  .spur {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 28px 0 14px;
+    padding: 0;
+    list-style: none;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tinte-45);
+  }
+
+  .spur li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .spur__nr {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border: 1.5px dashed currentColor;
+    border-radius: 999px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .spur li.jetzt {
+    color: var(--tinte);
+  }
+
+  .spur li.jetzt .spur__nr {
+    border-style: solid;
+    border-color: var(--pink-text);
+    color: var(--pink-text);
+  }
+
+  .spur li.geschafft {
+    color: var(--tinte-70);
+  }
+
+  .spur li.geschafft .spur__nr {
+    border-style: solid;
+    background: var(--tinte);
+    border-color: var(--tinte);
+    color: var(--grund);
+  }
+
+  /* Das Ticket: links das Formular, rechts der eigene Weggefährte */
+  .ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    border: 1.5px solid var(--tinte);
+    border-radius: 10px;
+    background: var(--flaeche);
+    transition: opacity 0.2s;
+  }
+
+  .ticket.arbeitet {
+    cursor: progress;
+  }
+
+  .ticket__kerbe {
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 50%;
+    background: var(--grund);
+  }
+
+  .ticket__kerbe--l {
+    left: -12px;
+    clip-path: inset(0 0 0 50%);
+  }
+
+  .ticket__kerbe--r {
+    right: -12px;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  .ticket__links {
+    padding: clamp(22px, 4vw, 38px);
+  }
+
+  .ticket__rechts {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    border-left: 1.5px dashed var(--tinte-45);
+    background:
+      radial-gradient(90% 70% at 50% 62%, rgba(255, 31, 114, 0.26), transparent 70%),
+      #0a0306;
+    border-radius: 0 9px 9px 0;
+    color: #fff4f8;
+    overflow: hidden;
+  }
+
+  .nur {
+    display: none;
+  }
+
+  .ticket[data-zustand='laden'] .nur--laden,
+  .ticket[data-zustand='anmelden'] .nur--anmelden,
+  .ticket[data-zustand='code'] .nur--code,
+  .ticket[data-zustand='fertig'] .nur--fertig {
+    display: grid;
+  }
+
+  .formular {
+    gap: 14px;
+    max-width: 420px;
+    animation: auf 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .formular .knopf {
+    justify-self: start;
+  }
+
+  .leise {
+    margin: 0;
+    color: var(--tinte-45);
+  }
+
+  .ticket__titel {
+    margin: -4px 0 4px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(28px, 3.6vw, 38px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .ticket__satz {
+    margin: 0;
+    color: var(--tinte-70);
+  }
+
+  .feld {
+    display: grid;
+    gap: 6px;
+  }
+
+  .feld .etikett {
+    color: var(--tinte-70);
+    font-size: 10.5px;
+  }
+
+  .feld input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    background: var(--grund);
+    color: var(--tinte);
+    font: inherit;
+    font-size: 17px;
+  }
+
+  .feld input:focus {
+    outline: 2.5px solid var(--pink-text);
+    outline-offset: 2px;
+  }
+
+  .feld__code {
+    font-family: var(--f-mono) !important;
+    font-weight: 600;
+    font-size: 24px !important;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .feld__code::placeholder {
+    color: var(--tinte-14);
+  }
+
+  .fehler {
+    margin: 0;
+    min-height: 0;
+    color: var(--pink-text);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .fehler:empty {
+    display: none;
+  }
+
+  .klein {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--tinte-70);
+  }
+
+  .klein.leise {
+    color: var(--tinte-45);
+  }
+
+  .klein a {
+    color: var(--pink-text);
+    text-underline-offset: 3px;
+  }
+
+  .textknopf {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* Der eigene Weggefährte */
+  .probe {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .probe__bild {
+    width: min(100%, 360px);
+  }
+
+  .probe__fallback {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0.9;
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5));
+  }
+
+  .probe :global(.probe__huelle) {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.5));
+  }
+
+  .probe :global(.probe__innen) {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 936 / 900;
+  }
+
+  .probe :global(.probe__sockel),
+  .probe :global(.probe__held) {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    animation: einblenden 0.5s ease-out both;
+  }
+
+  .probe :global(.probe__sockel) {
+    left: 0;
+    width: 100%;
+  }
+
+  .probe :global(.probe__held) {
+    left: 11.538%;
+    width: 76.923%;
+  }
+
+  .probe figcaption {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+
+  .stempel {
+    padding: 5px 10px;
+    border: 1.5px dashed #ff1f72;
+    border-radius: 999px;
+    color: #ff1f72;
+    font-size: 10.5px;
+    rotate: -3deg;
+  }
+
+  .ticket[data-zustand='fertig'] .stempel {
+    border-style: solid;
+    background: #ff1f72;
+    color: #fff;
+    animation: stempeln 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  .probe__name {
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .probe__zeile {
+    color: rgba(255, 244, 248, 0.6);
+    font-size: 10.5px;
+  }
+
+  /* -------------------------------------------------------------- Janine */
+  .janine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    margin-top: clamp(56px, 9vw, 104px);
+    padding: clamp(26px, 5vw, 52px);
+    border-radius: 12px;
+    background:
+      radial-gradient(90% 80% at 100% 0%, rgba(255, 31, 114, 0.2), transparent 60%),
+      var(--bm-schwarz);
+    color: var(--bm-weiss);
+  }
+
+  .janine__titel {
+    margin: 0 0 16px;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(36px, 5.4vw, 60px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .janine__titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--bm-pink);
+  }
+
+  .janine p {
+    max-width: 480px;
+    margin: 0 0 12px;
+    color: rgba(255, 244, 248, 0.82);
+  }
+
+  .janine__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .janine__links .knopf__gross {
+    font-size: 21px;
+  }
+
+  .kanal {
+    display: grid;
+    gap: 12px;
+    color: var(--bm-weiss);
+    text-decoration: none;
+  }
+
+  .kanal__bild {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    background: var(--bm-nacht);
+    box-shadow: inset 0 0 0 1px rgba(255, 244, 248, 0.12);
+    overflow: hidden;
+    rotate: 1.5deg;
+    transition: rotate 0.3s ease-out, scale 0.3s ease-out;
+  }
+
+  .kanal:hover .kanal__bild,
+  .kanal:focus-visible .kanal__bild {
+    rotate: 0deg;
+    scale: 1.02;
+  }
+
+  .kanal__pinsel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kanal__pinsel path {
+    fill: var(--bm-pink);
+    opacity: 0.9;
+  }
+
+  .kanal__herz {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 22%;
+    width: 88%;
+    height: 22%;
+    overflow: visible;
+  }
+
+  .kanal__herz path {
+    fill: none;
+    stroke: var(--bm-weiss);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    opacity: 0.85;
+  }
+
+  .kanal__marke {
+    position: absolute;
+    left: 7%;
+    bottom: 12%;
+    font-family: var(--f-titel);
+    font-weight: 700;
+    font-style: italic;
+    font-size: clamp(30px, 4.6vw, 48px);
+    letter-spacing: -0.03em;
+    color: var(--bm-schwarz);
+  }
+
+  .kanal__play {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--bm-weiss);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    translate: 0 -18%;
+  }
+
+  .kanal__play svg {
+    width: 26px;
+    height: 26px;
+    fill: var(--bm-pink);
+  }
+
+  .kanal__zeile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+  }
+
+  .kanal__zeile .etikett {
+    color: var(--bm-pink);
+  }
+
+  .kanal__pfeil {
+    margin-left: auto;
+    color: rgba(255, 244, 248, 0.6);
+  }
+
+  /* ---------------------------------------------------------- Neu im Club */
+  .neu {
+    margin-top: clamp(56px, 9vw, 104px);
+  }
+
+  .neu__schritte {
+    display: grid;
+    gap: 12px;
+    max-width: 640px;
+    margin: 22px 0 8px;
+    padding: 0;
+    list-style: none;
+    color: var(--tinte-70);
+  }
+
+  .neu__schritte li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .neu__schritte .spur__nr {
+    flex: none;
+    color: var(--pink-text);
+    translate: 0 -2px;
+  }
+
+  .code {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    color: var(--tinte);
+  }
+
+  /* -------------------------------------------------------------- Schmal */
+  @media (max-width: 860px) {
+    .buehne {
+      grid-template-columns: 1fr;
+    }
+
+    .vier {
+      grid-template-columns: repeat(4, 1fr);
+      margin: 6px -8px 0;
+    }
+
+    .ticket {
+      grid-template-columns: 1fr;
+    }
+
+    .ticket__rechts {
+      order: -1;
+      border-left: 0;
+      border-bottom: 1.5px dashed var(--tinte-45);
+      border-radius: 9px 9px 0 0;
+      padding: 14px 14px 18px;
+    }
+
+    .probe__bild {
+      width: min(62%, 260px);
+    }
+
+    .ticket__kerbe {
+      display: none;
+    }
+
+    .janine {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .vier {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .teile li {
+      font-size: 9.5px;
+    }
+
+    .janine {
+      margin-left: -8px;
+      margin-right: -8px;
+    }
+  }
+
+  /* -------------------------------------------------------------- Bewegung */
+  @keyframes auf {
+    from { opacity: 0; translate: 0 10px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes auftritt {
+    from { opacity: 0; translate: 0 26px; scale: 0.96; }
+    to { opacity: 1; translate: 0 0; scale: 1; }
+  }
+
+  @keyframes wippen {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -5px; }
+  }
+
+  @keyframes streichen {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes schlag {
+    0% { stroke-dashoffset: 900; }
+    45% { stroke-dashoffset: 0; }
+    70% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  @keyframes zucken {
+    0%, 86%, 100% { opacity: 1; }
+    88% { opacity: 0.2; }
+    90% { opacity: 1; }
+    92% { opacity: 0.3; }
+  }
+
+  @keyframes stempeln {
+    from { scale: 1.8; opacity: 0; }
+    to { scale: 1; opacity: 1; }
+  }
+
+  @keyframes einblenden {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vier__tier,
+    .vier__tier img,
+    .pinsel__strich,
+    .kicker__blitz,
+    .formular,
+    .stempel {
+      animation: none !important;
+    }
+
+    .herzschlag path {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
