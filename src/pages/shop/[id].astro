@@ -38,7 +38,7 @@ const strukturiert = {
 };
 ---
 
-<ShopLayout title={titel} description={beschreibung} bild={p.bilder[0]}>
+<ShopLayout title={titel} description={beschreibung} bild={p.bilder[0]} noindex={!!p.versteckt}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(strukturiert)} />
 
   <nav class="pd-krumen etikett" aria-label="Pfad">

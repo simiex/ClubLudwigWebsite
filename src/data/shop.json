@@ -151,6 +151,124 @@
       ],
       "neu": true,
       "tapstitch": "Camp Cap Schwarz – Stick vorn „club ludwig“, Sonne hinten"
+    },
+    {
+      "id": "buttermuetze-hoodie",
+      "name": "Buttermütze Hoodie „Always Vollgas“",
+      "kurz": "Schwerer Hoodie, weit geschnitten. Vorn der Buttermütze-Print, hinten der Always-Vollgas-Print.",
+      "beschreibung": [
+        "Janines Hoodie zum Buttermütze-Kostüm in Club Ludwig: schwere Baumwolle mit 460 g/m², weit geschnitten mit überschnittenen Schultern.",
+        "Vorn sitzt der Buttermütze-Print klein auf der Brust, hinten der Always-Vollgas-Print über den Rücken."
+      ],
+      "details": [
+        "Vorn: Buttermütze-Print auf der Brust",
+        "Hinten: Always-Vollgas-Print",
+        "Material: 85 % Baumwolle, 15 % Polyester",
+        "Schwer und dick, 460 g/m², leicht dehnbar, atmungsaktiv",
+        "Loose Fit – weit geschnitten, überschnittene Schultern",
+        "Kapuze, Kängurutasche, gerippte Bündchen und Saum",
+        "Pflege: 30 °C Schonwaschgang, nicht bleichen, Trockner auf niedriger Stufe, nur mit niedriger Temperatur und nicht über den Druck bügeln, nicht chemisch reinigen"
+      ],
+      "preis": 4995,
+      "bilder": [
+        "/shop/buttermuetze-hoodie/hinten.webp",
+        "/shop/buttermuetze-hoodie/vorn.webp"
+      ],
+      "optionen": [
+        {
+          "name": "Farbe",
+          "werte": [
+            "Schwarz"
+          ],
+          "muster": {
+            "Schwarz": "#1d1d1b"
+          }
+        },
+        {
+          "name": "Größe",
+          "werte": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL",
+            "3XL",
+            "4XL"
+          ]
+        }
+      ],
+      "groessen": {
+        "kopf": [
+          "Größe",
+          "Länge (cm)",
+          "Schulter (cm)",
+          "Brust (cm)",
+          "Ärmel (cm)"
+        ],
+        "zeilen": [
+          [
+            "XS",
+            "66",
+            "55",
+            "58",
+            "57"
+          ],
+          [
+            "S",
+            "68",
+            "57",
+            "60",
+            "58"
+          ],
+          [
+            "M",
+            "70",
+            "59",
+            "62",
+            "59"
+          ],
+          [
+            "L",
+            "72",
+            "62",
+            "65",
+            "60"
+          ],
+          [
+            "XL",
+            "74",
+            "65",
+            "68",
+            "62"
+          ],
+          [
+            "2XL",
+            "76",
+            "68",
+            "71",
+            "63"
+          ],
+          [
+            "3XL",
+            "78",
+            "71",
+            "74",
+            "64"
+          ],
+          [
+            "4XL",
+            "80",
+            "74",
+            "77",
+            "65"
+          ]
+        ]
+      },
+      "groessen_hinweis": "Loose Fit – weit geschnitten. Maße flach gemessen, sie können um 1–3 cm abweichen.",
+      "neu": true,
+      "versteckt": true,
+      "tapstitch": "Hoodie 460 g/m², Loose Fit, Drop Shoulder (85 % Baumwolle), Schwarz – Buttermütze-Print vorn, Always-Vollgas-Print hinten"
     }
   ]
 }

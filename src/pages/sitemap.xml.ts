@@ -19,7 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
     // Eine Seite je kommendem Termin – für Suchen nach dem Namen des Marschs.
     ...termine.map((m) => ({ pfad: terminPfad(m), prio: '0.6', freq: 'weekly' })),
     { pfad: '/shop/', prio: '0.8', freq: 'weekly' },
-    ...produkte.map((p) => ({ pfad: `/shop/${p.id}/`, prio: '0.7', freq: 'weekly' })),
+    ...produkte.filter((p) => !p.versteckt).map((p) => ({ pfad: `/shop/${p.id}/`, prio: '0.7', freq: 'weekly' })),
     // Alte Neon-Seite, aber die einzige zu „Wandern in Bonn“ – im Fuß verlinkt, soll gefunden werden.
     { pfad: '/wandern-bonn/', prio: '0.7', freq: 'monthly' },
     { pfad: '/impressum/', prio: '0.2', freq: 'yearly' },

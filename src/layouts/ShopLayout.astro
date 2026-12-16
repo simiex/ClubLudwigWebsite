@@ -630,7 +630,10 @@ const freiAb = katalog.versand.frei_ab;
     transition:
       opacity 0.2s,
       transform 0.2s;
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    text-wrap: balance;
   }
 
   .shop-toast.da {

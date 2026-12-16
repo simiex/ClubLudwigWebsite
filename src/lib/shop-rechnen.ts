@@ -33,6 +33,8 @@ export type Produkt = {
   ausverkauft?: string[];
   /** false = nicht im Shop, nicht kaufbar. */
   aktiv?: boolean;
+  /** true = kaufbar, aber nicht in der Übersicht und der Sitemap (nur über einen eigenen Weg, z. B. /vollgas/). */
+  versteckt?: boolean;
   /** Schild „NEU“ in der Übersicht. */
   neu?: boolean;
   /** Größentabelle: Kopf und Zeilen, z. B. [["S","50","70"], …]. */

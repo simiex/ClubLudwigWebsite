@@ -5,7 +5,10 @@
  * Produkte stehen in src/data/shop.json (Anleitung SHOP.md).
  */
 import ShopLayout from '../../layouts/ShopLayout.astro';
-import { euro, katalog, preisAb, produkte } from '../../lib/shop';
+import { euro, katalog, preisAb, produkte as alle } from '../../lib/shop';
+
+/* Versteckte Stücke (z. B. der Buttermütze-Hoodie auf /vollgas/) stehen nicht in der Übersicht. */
+const produkte = alle.filter((p) => !p.versteckt);
 import { app, social } from '../../config/site';
 import { SUN_PATH, SUN_VIEWBOX } from '../../lib/sun';
 
