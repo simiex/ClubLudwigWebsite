@@ -37,6 +37,8 @@ export type Produkt = {
   versteckt?: boolean;
   /** Schild „NEU“ in der Übersicht. */
   neu?: boolean;
+  /** Nur auf Zeit, z. B. „Nur bis Ende Januar“ – Stempel in der Übersicht, Zeile am Preis (Produktseite, /vollgas/). Nur ein Hinweis: verkauft wird, bis das Stück herausgenommen wird. */
+  nur_bis?: string;
   /** Größentabelle: Kopf und Zeilen, z. B. [["S","50","70"], …]. */
   groessen?: { kopf: string[]; zeilen: string[][] };
   /** Kurzer Hinweis unter der Größenwahl, z. B. „Fällt kurz aus – lieber eine Größe größer.“ */

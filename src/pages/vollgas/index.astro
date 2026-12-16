@@ -353,6 +353,7 @@ const ende = (x: number, y: number, art: string) =>
         hoodie ? (
           <>
             <p class="kasse__preis"><span data-preis>{euro(hoodie.preis)}</span></p>
+            {hoodie.nur_bis && <p class="kasse__bis">{hoodie.nur_bis}</p>}
             <p class="kasse__steuer">
               {katalog.steuer} Zzgl. <a href="/versand/">Versand</a>{v.frei_ab != null && <>, ab {euro(v.frei_ab)} versandfrei</>}.
             </p>
@@ -1876,6 +1877,16 @@ const ende = (x: number, y: number, art: string) =>
     font-size: 36px;
     letter-spacing: -0.02em;
     color: var(--bm-weiss);
+  }
+
+  .kasse__bis {
+    margin: 4px 0 0;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bm-pink);
   }
 
   .kasse__steuer {

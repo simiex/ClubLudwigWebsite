@@ -71,6 +71,7 @@ const strukturiert = {
       <p class="pd-preis">
         <span data-preis>{ab.ab ? `ab ${euro(ab.cent)}` : euro(ab.cent)}</span>
       </p>
+      {p.nur_bis && <p class="pd-bis">{p.nur_bis}</p>}
       <p class="pd-steuer">
         {katalog.steuer} Zzgl. <a href="/versand/">Versand</a>{v.frei_ab != null && <>, ab {euro(v.frei_ab)} versandfrei</>}.
       </p>
@@ -275,6 +276,16 @@ const strukturiert = {
     font-weight: 600;
     font-size: 30px;
     letter-spacing: -0.01em;
+  }
+
+  .pd-bis {
+    margin: 4px 0 0;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--glut);
   }
 
   .pd-steuer {

@@ -50,6 +50,7 @@ const v = katalog.versand;
                       <img class="sh-karte__zweit" src={p.bilder[1]} alt="" loading="lazy" decoding="async" />
                     )}
                     {p.neu && <span class="stempel sh-karte__neu">Neu</span>}
+                    {p.nur_bis && <span class="stempel sh-karte__bis">{p.nur_bis}</span>}
                   </div>
                   <div class="sh-karte__perfo" aria-hidden="true" />
                   <div class="sh-karte__text">
@@ -246,6 +247,14 @@ const v = katalog.versand;
     position: absolute;
     top: 12px;
     left: 12px;
+  }
+
+  .sh-karte__bis {
+    position: absolute;
+    right: 12px;
+    bottom: 34px;
+    white-space: nowrap;
+    transform: rotate(4deg);
   }
 
   .sh-karte__perfo {
@@ -501,6 +510,14 @@ const v = katalog.versand;
 
     .sh-karte__kurz {
       display: none;
+    }
+
+    .sh-karte__bis {
+      right: 8px;
+      bottom: 26px;
+      padding: 4px 7px;
+      font-size: 8.5px;
+      letter-spacing: 0.1em;
     }
 
     .sh-karte__zeile {

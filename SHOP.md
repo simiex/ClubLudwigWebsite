@@ -80,6 +80,9 @@ in der nächsten Mail. Die Hülle beim Umbauen behalten.
   die es nur über einen eigenen Weg gibt. Ein Produkt lässt sich außerdem auf einer eigenen Seite verkaufen: Seite im
   `ShopLayout`, ein Element mit `data-produkt="<id>"` und den Knöpfen wie auf der Produktseite (Vorbild `/vollgas/`,
   Buttermütze-Hoodie).
+- Nur auf Zeit: `"nur_bis": "Nur bis Ende Januar"` – Stempel auf der Karte in der Übersicht, Zeile unter dem Preis
+  (Produktseite, `/vollgas/`). Nur ein Hinweis: verkauft wird, bis du das Stück mit `"aktiv": false` herausnimmst
+  (Buttermütze-Hoodie: Ende Januar 2027).
 - Ausverkauft: ein Wert (`"XXL"`) oder eine Kombination (`"XXL / Natur"`).
 - `groessen_hinweis`: ein Satz unter der Größenwahl (z. B. „Fällt kurz aus – lieber eine Größe größer.“).
 - Bilder werden im Shop im Hochformat 4:5 gezeigt und sonst seitlich beschnitten. Quadratische Mockups
