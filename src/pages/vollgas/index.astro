@@ -5,7 +5,11 @@
  * Versteckt: nicht in Navigation, Fuß, Sitemap oder Suchindex (noindex) – man
  * kommt nur über den Link hin, den Janine teilt.
  *
- * Drei Teile:
+ * Ganz im Buttermütze × Club Ludwig-Stil (Simon: „Das Pink muss mit dem Hintergrund
+ * mehr harmonieren“): die Seite überschreibt die Palette des Layouts – Schwarz wie
+ * ihr Logo, Höhenlinien des Clubs in Pink, Pinselstriche und Spritzer.
+ *
+ * Teile:
  *   1. Bühne – die vier Weggefährten im Buttermütze-Kostüm (Bilder aus dem
  *      Bucket weggefaehrten/v3, Sockelbild über dem breiten Sockel, vorab
  *      zusammengesetzt in public/assets/vollgas/).
@@ -13,23 +17,34 @@
  *      `club_code_einloesen` (supabase/codes-einloesen.sql im App-Repo). Danach
  *      zeigt die Seite den eigenen Weggefährten im Kostüm und zieht es auf Wunsch
  *      an (`club_weggefaehrte_outfit_setzen`).
- *   3. Janine – ihr YouTube-Kanal und Instagram als Link-Karten (kein Einbetten:
- *      ohne Einwilligung keine Verbindung zu YouTube), dazu ihr Partnercode.
+ *   3. Janine – wer sie ist (nach ihrer Kanalbeschreibung), YouTube und Instagram
+ *      als Link-Karten (kein Einbetten: ohne Einwilligung keine Verbindung zu YouTube).
+ *   4. Ihr Hoodie „Always Vollgas“ (`HOODIE_URL`: wohin der Knopf führt; leer = „bald“).
+ *   5. Neu im Club – Partnercode „Buttermütze“ und die Fahrkarten.
  *
  * Die App selbst verlinkt diese Seite nie (Apple 3.1.1) – auf dem iPhone gibt es
  * in der App kein Einlösen. Das Kostüm wird nie verkauft.
  */
 import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
 import Fahrkarten from '../../components/marschpass/Fahrkarten.astro';
+import { SUN_PATH } from '../../lib/sun';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../../lib/supabase';
 
 const title = 'Always Vollgas – Club Ludwig × Buttermütze';
 const description =
-  'Das Buttermütze-Kostüm für deinen Weggefährten in Club Ludwig – nicht im Laden, nur mit Code. Hier einlösen.';
+  'Das Buttermütze-Kostüm für deinen Weggefährten in Club Ludwig – nicht im Laden, nur mit Code. Dazu Janines neuer Hoodie.';
 
-/* Janines eigene Angaben aus ihrem Club-Profil. */
-const YOUTUBE = `https://www.youtube.com/@${encodeURIComponent('Buttermütze')}`;
+const YOUTUBE = 'https://www.youtube.com/channel/UCbED6W49MknXN8Pv3eGfM3w';
 const INSTAGRAM = 'https://www.instagram.com/butter_muetze/';
+/** Wohin „Zum Hoodie“ führt – leer, solange er noch nicht zu haben ist. */
+const HOODIE_URL = '';
+
+/* Aus ihrem Kanal. */
+const VIDEOS = [
+  { titel: '111 km live von Münster nach Essen', zeile: 'Ohne Begleitung, live von der Strecke', url: 'https://www.youtube.com/watch?v=x40X878vGi4' },
+  { titel: '100 km live von Essen nach Venlo', zeile: 'Extremmarsch im Livestream', url: 'https://www.youtube.com/watch?v=PIqqQwB2MSg' },
+  { titel: '42 km Winter-Wandern in Paderborn', zeile: 'Schritt für Schritt durch die Kälte', url: 'https://www.youtube.com/watch?v=jNALf-C4168' },
+];
 
 const TIERE = [
   { art: 'fuchs', name: 'Glutfuchs' },
@@ -38,36 +53,44 @@ const TIERE = [
   { art: 'dohle', name: 'Alpendohle' },
 ];
 
-const TEILE = ['Laufshirt mit Herzschlag', 'Startnummer „Always Vollgas“', 'Cap mit Blitz', 'Rosen-Tattoos', 'Tunnel in den Ohren'];
+const TEILE = ['Shirt mit Herzschlag', 'Startnummer „Always Vollgas“', 'Cap mit Blitz', 'Rosen-Tattoos', 'Tunnel in den Ohren'];
 
 /* Der Blitz aus ihrem Logo (wie im Buttermütze-Rahmen der App). */
 const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
+/* Ein Pinselstrich mit ausgefransten Enden – für Titel und Etikett. */
+const PINSEL = 'M14 70 C 40 30, 120 22, 210 26 C 290 29, 360 20, 392 44 C 398 60, 380 84, 352 92 C 300 104, 220 98, 150 102 C 92 106, 34 112, 10 94 C 2 86, 6 78, 14 70 Z';
+const HERZ = 'M0 40 H190 L204 30 L214 48 L224 40 H262 L280 4 L290 62 L304 22 L312 40 H600';
 ---
 
 <MarschpassLayout title={title} description={description} noindex>
   <!-- ---------------------------------------------------------------- Bühne -->
   <section class="buehne">
     <div class="buehne__grund" aria-hidden="true">
+      <svg class="buehne__sonne" viewBox="0 0 1200 1200"><path d={SUN_PATH} /></svg>
       <span class="spritzer s1"></span><span class="spritzer s2"></span><span class="spritzer s3"></span>
-      <span class="spritzer s4"></span><span class="spritzer s5"></span>
+      <span class="spritzer s4"></span><span class="spritzer s5"></span><span class="spritzer s6"></span>
     </div>
 
     <div class="buehne__text">
-      <p class="etikett kicker">
-        <svg class="kicker__blitz" viewBox="0 0 8 12" aria-hidden="true"><path d={BLITZ} /></svg>
-        Club Ludwig × Buttermütze
+      <p class="duo" aria-label="Club Ludwig mal Buttermütze">
+        <span class="duo__club" aria-hidden="true"></span>
+        <span class="duo__mal" aria-hidden="true">×</span>
+        <span class="duo__bm" aria-hidden="true">
+          <svg viewBox="0 0 400 120" preserveAspectRatio="none"><path d={PINSEL} /></svg>
+          <span>Buttermütze</span>
+        </span>
       </p>
 
       <h1 class="titel">
         Always <span class="pinsel"><svg class="pinsel__strich" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M14 70 C 40 30, 120 22, 210 26 C 290 29, 360 20, 392 44 C 398 60, 380 84, 352 92 C 300 104, 220 98, 150 102 C 92 106, 34 112, 10 94 C 2 86, 6 78, 14 70 Z" />
+          <path d={PINSEL} />
           <path class="pinsel__faser" d="M30 98 C 110 92, 230 94, 340 88" />
           <path class="pinsel__faser" d="M40 40 C 130 32, 250 34, 370 38" />
         </svg><em>Vollgas.</em></span>
       </h1>
 
       <svg class="herzschlag" viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 40 H190 L204 30 L214 48 L224 40 H262 L280 4 L290 62 L304 22 L312 40 H600" />
+        <path d={HERZ} />
       </svg>
 
       <p class="satz">
@@ -79,10 +102,16 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
         {TEILE.map((t) => <li class="etikett">{t}</li>)}
       </ul>
 
-      <a class="knopf knopf--pink" href="#einloesen">
-        <span class="knopf__klein etikett">Code hast du?</span>
-        <span class="knopf__gross">Jetzt einlösen ↓</span>
-      </a>
+      <div class="knopfreihe">
+        <a class="knopf knopf--pink" href="#einloesen">
+          <span class="knopf__klein etikett">Code hast du?</span>
+          <span class="knopf__gross">Jetzt einlösen ↓</span>
+        </a>
+        <a class="knopf knopf--rand" href="#hoodie">
+          <span class="knopf__klein etikett">Neu</span>
+          <span class="knopf__gross">Der Hoodie ↓</span>
+        </a>
+      </div>
     </div>
 
     <ul class="vier" aria-label="Alle vier Weggefährten tragen es">
@@ -97,7 +126,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     </ul>
   </section>
 
-  <!-- ---------------------------------------------------------- Einlösen -->
+  <!-- ------------------------------------------------------------ Einlösen -->
   <section class="einloesen" id="einloesen">
     <header class="kopfzeile">
       <p class="etikett abschnitt">Code einlösen</p>
@@ -135,7 +164,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
             <input name="passwort" type="password" autocomplete="current-password" required />
           </label>
           <p class="fehler" data-fehler="anmelden" role="alert"></p>
-          <button class="knopf knopf--tinte" type="submit"><span class="knopf__gross">Anmelden</span></button>
+          <button class="knopf knopf--hell" type="submit"><span class="knopf__gross">Anmelden</span></button>
           <p class="klein">
             Dasselbe Konto wie in der App. Passwort vergessen? In der App auf „Anmelden“ und dann „Passwort
             vergessen?“.
@@ -176,9 +205,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
           <p class="ticket__satz" data-fertig-satz></p>
           <p class="fehler" data-fehler="anziehen" role="alert"></p>
           <button class="knopf knopf--pink" type="button" data-anziehen><span class="knopf__gross">Gleich anziehen</span></button>
-          <p class="klein" data-fertig-weg>
-            In der App: Weggefährte → Kleiderschrank → Kostüme.
-          </p>
+          <p class="klein" data-fertig-weg>In der App: Weggefährte → Kleiderschrank → Kostüme.</p>
           <p class="klein leise">Angemeldet als <span data-mail></span> · <button class="textknopf" type="button" data-abmelden>Abmelden</button></p>
         </div>
       </div>
@@ -198,48 +225,116 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     </div>
   </section>
 
-  <!-- ----------------------------------------------------------- Janine -->
+  <!-- -------------------------------------------------------------- Janine -->
   <section class="janine" aria-labelledby="janine-titel">
     <div class="janine__text">
-      <p class="etikett kicker">Wer ist Buttermütze?</p>
-      <h2 class="janine__titel" id="janine-titel">Janine läuft <em>Vollgas.</em></h2>
-      <p>
-        Hinter der Buttermütze steckt Janine – Läuferin, YouTuberin und Mitglied im Club. Schwarz, Pink,
-        Cap und Tattoos: Ihren Look kennt man. Genau den trägt jetzt dein Weggefährte.
+      <p class="etikett abschnitt">Wer ist Buttermütze?</p>
+      <h2 class="abschnitt__titel" id="janine-titel">Das ist <em>Janine.</em></h2>
+      <p class="janine__lead">
+        Bunt und ein bisschen verrückt – so beschreibt sie sich selbst. Janine kommt aus Essen-Rüttenscheid,
+        und ihre große Leidenschaft sind Extremmärsche: <strong>50 bis 171 Kilometer am Stück.</strong>
       </p>
-      <p>Den Code fürs Kostüm gibt's bei ihr. Schau vorbei und lass ein Abo da.</p>
+      <p class="janine__satz">
+        Auf ihrem Kanal nimmt sie dich mit – oft live von der Strecke, Schritt für Schritt, auch wenn es nachts
+        kalt wird und die Füße längst brennen. Und im Club läuft sie mit uns.
+      </p>
+
+      <dl class="fakten">
+        <div><dt class="etikett">Am Stück</dt><dd>50–171 km</dd></div>
+        <div><dt class="etikett">Unterwegs</dt><dd>live</dd></div>
+        <div><dt class="etikett">Zuhause</dt><dd>Essen</dd></div>
+      </dl>
+
       <div class="janine__links">
-        <a class="knopf knopf--pink" href={YOUTUBE} rel="noopener" target="_blank" data-janine="youtube">
+        <a class="knopf knopf--pink" href={YOUTUBE} rel="noopener" target="_blank">
           <span class="knopf__klein etikett">YouTube</span>
           <span class="knopf__gross">Buttermütze abonnieren</span>
         </a>
-        <a class="knopf knopf--rand" href={INSTAGRAM} rel="noopener" target="_blank" data-janine="instagram">
+        <a class="knopf knopf--rand" href={INSTAGRAM} rel="noopener" target="_blank">
           <span class="knopf__klein etikett">Instagram</span>
           <span class="knopf__gross">@butter_muetze</span>
         </a>
       </div>
     </div>
 
-    <a class="kanal" href={YOUTUBE} rel="noopener" target="_blank" aria-label="Buttermütze auf YouTube" data-janine="youtube">
-      <span class="kanal__bild" aria-hidden="true">
-        <svg class="kanal__pinsel" viewBox="0 0 400 225" preserveAspectRatio="none">
-          <path d="M-10 150 C 60 120, 150 132, 230 116 C 300 102, 360 70, 420 84 L 420 180 C 340 170, 280 196, 200 190 C 120 184, 40 206, -10 196 Z" />
-        </svg>
-        <svg class="kanal__herz" viewBox="0 0 600 70" preserveAspectRatio="none">
-          <path d="M0 40 H190 L204 30 L214 48 L224 40 H262 L280 4 L290 62 L304 22 L312 40 H600" />
-        </svg>
-        <span class="kanal__marke">Buttermütze</span>
-        <span class="kanal__play"><svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" /></svg></span>
-      </span>
-      <span class="kanal__zeile">
-        <span class="etikett">YouTube</span>
-        <span>@Buttermütze</span>
-        <span class="kanal__pfeil" aria-hidden="true">↗</span>
-      </span>
-    </a>
+    <div class="janine__kanal">
+      <a class="kanal" href={YOUTUBE} rel="noopener" target="_blank" aria-label="Buttermütze auf YouTube">
+        <span class="kanal__bild" aria-hidden="true">
+          <svg class="kanal__linien" viewBox="0 0 400 225" preserveAspectRatio="none">
+            <path d="M-10 60 C 80 30, 160 70, 240 46 S 380 20, 420 40" />
+            <path d="M-10 92 C 90 62, 170 104, 250 80 S 380 56, 420 74" />
+            <path d="M-10 124 C 96 96, 176 136, 256 112 S 384 90, 420 106" />
+          </svg>
+          <svg class="kanal__pinsel" viewBox="0 0 400 225" preserveAspectRatio="none">
+            <path d="M-10 150 C 60 120, 150 132, 230 116 C 300 102, 360 70, 420 84 L 420 180 C 340 170, 280 196, 200 190 C 120 184, 40 206, -10 196 Z" />
+          </svg>
+          <svg class="kanal__herz" viewBox="0 0 600 70" preserveAspectRatio="none"><path d={HERZ} /></svg>
+          <span class="kanal__marke">Buttermütze</span>
+          <span class="kanal__play"><svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" /></svg></span>
+        </span>
+        <span class="kanal__zeile">
+          <span class="etikett">YouTube</span>
+          <span>Buttermütze</span>
+          <span class="kanal__pfeil" aria-hidden="true">↗</span>
+        </span>
+      </a>
+
+      <ul class="videos" aria-label="Aus ihrem Kanal">
+        {
+          VIDEOS.map((v) => (
+            <li>
+              <a href={v.url} rel="noopener" target="_blank">
+                <span class="videos__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5 L19 12 L8 19 Z" /></svg></span>
+                <span class="videos__text">
+                  <span class="videos__titel">{v.titel}</span>
+                  <span class="videos__zeile">{v.zeile}</span>
+                </span>
+                <span class="videos__pfeil" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </section>
 
-  <!-- ------------------------------------------------------- Neu im Club -->
+  <!-- -------------------------------------------------------------- Hoodie -->
+  <section class="hoodie" id="hoodie" aria-labelledby="hoodie-titel">
+    <div class="hoodie__bilder">
+      <figure class="hoodie__bild hoodie__bild--hinten">
+        <img src="/assets/vollgas/hoodie-hinten.webp" width="900" height="1100" alt="Hoodie von hinten: ein Herz mit Blitzen, darüber „Always“, darunter „Vollgas“" loading="lazy" />
+      </figure>
+      <figure class="hoodie__bild hoodie__bild--vorn">
+        <img src="/assets/vollgas/hoodie-vorn.webp" width="700" height="748" alt="Hoodie von vorn mit dem Schriftzug „Buttermütze“ auf der Brust" loading="lazy" />
+        <figcaption class="etikett">Vorn</figcaption>
+      </figure>
+    </div>
+
+    <div class="hoodie__text">
+      <p class="etikett abschnitt">Neu · Der Hoodie zum Kostüm</p>
+      <h2 class="abschnitt__titel" id="hoodie-titel">Das Herz <em>auf dem Rücken.</em></h2>
+      <p class="hoodie__satz">
+        Passend zum Kostüm kommt Janines neuer Hoodie: hinten das Herz mit Blitzen und „Always Vollgas“ in
+        Pink, vorn klein ihr Schriftzug. Schwarz, weit geschnitten – für lange Märsche und die Abende danach.
+      </p>
+      <p class="hoodie__paar etikett">
+        <svg viewBox="0 0 8 12" aria-hidden="true"><path d={BLITZ} /></svg>
+        Dein Weggefährte im Kostüm, du im Hoodie.
+      </p>
+      {
+        HOODIE_URL ? (
+          <a class="knopf knopf--pink" href={HOODIE_URL} rel="noopener">
+            <span class="knopf__klein etikett">Always Vollgas</span>
+            <span class="knopf__gross">Zum Hoodie</span>
+          </a>
+        ) : (
+          <p class="bald etikett">Bald zu haben</p>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------- Neu im Club -->
   <section class="neu" id="laden">
     <p class="etikett abschnitt">Noch nicht im Club?</p>
     <h2 class="abschnitt__titel">Erst laden, <em>dann Vollgas.</em></h2>
@@ -257,7 +352,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 
 <script define:vars={{ sbUrl: SUPABASE_URL, sbKey: SUPABASE_PUBLISHABLE_KEY }}>
   /* Still zählen wie /los (club_los_zaehlen, Variante „vollgas“) – nur Zähler, keine Person, kein Cookie. */
-  window.__vollgasZaehlen = (art) => {
+  const zaehlen = (art) => {
     if (navigator.webdriver) return;
     try {
       fetch(`${sbUrl}/rest/v1/rpc/club_los_zaehlen`, {
@@ -268,11 +363,11 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     } catch (e) { /* egal */ }
   };
   try {
-    if (!sessionStorage.getItem('vollgas.gezaehlt')) { sessionStorage.setItem('vollgas.gezaehlt', '1'); window.__vollgasZaehlen('aufruf'); }
-  } catch (e) { window.__vollgasZaehlen('aufruf'); }
+    if (!sessionStorage.getItem('vollgas.gezaehlt')) { sessionStorage.setItem('vollgas.gezaehlt', '1'); zaehlen('aufruf'); }
+  } catch (e) { zaehlen('aufruf'); }
   document.querySelectorAll('[data-fahrkarte]').forEach((a) => a.addEventListener('click', () => {
     const ziel = a.getAttribute('data-fahrkarte');
-    if (ziel === 'ios' || ziel === 'android') window.__vollgasZaehlen(`store_${ziel}`);
+    if (ziel === 'ios' || ziel === 'android') zaehlen(`store_${ziel}`);
   }));
 </script>
 
@@ -360,7 +455,6 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     innen.append(sockel, held);
     huelle.append(innen);
     bild.append(huelle);
-    bild.classList.add('probe__bild--eigen');
     name.textContent = weg.name || NAMEN[weg.art];
     zeile.textContent = `${NAMEN[weg.art]} · ${STUFEN[weg.art]?.[stufe - 1] ?? `Stufe ${stufe}`}`;
   }
@@ -387,7 +481,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       wegHolen(),
     ]);
     $('[data-name]')!.textContent = profil?.display_name || 'du';
-    if (weg?.outfit === 'buttermuetze') {
+    if (weg?.outfit === KOSTUEM) {
       ergebnis = { schon: true };
       fertigZeigen();
       return;
@@ -402,6 +496,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     const satz = $('[data-fertig-satz]')!;
     const knopf = $('[data-anziehen]') as HTMLButtonElement;
     const wegZeile = $('[data-fertig-weg]')!;
+    const wer = weg?.art ? weg.name || NAMEN[weg.art] || 'Dein Weggefährte' : '';
     if (!weg?.art) {
       titel.textContent = 'Gehört dir.';
       satz.textContent =
@@ -411,7 +506,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       probeZeigen('Gehört dir');
     } else if (traegt) {
       titel.textContent = ergebnis?.schon ? 'Trägt es schon.' : 'Trägt es jetzt.';
-      satz.textContent = `${weg.name || NAMEN[weg.art] || 'Dein Weggefährte'} läuft ab sofort im Buttermütze-Look. Always Vollgas.`;
+      satz.textContent = `${wer} läuft ab sofort im Buttermütze-Look. Always Vollgas.`;
       knopf.hidden = true;
       wegZeile.hidden = false;
       probeZeigen('Trägt es');
@@ -419,7 +514,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       titel.textContent = ergebnis?.schon ? 'Hast du schon.' : 'Gehört dir.';
       satz.textContent = ergebnis?.schon
         ? 'Das Kostüm liegt schon in deinem Kleiderschrank.'
-        : `Das Buttermütze-Kostüm liegt jetzt in deinem Kleiderschrank. Soll ${weg.name || NAMEN[weg.art] || 'dein Weggefährte'} es gleich tragen?`;
+        : `Das Buttermütze-Kostüm liegt jetzt in deinem Kleiderschrank. Soll ${wer} es gleich tragen?`;
       knopf.hidden = false;
       wegZeile.hidden = false;
       probeZeigen('Gehört dir');
@@ -475,7 +570,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       if (error.status === 401) zustand('anmelden');
       return;
     }
-    const r = data as { ok: boolean; grund?: string; schon?: boolean; weg?: Weg | null };
+    const r = data as { ok: boolean; grund?: string; schon?: boolean };
     if (!r?.ok) {
       fehler(
         'code',
@@ -514,9 +609,8 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       await sb.auth.signOut();
       weg = null;
       ergebnis = null;
-      const bild = $('[data-probe]')!;
-      bild.classList.remove('probe__bild--eigen');
-      bild.innerHTML = '<img class="probe__fallback" src="/assets/vollgas/fuchs.webp" width="544" height="507" alt="" />';
+      $('[data-probe]')!.innerHTML =
+        '<img class="probe__fallback" src="/assets/vollgas/fuchs.webp" width="544" height="507" alt="" />';
       $('[data-probe-name]')!.textContent = 'Dein Weggefährte';
       $('[data-probe-zeile]')!.textContent = 'im Buttermütze-Kostüm';
       $('[data-stempel]')!.textContent = 'Zur Probe';
@@ -524,7 +618,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     }),
   );
 
-  /* Code aus der Adresse übernehmen (?code=…), falls Janine einen Link mit Code teilt. */
+  /* Code aus der Adresse übernehmen (?code=…), falls ein Link mit Code geteilt wird. */
   const ausAdresse = new URLSearchParams(location.search).get('code');
   if (ausAdresse) ($('input[name=code]') as HTMLInputElement).value = ausAdresse.slice(0, 40);
 
@@ -532,24 +626,37 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 </script>
 
 <style>
-  /* Buttermütze-Farben wie im Rahmen der App (ButtermuetzeRahmen.tsx). */
-  .buehne,
-  .janine {
-    --bm-schwarz: #0a0306;
-    --bm-nacht: #160810;
+  /* ------------------------------------------------------------------------
+     Palette: Buttermütze × Club Ludwig – immer dunkel, egal wie das Telefon steht.
+     Die Variablen des Layouts werden überschrieben, so folgen Kopf, Fuß, Höhenlinien
+     und Fahrkarten von selbst (Höhenlinien in Pink).
+     ------------------------------------------------------------------------ */
+  :global(html:root) {
+    --grund: #0a0306;
+    --flaeche: #15080f;
+    --flaeche2: #1f0b17;
+    --tinte: #fff4f8;
+    --tinte-70: rgba(255, 244, 248, 0.74);
+    --tinte-45: rgba(255, 244, 248, 0.5);
+    --tinte-14: rgba(255, 31, 114, 0.2);
+    --tinte-08: rgba(255, 31, 114, 0.1);
+    --glut: #ff1f72;
+    --gold: #ff8db5;
+    --wald: #ff8db5;
+    --neon: #ff8db5;
     --bm-pink: #ff1f72;
     --bm-tief: #b3004b;
+    --bm-hell: #ff6fa3;
     --bm-weiss: #fff4f8;
+    --bm-schwarz: #0a0306;
+    color-scheme: dark;
   }
 
-  :root {
-    --pink-text: #b3004b;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --pink-text: #ff5a94;
-    }
+  :global(body) {
+    background:
+      radial-gradient(70% 40% at 85% 6%, rgba(255, 31, 114, 0.16), transparent 70%),
+      radial-gradient(60% 40% at 0% 55%, rgba(255, 31, 114, 0.08), transparent 70%),
+      var(--grund);
   }
 
   /* ---------------------------------------------------------------- Bühne */
@@ -559,22 +666,28 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     gap: clamp(20px, 4vw, 48px);
     align-items: center;
-    margin: clamp(18px, 3vw, 30px) calc(50% - 50vw) 0;
-    padding: clamp(36px, 6vw, 76px) max(20px, calc(50vw - 520px)) clamp(30px, 5vw, 60px);
-    background:
-      radial-gradient(120% 90% at 78% 60%, rgba(255, 31, 114, 0.22), transparent 60%),
-      radial-gradient(80% 60% at 10% 0%, rgba(255, 31, 114, 0.1), transparent 70%),
-      var(--bm-schwarz);
-    color: var(--bm-weiss);
-    overflow: hidden;
+    padding: clamp(34px, 6vw, 72px) 0 clamp(20px, 4vw, 40px);
     isolation: isolate;
   }
 
   .buehne__grund {
     position: absolute;
-    inset: 0;
+    inset: 0 calc(50% - 50vw);
     z-index: -1;
     pointer-events: none;
+    overflow: hidden;
+    background: radial-gradient(45% 70% at 74% 56%, rgba(255, 31, 114, 0.24), transparent 70%);
+  }
+
+  .buehne__sonne {
+    position: absolute;
+    left: 62%;
+    top: 52%;
+    width: min(70vw, 760px);
+    height: auto;
+    translate: -50% -50%;
+    fill: rgba(255, 31, 114, 0.08);
+    animation: drehen 120s linear infinite;
   }
 
   .spritzer {
@@ -582,27 +695,57 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     border-radius: 50%;
     background: var(--bm-pink);
   }
-  .s1 { width: 10px; height: 10px; left: 8%; top: 18%; opacity: 0.8; }
-  .s2 { width: 5px; height: 5px; left: 11%; top: 23%; opacity: 0.6; }
-  .s3 { width: 14px; height: 9px; right: 7%; top: 12%; opacity: 0.55; rotate: -20deg; }
-  .s4 { width: 6px; height: 6px; right: 12%; bottom: 14%; opacity: 0.7; }
-  .s5 { width: 4px; height: 4px; left: 46%; bottom: 9%; opacity: 0.5; }
+  .s1 { width: 10px; height: 10px; left: 8%; top: 14%; opacity: 0.8; }
+  .s2 { width: 5px; height: 5px; left: 11%; top: 19%; opacity: 0.6; }
+  .s3 { width: 14px; height: 9px; right: 9%; top: 10%; opacity: 0.55; rotate: -20deg; }
+  .s4 { width: 6px; height: 6px; right: 14%; bottom: 12%; opacity: 0.7; }
+  .s5 { width: 4px; height: 4px; left: 46%; bottom: 8%; opacity: 0.5; }
+  .s6 { width: 22px; height: 7px; left: 41%; top: 22%; opacity: 0.35; rotate: 30deg; border-radius: 40%; }
 
-  .kicker {
+  /* Club Ludwig × Buttermütze */
+  .duo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0 0 16px;
+    gap: 12px;
+    margin: 0 0 22px;
+  }
+
+  .duo__club {
+    display: block;
+    height: 24px;
+    aspect-ratio: 660 / 136;
+    background: var(--bm-weiss);
+    -webkit-mask: url('/assets/logo-dark.png') center / contain no-repeat;
+    mask: url('/assets/logo-dark.png') center / contain no-repeat;
+  }
+
+  .duo__mal {
+    font-family: var(--f-mono);
+    font-size: 15px;
     color: var(--bm-pink);
   }
 
-  .kicker__blitz {
-    width: 10px;
-    height: 15px;
-    fill: var(--bm-weiss);
-    stroke: var(--bm-pink);
-    stroke-width: 0.5;
-    animation: zucken 3.2s ease-in-out infinite;
+  .duo__bm {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    padding: 3px 14px 5px;
+    font-family: var(--f-titel);
+    font-weight: 800;
+    font-style: italic;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    color: var(--bm-weiss);
+    rotate: -3deg;
+  }
+
+  .duo__bm svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    fill: var(--bm-pink);
   }
 
   .titel {
@@ -613,6 +756,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     line-height: 0.95;
     letter-spacing: -0.04em;
     font-variation-settings: 'SOFT' 50, 'WONK' 0;
+    color: var(--bm-weiss);
   }
 
   .pinsel {
@@ -632,14 +776,11 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   .pinsel__strich {
     position: absolute;
     left: -0.08em;
-    right: -0.1em;
     top: 0.12em;
-    bottom: -0.06em;
     width: calc(100% + 0.18em);
     height: calc(100% - 0.06em);
     overflow: visible;
     rotate: -2deg;
-    transform-origin: left center;
     animation: streichen 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
   }
 
@@ -679,7 +820,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     max-width: 460px;
     margin: 14px 0 0;
     font-size: clamp(17px, 2vw, 20px);
-    color: rgba(255, 244, 248, 0.82);
+    color: var(--tinte-70);
   }
 
   .satz strong {
@@ -699,8 +840,16 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     padding: 6px 10px;
     border: 1px solid rgba(255, 31, 114, 0.55);
     border-radius: 999px;
+    background: rgba(10, 3, 6, 0.5);
     color: rgba(255, 244, 248, 0.88);
     font-size: 10.5px;
+  }
+
+  .knopfreihe {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
   }
 
   /* Knöpfe */
@@ -715,7 +864,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     text-decoration: none;
     cursor: pointer;
     font: inherit;
-    transition: translate 0.15s ease-out, filter 0.15s;
+    transition: translate 0.15s ease-out, filter 0.15s, box-shadow 0.15s;
   }
 
   .knopf:active {
@@ -746,7 +895,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   }
 
   .knopf--pink {
-    background: var(--bm-pink, #ff1f72);
+    background: var(--bm-pink);
     color: #fff;
     box-shadow: 0 6px 22px rgba(255, 31, 114, 0.35);
   }
@@ -755,19 +904,19 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     filter: brightness(1.06);
   }
 
-  .knopf--tinte {
-    background: var(--tinte);
-    color: var(--grund);
+  .knopf--hell {
+    background: var(--bm-weiss);
+    color: var(--bm-schwarz);
   }
 
   .knopf--rand {
-    background: transparent;
+    background: rgba(10, 3, 6, 0.4);
     color: var(--bm-weiss);
     box-shadow: inset 0 0 0 1.5px rgba(255, 244, 248, 0.55);
   }
 
-  .buehne .knopf {
-    margin-top: 26px;
+  .knopf--rand:hover {
+    box-shadow: inset 0 0 0 1.5px var(--bm-pink);
   }
 
   /* Die vier */
@@ -792,7 +941,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     display: block;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55));
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.6));
   }
 
   .vier__tier:nth-child(odd) img {
@@ -806,15 +955,21 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     font-size: 10.5px;
   }
 
-  /* ------------------------------------------------------------ Einlösen */
-  .einloesen {
-    margin-top: clamp(48px, 8vw, 96px);
-    scroll-margin-top: 20px;
+  /* ----------------------------------------------------- Gemeinsame Köpfe */
+  .abschnitt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 10px;
+    color: var(--bm-pink);
   }
 
-  .abschnitt {
-    margin: 0 0 10px;
-    color: var(--pink-text);
+  .abschnitt::before {
+    content: '';
+    width: 18px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--bm-pink);
   }
 
   .abschnitt__titel {
@@ -824,18 +979,25 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     font-size: clamp(34px, 5.4vw, 58px);
     line-height: 1.02;
     letter-spacing: -0.03em;
+    color: var(--bm-weiss);
   }
 
   .abschnitt__titel em {
     font-style: italic;
     font-weight: 500;
-    color: var(--pink-text);
+    color: var(--bm-pink);
   }
 
   .abschnitt__satz {
     max-width: 560px;
     margin: 14px 0 0;
     color: var(--tinte-70);
+  }
+
+  /* ------------------------------------------------------------ Einlösen */
+  .einloesen {
+    margin-top: clamp(48px, 8vw, 96px);
+    scroll-margin-top: 20px;
   }
 
   .spur {
@@ -874,13 +1036,13 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   }
 
   .spur li.jetzt {
-    color: var(--tinte);
+    color: var(--bm-weiss);
   }
 
   .spur li.jetzt .spur__nr {
     border-style: solid;
-    border-color: var(--pink-text);
-    color: var(--pink-text);
+    border-color: var(--bm-pink);
+    color: var(--bm-pink);
   }
 
   .spur li.geschafft {
@@ -889,9 +1051,9 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 
   .spur li.geschafft .spur__nr {
     border-style: solid;
-    background: var(--tinte);
-    border-color: var(--tinte);
-    color: var(--grund);
+    background: var(--bm-pink);
+    border-color: var(--bm-pink);
+    color: #fff;
   }
 
   /* Das Ticket: links das Formular, rechts der eigene Weggefährte */
@@ -899,10 +1061,9 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    border: 1.5px solid var(--tinte);
+    border: 1.5px solid rgba(255, 244, 248, 0.7);
     border-radius: 10px;
     background: var(--flaeche);
-    transition: opacity 0.2s;
   }
 
   .ticket.arbeitet {
@@ -915,9 +1076,10 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     width: 22px;
     height: 22px;
     margin-top: -11px;
-    border: 1.5px solid var(--tinte);
+    border: 1.5px solid rgba(255, 244, 248, 0.7);
     border-radius: 50%;
     background: var(--grund);
+    z-index: 1;
   }
 
   .ticket__kerbe--l {
@@ -939,12 +1101,12 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     display: grid;
     place-items: center;
     padding: 18px;
-    border-left: 1.5px dashed var(--tinte-45);
+    border-left: 1.5px dashed rgba(255, 244, 248, 0.35);
     background:
-      radial-gradient(90% 70% at 50% 62%, rgba(255, 31, 114, 0.26), transparent 70%),
-      #0a0306;
+      radial-gradient(90% 70% at 50% 62%, rgba(255, 31, 114, 0.32), transparent 70%),
+      var(--bm-schwarz);
     border-radius: 0 9px 9px 0;
-    color: #fff4f8;
+    color: var(--bm-weiss);
     overflow: hidden;
   }
 
@@ -981,6 +1143,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     font-size: clamp(28px, 3.6vw, 38px);
     line-height: 1.05;
     letter-spacing: -0.025em;
+    color: var(--bm-weiss);
   }
 
   .ticket__satz {
@@ -1001,17 +1164,18 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   .feld input {
     width: 100%;
     padding: 12px 14px;
-    border: 1.5px solid var(--tinte);
+    border: 1.5px solid rgba(255, 244, 248, 0.45);
     border-radius: 6px;
-    background: var(--grund);
-    color: var(--tinte);
+    background: var(--bm-schwarz);
+    color: var(--bm-weiss);
     font: inherit;
     font-size: 17px;
   }
 
   .feld input:focus {
-    outline: 2.5px solid var(--pink-text);
+    outline: 2.5px solid var(--bm-pink);
     outline-offset: 2px;
+    border-color: transparent;
   }
 
   .feld__code {
@@ -1023,13 +1187,12 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   }
 
   .feld__code::placeholder {
-    color: var(--tinte-14);
+    color: rgba(255, 244, 248, 0.18);
   }
 
   .fehler {
     margin: 0;
-    min-height: 0;
-    color: var(--pink-text);
+    color: var(--bm-hell);
     font-weight: 600;
     font-size: 15px;
   }
@@ -1050,7 +1213,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   }
 
   .klein a {
-    color: var(--pink-text);
+    color: var(--bm-hell);
     text-underline-offset: 3px;
   }
 
@@ -1126,16 +1289,16 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 
   .stempel {
     padding: 5px 10px;
-    border: 1.5px dashed #ff1f72;
+    border: 1.5px dashed var(--bm-pink);
     border-radius: 999px;
-    color: #ff1f72;
+    color: var(--bm-pink);
     font-size: 10.5px;
     rotate: -3deg;
   }
 
   .ticket[data-zustand='fertig'] .stempel {
     border-style: solid;
-    background: #ff1f72;
+    background: var(--bm-pink);
     color: #fff;
     animation: stempeln 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
   }
@@ -1156,48 +1319,82 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
   /* -------------------------------------------------------------- Janine */
   .janine {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 56px);
-    align-items: center;
-    margin-top: clamp(56px, 9vw, 104px);
-    padding: clamp(26px, 5vw, 52px);
-    border-radius: 12px;
-    background:
-      radial-gradient(90% 80% at 100% 0%, rgba(255, 31, 114, 0.2), transparent 60%),
-      var(--bm-schwarz);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+    margin-top: clamp(64px, 10vw, 120px);
+  }
+
+  .janine__lead {
+    max-width: 540px;
+    margin: 18px 0 12px;
+    font-size: clamp(18px, 2.1vw, 21px);
+    line-height: 1.5;
     color: var(--bm-weiss);
   }
 
-  .janine__titel {
-    margin: 0 0 16px;
+  .janine__lead strong {
+    color: var(--bm-pink);
+    font-weight: 700;
+  }
+
+  .janine__satz {
+    max-width: 520px;
+    margin: 0 0 12px;
+    color: var(--tinte-70);
+  }
+
+  .fakten {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+    margin: 24px 0 0;
+    border-top: 1.5px solid rgba(255, 244, 248, 0.7);
+    border-bottom: 1.5px solid rgba(255, 244, 248, 0.7);
+  }
+
+  .fakten div {
+    padding: 14px 22px 14px 0;
+  }
+
+  .fakten div + div {
+    padding-left: 22px;
+    border-left: 1px dashed rgba(255, 244, 248, 0.35);
+  }
+
+  .fakten dt {
+    color: var(--tinte-45);
+    font-size: 10px;
+  }
+
+  .fakten dd {
+    margin: 4px 0 0;
     font-family: var(--f-titel);
     font-weight: 650;
-    font-size: clamp(36px, 5.4vw, 60px);
+    font-size: clamp(24px, 3vw, 32px);
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
+    color: var(--bm-weiss);
   }
 
-  .janine__titel em {
-    font-style: italic;
-    font-weight: 500;
+  .fakten div:first-child dd {
     color: var(--bm-pink);
-  }
-
-  .janine p {
-    max-width: 480px;
-    margin: 0 0 12px;
-    color: rgba(255, 244, 248, 0.82);
   }
 
   .janine__links {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 22px;
+    margin-top: 26px;
   }
 
   .janine__links .knopf__gross {
     font-size: 21px;
+  }
+
+  .janine__kanal {
+    display: grid;
+    gap: 16px;
   }
 
   .kanal {
@@ -1213,8 +1410,8 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     place-items: center;
     aspect-ratio: 16 / 9;
     border-radius: 12px;
-    background: var(--bm-nacht);
-    box-shadow: inset 0 0 0 1px rgba(255, 244, 248, 0.12);
+    background: #12060d;
+    box-shadow: inset 0 0 0 1px rgba(255, 244, 248, 0.14), 0 24px 60px rgba(255, 31, 114, 0.12);
     overflow: hidden;
     rotate: 1.5deg;
     transition: rotate 0.3s ease-out, scale 0.3s ease-out;
@@ -1226,6 +1423,20 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     scale: 1.02;
   }
 
+  .kanal__linien {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .kanal__linien path {
+    fill: none;
+    stroke: rgba(255, 31, 114, 0.28);
+    stroke-width: 1.2;
+    vector-effect: non-scaling-stroke;
+  }
+
   .kanal__pinsel {
     position: absolute;
     inset: 0;
@@ -1235,14 +1446,13 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 
   .kanal__pinsel path {
     fill: var(--bm-pink);
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .kanal__herz {
     position: absolute;
     left: 6%;
-    right: 6%;
-    top: 22%;
+    top: 20%;
     width: 88%;
     height: 22%;
     overflow: visible;
@@ -1262,9 +1472,9 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     left: 7%;
     bottom: 12%;
     font-family: var(--f-titel);
-    font-weight: 700;
+    font-weight: 800;
     font-style: italic;
-    font-size: clamp(30px, 4.6vw, 48px);
+    font-size: clamp(30px, 4.4vw, 46px);
     letter-spacing: -0.03em;
     color: var(--bm-schwarz);
   }
@@ -1303,9 +1513,177 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     color: rgba(255, 244, 248, 0.6);
   }
 
+  .videos {
+    display: grid;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(255, 244, 248, 0.2);
+  }
+
+  .videos li {
+    border-bottom: 1px solid rgba(255, 244, 248, 0.2);
+  }
+
+  .videos a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 2px;
+    color: var(--bm-weiss);
+    text-decoration: none;
+  }
+
+  .videos__play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--bm-pink);
+    transition: background 0.2s;
+  }
+
+  .videos__play svg {
+    width: 14px;
+    height: 14px;
+    fill: var(--bm-pink);
+    transition: fill 0.2s;
+  }
+
+  .videos a:hover .videos__play,
+  .videos a:focus-visible .videos__play {
+    background: var(--bm-pink);
+  }
+
+  .videos a:hover .videos__play svg,
+  .videos a:focus-visible .videos__play svg {
+    fill: #fff;
+  }
+
+  .videos__text {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .videos__titel {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .videos__zeile {
+    font-size: 13.5px;
+    color: var(--tinte-45);
+  }
+
+  .videos__pfeil {
+    margin-left: auto;
+    color: rgba(255, 244, 248, 0.45);
+  }
+
+  /* -------------------------------------------------------------- Hoodie */
+  .hoodie {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    margin-top: clamp(64px, 10vw, 120px);
+    scroll-margin-top: 20px;
+  }
+
+  .hoodie__bilder {
+    position: relative;
+    padding: 0 18% 14% 0;
+  }
+
+  /* Die Produktbilder haben weißen Grund – im Buttermütze-Weiß, multipliziert, verschwindet der Rand. */
+  .hoodie__bild {
+    position: relative;
+    margin: 0;
+    border-radius: 10px;
+    background: var(--bm-weiss);
+    overflow: hidden;
+  }
+
+  .hoodie__bild img {
+    display: block;
+    width: 100%;
+    height: auto;
+    mix-blend-mode: multiply;
+  }
+
+  .hoodie__bild--hinten {
+    rotate: -2deg;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .hoodie__bild--vorn {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 44%;
+    rotate: 4deg;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    outline: 5px solid var(--bm-pink);
+    outline-offset: -1px;
+  }
+
+  .hoodie__bild--vorn figcaption {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: var(--bm-schwarz);
+    color: var(--bm-weiss);
+    font-size: 9.5px;
+  }
+
+  .hoodie__satz {
+    max-width: 480px;
+    margin: 16px 0 0;
+    color: var(--tinte-70);
+  }
+
+  .hoodie__paar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 0;
+    color: var(--bm-weiss);
+  }
+
+  .hoodie__paar svg {
+    width: 9px;
+    height: 14px;
+    fill: var(--bm-weiss);
+    stroke: var(--bm-pink);
+    stroke-width: 0.5;
+  }
+
+  .hoodie__text .knopf {
+    margin-top: 24px;
+  }
+
+  .bald {
+    display: inline-block;
+    margin: 26px 0 0;
+    padding: 9px 14px;
+    border: 1.5px dashed var(--bm-pink);
+    border-radius: 999px;
+    color: var(--bm-pink);
+    rotate: -2deg;
+  }
+
   /* ---------------------------------------------------------- Neu im Club */
   .neu {
-    margin-top: clamp(56px, 9vw, 104px);
+    margin-top: clamp(64px, 10vw, 120px);
   }
 
   .neu__schritte {
@@ -1326,20 +1704,26 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
 
   .neu__schritte .spur__nr {
     flex: none;
-    color: var(--pink-text);
+    color: var(--bm-pink);
     translate: 0 -2px;
   }
 
   .code {
     font-family: var(--f-mono);
     font-weight: 600;
-    color: var(--tinte);
+    color: var(--bm-weiss);
   }
 
   /* -------------------------------------------------------------- Schmal */
   @media (max-width: 860px) {
     .buehne {
       grid-template-columns: 1fr;
+    }
+
+    .buehne__sonne {
+      left: 50%;
+      top: 78%;
+      width: 130vw;
     }
 
     .vier {
@@ -1354,7 +1738,7 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     .ticket__rechts {
       order: -1;
       border-left: 0;
-      border-bottom: 1.5px dashed var(--tinte-45);
+      border-bottom: 1.5px dashed rgba(255, 244, 248, 0.35);
       border-radius: 9px 9px 0 0;
       padding: 14px 14px 18px;
     }
@@ -1367,8 +1751,13 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       display: none;
     }
 
-    .janine {
+    .janine,
+    .hoodie {
       grid-template-columns: 1fr;
+    }
+
+    .hoodie__bilder {
+      max-width: 520px;
     }
   }
 
@@ -1381,9 +1770,20 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
       font-size: 9.5px;
     }
 
-    .janine {
-      margin-left: -8px;
-      margin-right: -8px;
+    .fakten div {
+      padding-right: 14px;
+    }
+
+    .fakten div + div {
+      padding-left: 14px;
+    }
+
+    .duo__bm {
+      font-size: 16px;
+    }
+
+    .duo__club {
+      height: 20px;
     }
   }
 
@@ -1415,13 +1815,6 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     100% { stroke-dashoffset: 0; opacity: 0; }
   }
 
-  @keyframes zucken {
-    0%, 86%, 100% { opacity: 1; }
-    88% { opacity: 0.2; }
-    90% { opacity: 1; }
-    92% { opacity: 0.3; }
-  }
-
   @keyframes stempeln {
     from { scale: 1.8; opacity: 0; }
     to { scale: 1; opacity: 1; }
@@ -1432,13 +1825,17 @@ const BLITZ = 'M2.6 0 L6.8 0 L4.6 4.4 L7.4 4.4 L1.6 12 L3.2 6.4 L0.4 6.4 Z';
     to { opacity: 1; }
   }
 
+  @keyframes drehen {
+    to { rotate: 360deg; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .vier__tier,
     .vier__tier img,
     .pinsel__strich,
-    .kicker__blitz,
     .formular,
-    .stempel {
+    .stempel,
+    .buehne__sonne {
       animation: none !important;
     }
 
