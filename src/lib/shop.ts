@@ -19,8 +19,13 @@ export * from './shop-rechnen';
 
 export const katalog = roh as unknown as Katalog;
 
-/** Nur, was im Shop steht. */
-export const produkte = katalog.produkte.filter((p) => p.aktiv !== false);
+/** Nur, was im Shop steht und zu kaufen ist (ohne `bald`). */
+export const produkte = katalog.produkte.filter((p) => p.aktiv !== false && !p.bald);
+
+/** Angeteaserte Stücke – nur Titel, Text und Bild, damit Name und Preis nirgends in der Seite stehen. */
+export const baldStuecke = katalog.produkte
+  .filter((p) => p.aktiv !== false && p.bald)
+  .map((p) => ({ titel: p.bald!.titel, text: p.bald!.text, bild: p.bald!.bild }));
 
 /** Versand in Cent für eine Zwischensumme. */
 export function versandFuer(zwischensumme: number): number {
@@ -34,7 +39,7 @@ export function fuerBrowser(k: Katalog = katalog) {
     lieferzeit: k.lieferzeit,
     versand: k.versand,
     produkte: k.produkte
-      .filter((p) => p.aktiv !== false)
+      .filter((p) => p.aktiv !== false && !p.bald)
       .map(({ tapstitch: _t, ...rest }) => rest),
   };
 }

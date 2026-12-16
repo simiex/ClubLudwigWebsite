@@ -5,7 +5,7 @@
  * Produkte stehen in src/data/shop.json (Anleitung SHOP.md).
  */
 import ShopLayout from '../../layouts/ShopLayout.astro';
-import { euro, katalog, preisAb, produkte as alle } from '../../lib/shop';
+import { baldStuecke, euro, katalog, preisAb, produkte as alle } from '../../lib/shop';
 
 /* Versteckte Stücke (z. B. der Buttermütze-Hoodie auf /vollgas/) stehen nicht in der Übersicht. */
 const produkte = alle.filter((p) => !p.versteckt);
@@ -74,6 +74,24 @@ const v = katalog.versand;
               </li>
             );
           })}
+          {baldStuecke.map((b) => (
+            <li>
+              <div class="sh-karte sh-karte--geheim">
+                <div class="sh-karte__bild">
+                  <img src={b.bild} alt="Verpixeltes Bild eines neuen Stücks" loading="lazy" decoding="async" />
+                  <span class="stempel sh-karte__neu">Bald</span>
+                </div>
+                <div class="sh-karte__perfo" aria-hidden="true" />
+                <div class="sh-karte__text">
+                  <h2 class="sh-karte__name">{b.titel}</h2>
+                  <p class="sh-karte__kurz">{b.text}</p>
+                  <div class="sh-karte__zeile">
+                    <span class="sh-karte__preis sh-karte__geheim">Bald im Shop</span>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
         </ul>
       ) : (
         <div class="sh-bald">
@@ -213,6 +231,16 @@ const v = katalog.versand;
   .sh-karte:hover,
   .sh-karte:focus-visible {
     transform: translateY(-3px);
+  }
+
+  .sh-karte--geheim:hover {
+    transform: none;
+  }
+
+  .sh-karte__geheim {
+    color: var(--glut);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
   }
 
   .sh-karte:focus-visible {

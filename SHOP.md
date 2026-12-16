@@ -80,6 +80,10 @@ in der nächsten Mail. Die Hülle beim Umbauen behalten.
   die es nur über einen eigenen Weg gibt. Ein Produkt lässt sich außerdem auf einer eigenen Seite verkaufen: Seite im
   `ShopLayout`, ein Element mit `data-produkt="<id>"` und den Knöpfen wie auf der Produktseite (Vorbild `/vollgas/`,
   Buttermütze-Hoodie).
+- Noch nicht zu kaufen, nur anteasern: `"bald": { "titel": …, "text": …, "bild": … }` – in der Übersicht eine Karte ohne Name, Preis
+  und Link (Stempel „Bald“), keine Produktseite, nicht im Katalog der Kasse (die Kasse lehnt es ab), nicht in der Sitemap; auf einer
+  eigenen Seite wie `/vollgas/` steht statt der Kasse „Bald zu haben“. Bild neutral benennen (`/shop/bald/1.jpg`), sonst verrät der
+  Dateiname das Stück. Zum Start den Eintrag `bald` löschen (Buttermütze-Hoodie seit 16.12.2026: verpixelt, bis Janines Video kommt).
 - Nur auf Zeit: `"nur_bis": "Nur bis Ende Januar"` – Stempel auf der Karte in der Übersicht, Zeile unter dem Preis
   (Produktseite, `/vollgas/`). Nur ein Hinweis: verkauft wird, bis du das Stück mit `"aktiv": false` herausnimmst
   (Buttermütze-Hoodie: Ende Januar 2027).

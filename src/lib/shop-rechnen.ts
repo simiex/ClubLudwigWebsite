@@ -35,6 +35,11 @@ export type Produkt = {
   aktiv?: boolean;
   /** true = kaufbar, aber nicht in der Übersicht und der Sitemap (nur über einen eigenen Weg, z. B. /vollgas/). */
   versteckt?: boolean;
+  /**
+   * Noch nicht zu kaufen, nur angeteasert: In der Übersicht steht eine Karte nur mit `titel`, `text` und dem (verpixelten) `bild` –
+   * ohne Name, Preis und Link. Keine Produktseite, nicht im Katalog der Kasse, nicht in der Sitemap. Zum Start den Eintrag löschen.
+   */
+  bald?: { titel: string; text: string; bild: string };
   /** Schild „NEU“ in der Übersicht. */
   neu?: boolean;
   /** Nur auf Zeit, z. B. „Nur bis Ende Januar“ – Stempel in der Übersicht, Zeile am Preis (Produktseite, /vollgas/). Nur ein Hinweis: verkauft wird, bis das Stück herausgenommen wird. */
