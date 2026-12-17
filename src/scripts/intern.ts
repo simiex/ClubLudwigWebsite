@@ -155,7 +155,7 @@ export function initIntern() {
     if (!ansichtBereit) return;
     const suche = root.querySelector<HTMLInputElement>('[data-suche]')?.value ?? '';
     const alt = ansichtLesen();
-    const y = reiter === 'mitglieder' ? Math.round(scrollY) : (alt.y ?? 0);
+    const y = reiter === 'mitglieder' ? Math.round(scrollY) : (alt.y ?? 0); // nur die lange Mitgliederliste merkt sich die Stelle
     try {
       sessionStorage.setItem(ANSICHT, JSON.stringify({ tage, sortierung, suche, y } satisfies Ansicht));
     } catch {
@@ -495,8 +495,10 @@ export function initIntern() {
   /* ---------- Laden ---------- */
   function zeichnen() {
     if (!stand) return;
-    B = Math.max(300, root!.querySelector<HTMLElement>('[data-chart="gesamt"]')!.clientWidth || 900);
-    root!.querySelector('[data-stand]')!.textContent = `Stand ${datumZeit.format(new Date(stand.stand))} · ohne Review- und Testkonten`;
+    // Breite aus der Übersicht selbst – die Diagramme liegen auf drei Reitern, versteckte messen 0.
+    B = Math.max(300, root!.querySelector<HTMLElement>('[data-view="app"]')!.clientWidth || 900);
+    const standText = `Stand ${datumZeit.format(new Date(stand.stand))} · ohne Review- und Testkonten`;
+    root!.querySelectorAll('[data-stand]').forEach((e) => (e.textContent = standText));
     kacheln(stand.summe);
     linie(root!.querySelector('[data-chart="gesamt"]')!, stand.tage, (d) => d.gesamt, 'Mitglieder', false);
     balken(root!.querySelector('[data-chart="neu"]')!, stand.tage);
@@ -642,6 +644,7 @@ export function initIntern() {
     ]);
     stat = zweite.error ? null : (zweite.data as Statistik);
     root!.querySelectorAll<HTMLElement>('[data-statistik]').forEach((x) => (x.hidden = !stat));
+    root!.querySelectorAll<HTMLElement>('[data-statistik-fehlt]').forEach((x) => (x.hidden = !!stat));
     if (error) {
       if (/berechtigt/i.test(error.message)) zeige('verboten');
       else {
@@ -669,12 +672,22 @@ export function initIntern() {
   let maersche: ReturnType<typeof initMaersche> | null = null;
   let shop: ReturnType<typeof initShop> | null = null;
   let live: ReturnType<typeof initLive> | null = null;
-  const TITEL = { mitglieder: 'Mitglieder', nachrichten: 'Nachrichten', maersche: 'Märsche', shop: 'Shop', live: 'Live' } as const;
+  const TITEL = {
+    mitglieder: 'Mitglieder',
+    nutzung: 'Nutzung',
+    umsatz: 'Umsatz',
+    nachrichten: 'Nachrichten',
+    maersche: 'Märsche',
+    shop: 'Shop',
+    live: 'Live',
+  } as const;
+  /** Reiter mit Zahlen der App – nur dort gilt der Zeitraum und wird gezeichnet. */
+  const ZAHLEN = new Set<string>(['mitglieder', 'nutzung', 'umsatz']);
   const hashReiter = location.hash.slice(1);
   let reiter: keyof typeof TITEL = hashReiter in TITEL ? (hashReiter as keyof typeof TITEL) : 'mitglieder';
   function reiterZeigen() {
     root!.querySelectorAll<HTMLElement>('[data-teil]').forEach((t) => (t.hidden = t.dataset.teil !== reiter));
-    root!.querySelectorAll<HTMLElement>('[data-nur-mitglieder]').forEach((t) => (t.hidden = reiter !== 'mitglieder'));
+    root!.querySelectorAll<HTMLElement>('[data-nur-zahlen]').forEach((t) => (t.hidden = !ZAHLEN.has(reiter)));
     root!.querySelectorAll<HTMLElement>('[data-reiter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.reiter === reiter)));
     root!.querySelector('[data-titel]')!.textContent = TITEL[reiter];
     const etikett = document.querySelector('[data-etikett]');
@@ -683,7 +696,14 @@ export function initIntern() {
     void maersche?.sichtbar(reiter === 'maersche');
     void shop?.sichtbar(reiter === 'shop');
     void live?.sichtbar(reiter === 'live');
-    if (reiter === 'mitglieder' && stand) zeichnen();
+    if (ZAHLEN.has(reiter) && stand) zeichnen();
+    // Auf dem Telefon den gewählten Reiter in die Leiste holen.
+    const leiste = root!.querySelector<HTMLElement>('.reiter');
+    const knopf = root!.querySelector<HTMLElement>(`[data-reiter="${reiter}"]`);
+    if (leiste && knopf && leiste.scrollWidth > leiste.clientWidth) {
+      const l = knopf.getBoundingClientRect().left - leiste.getBoundingClientRect().left + leiste.scrollLeft;
+      if (l < leiste.scrollLeft || l + knopf.offsetWidth > leiste.scrollLeft + leiste.clientWidth) leiste.scrollLeft = Math.max(0, l - 24);
+    }
   }
   async function nachrichtenStarten() {
     if (!maersche) {
@@ -723,6 +743,7 @@ export function initIntern() {
       reiter = b.dataset.reiter as typeof reiter;
       history.replaceState(null, '', reiter === 'mitglieder' ? location.pathname : `#${reiter}`);
       reiterZeigen();
+      if (reiter !== 'mitglieder') scrollTo({ top: 0 });
     }),
   );
 
@@ -785,7 +806,7 @@ export function initIntern() {
   // Breite geändert (Drehen, Fenster): neu zeichnen.
   let breiteVorher = 0;
   new ResizeObserver(() => {
-    const w = root.querySelector<HTMLElement>('[data-chart="gesamt"]')?.clientWidth ?? 0;
+    const w = root.querySelector<HTMLElement>('[data-view="app"]')?.clientWidth ?? 0;
     if (stand && w && Math.abs(w - breiteVorher) > 20) {
       breiteVorher = w;
       zeichnen();

@@ -14,6 +14,10 @@ WooCommerce, BigCommerce und ähnlichen Systemen. Darum läuft eine Bestellung s
    tippst du „In Tapstitch aufgegeben“.
 4. Kommt die Sendungsnummer, trägst du sie ein und tippst „Versendet – Mail schicken“. Die Kundin
    bekommt die Versandmail.
+5. Ist sie durch, „Weglegen“ – sie verschwindet aus der Liste, bleibt aber gespeichert
+   (`shop_bestellungen.weggelegt_at`, `club_shop_bestellung_weglegen`,
+   `supabase/migrations/20261217120000_shop_weglegen.sql`). „auch weggelegte“ zeigt sie wieder,
+   „Zurückholen“ legt sie zurück. Weggelegte zählen nicht im roten Punkt am Reiter.
 
 Erstattungen machst du in Stripe. Der Status in /intern folgt von selbst (Ereignis
 `charge.refunded`).

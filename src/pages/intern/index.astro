@@ -46,14 +46,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
       <header class="kopfzeile">
         <h1 class="in__titel" data-titel>Mitglieder</h1>
         <div class="kopfzeile__rechts">
-          <div class="zeitraum" role="tablist" aria-label="Bereich">
-            <button type="button" role="tab" data-reiter="mitglieder" aria-pressed="true">Mitglieder</button>
-            <button type="button" role="tab" data-reiter="nachrichten" aria-pressed="false">Nachrichten <span class="nb-punkt" data-nb-zaehler hidden></span></button>
-            <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
-            <button type="button" role="tab" data-reiter="shop" aria-pressed="false">Shop <span class="nb-punkt" data-sh-zaehler hidden></span></button>
-            <button type="button" role="tab" data-reiter="live" aria-pressed="false">Live <span class="nb-punkt nb-punkt--live" data-lv-zaehler hidden></span></button>
-          </div>
-          <div class="zeitraum" role="group" aria-label="Zeitraum" data-nur-mitglieder>
+          <div class="zeitraum" role="group" aria-label="Zeitraum" data-nur-zahlen>
             <button type="button" data-tage="30">30 Tage</button>
             <button type="button" data-tage="90" aria-pressed="true">90 Tage</button>
             <button type="button" data-tage="365">1 Jahr</button>
@@ -61,6 +54,20 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
           <button class="knopf knopf--leise" type="button" data-abmelden>Abmelden</button>
         </div>
       </header>
+      <!-- Bereiche: erst die Zahlen der App, dann das, was zu tun ist -->
+      <nav class="reiter" role="tablist" aria-label="Bereich">
+        <div class="reiter__gruppe">
+          <button type="button" role="tab" data-reiter="mitglieder" aria-pressed="true">Mitglieder</button>
+          <button type="button" role="tab" data-reiter="nutzung" aria-pressed="false">Nutzung</button>
+          <button type="button" role="tab" data-reiter="umsatz" aria-pressed="false">Umsatz</button>
+        </div>
+        <div class="reiter__gruppe">
+          <button type="button" role="tab" data-reiter="nachrichten" aria-pressed="false">Nachrichten <span class="nb-punkt" data-nb-zaehler hidden></span></button>
+          <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
+          <button type="button" role="tab" data-reiter="shop" aria-pressed="false">Shop <span class="nb-punkt" data-sh-zaehler hidden></span></button>
+          <button type="button" role="tab" data-reiter="live" aria-pressed="false">Live <span class="nb-punkt nb-punkt--live" data-lv-zaehler hidden></span></button>
+        </div>
+      </nav>
       <!-- Nachrichten: Clubchat und Direktchats (src/scripts/intern-chat.ts) -->
       <div class="nb" data-teil="nachrichten" hidden>
         <aside class="nb__seite">
@@ -96,14 +103,15 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <div class="sh-liste" data-sh-widerrufe hidden></div>
         <div class="sh-zeile-kopf">
           <h2 class="in__h2">Bestellungen <span class="etikett leise" data-sh-anzahl></span></h2>
-          <label class="sh-alle"><input type="checkbox" data-sh-alle /> auch ältere</label>
+          <label class="sh-alle"><input type="checkbox" data-sh-alle /> <span data-sh-alle-text>auch weggelegte</span></label>
         </div>
-        <p class="in__text sh-erkl">Bezahlt heißt: in Tapstitch aufgeben (Stücke kopieren, Lieferung an dich), dann „In Tapstitch aufgegeben“. Kommt die Sendungsnummer, „Versendet – Mail schicken“. Erstatten geht in Stripe – der Status folgt von selbst.</p>
+        <p class="in__text sh-erkl">Bezahlt heißt: in Tapstitch aufgeben (Stücke kopieren, Lieferung an dich), dann „In Tapstitch aufgegeben“. Kommt die Sendungsnummer, „Versendet – Mail schicken“. Erstatten geht in Stripe – der Status folgt von selbst. Ist eine Bestellung durch, „Weglegen“ – sie bleibt gespeichert und kommt über „auch weggelegte“ zurück.</p>
         <p class="meldung" data-sh-meldung></p>
         <div class="sh-liste" data-sh-liste></div>
       </div>
       <!-- Live: wer gerade im Shop ist (src/scripts/intern-live.ts, SHOP.md) -->
       <div class="lv" data-teil="live" hidden></div>
+      <!-- Mitglieder: wie viele, woher, wer (src/scripts/intern.ts) -->
       <div data-teil="mitglieder">
       <p class="etikett stand" data-stand></p>
 
@@ -131,7 +139,6 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <div class="diagramm__flaeche" data-chart="aktiv"></div>
       </section>
 
-      <!-- Herkunft -->
       <div data-statistik hidden>
         <h2 class="abschnitt">Herkunft</h2>
         <div class="kacheln" data-kacheln="herkunft"></div>
@@ -145,59 +152,6 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <section class="diagramm">
           <h2 class="in__h2">Werber <span class="etikett leise">„Laufen“ = an 3+ Tagen mit Schritten</span></h2>
           <div class="tabelle tabelle--klein" data-werber></div>
-        </section>
-
-        <!-- Nutzung -->
-        <h2 class="abschnitt">Nutzung</h2>
-        <div class="kacheln" data-kacheln="nutzung"></div>
-        <section class="diagramm">
-          <div class="diagramm__kopf">
-            <h2 class="in__h2">Duelle je Woche <span class="etikett leise">nach Start</span></h2>
-            <ul class="legende" aria-label="Legende"><li><i style="background: var(--tinte-70)"></i>klassisch</li><li><i style="background: var(--glut)"></i>Chaos</li><li><i style="background: var(--gold)"></i>2:2</li></ul>
-          </div>
-          <div class="diagramm__flaeche" data-chart="duelle"></div>
-        </section>
-        <section class="diagramm">
-          <div class="diagramm__kopf">
-            <h2 class="in__h2">Chatnachrichten je Woche</h2>
-            <ul class="legende" aria-label="Legende"><li><i style="background: var(--c-ios)"></i>Direkt</li><li><i style="background: var(--glut)"></i>Club</li><li><i style="background: var(--gold)"></i>Duell</li><li><i style="background: var(--c-ohne)"></i>Gruppen</li></ul>
-          </div>
-          <div class="diagramm__flaeche" data-chart="chats"></div>
-        </section>
-        <section class="diagramm">
-          <h2 class="in__h2">Weggefährten</h2>
-          <div class="diagramm__flaeche" data-chart="tiere"></div>
-        </section>
-        <section class="diagramm">
-          <h2 class="in__h2">Adventsweg <span class="etikett leise">geöffnet je Türchen</span></h2>
-          <div class="diagramm__flaeche" data-chart="advent"></div>
-        </section>
-
-        <!-- Geld -->
-        <h2 class="abschnitt">Geld <span class="etikett leise">Listenpreise brutto, vor Store-Gebühr und Steuer</span></h2>
-        <div class="kacheln" data-kacheln="geld"></div>
-        <section class="diagramm">
-          <h2 class="in__h2">Einmalkäufe je Woche</h2>
-          <div class="diagramm__flaeche" data-chart="kaeufe"></div>
-        </section>
-        <section class="diagramm">
-          <h2 class="in__h2">Käufe je Produkt</h2>
-          <div class="tabelle tabelle--klein" data-produkte></div>
-        </section>
-
-        <!-- Darstellung -->
-        <h2 class="abschnitt">Darstellung <span class="etikett leise" data-gemeldet></span></h2>
-        <section class="diagramm">
-          <h2 class="in__h2">Design</h2>
-          <div class="diagramm__flaeche" data-chart="design"></div>
-        </section>
-        <section class="diagramm">
-          <h2 class="in__h2">Farben</h2>
-          <div class="diagramm__flaeche" data-chart="palette"></div>
-        </section>
-        <section class="diagramm">
-          <h2 class="in__h2">Schrift</h2>
-          <div class="diagramm__flaeche" data-chart="schrift"></div>
         </section>
       </div>
 
@@ -226,6 +180,69 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         </div>
       </section>
       </div>
+
+      <!-- Nutzung: was in der App passiert -->
+      <div data-teil="nutzung" hidden>
+        <p class="etikett stand" data-stand></p>
+        <p class="in__text hinweis" data-statistik-fehlt hidden>Die Statistik ließ sich gerade nicht laden – lade die Seite gleich noch einmal.</p>
+        <div data-statistik hidden>
+        <div class="kacheln" data-kacheln="nutzung"></div>
+        <section class="diagramm">
+          <div class="diagramm__kopf">
+            <h2 class="in__h2">Duelle je Woche <span class="etikett leise">nach Start</span></h2>
+            <ul class="legende" aria-label="Legende"><li><i style="background: var(--tinte-70)"></i>klassisch</li><li><i style="background: var(--glut)"></i>Chaos</li><li><i style="background: var(--gold)"></i>2:2</li></ul>
+          </div>
+          <div class="diagramm__flaeche" data-chart="duelle"></div>
+        </section>
+        <section class="diagramm">
+          <div class="diagramm__kopf">
+            <h2 class="in__h2">Chatnachrichten je Woche</h2>
+            <ul class="legende" aria-label="Legende"><li><i style="background: var(--c-ios)"></i>Direkt</li><li><i style="background: var(--glut)"></i>Club</li><li><i style="background: var(--gold)"></i>Duell</li><li><i style="background: var(--c-ohne)"></i>Gruppen</li></ul>
+          </div>
+          <div class="diagramm__flaeche" data-chart="chats"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Weggefährten</h2>
+          <div class="diagramm__flaeche" data-chart="tiere"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Adventsweg <span class="etikett leise">geöffnet je Türchen</span></h2>
+          <div class="diagramm__flaeche" data-chart="advent"></div>
+        </section>
+
+        <h2 class="abschnitt">Darstellung <span class="etikett leise" data-gemeldet></span></h2>
+        <section class="diagramm">
+          <h2 class="in__h2">Design</h2>
+          <div class="diagramm__flaeche" data-chart="design"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Farben</h2>
+          <div class="diagramm__flaeche" data-chart="palette"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Schrift</h2>
+          <div class="diagramm__flaeche" data-chart="schrift"></div>
+        </section>
+        </div>
+      </div>
+
+      <!-- Umsatz: Premium und Laden der App (der Shop steht unter „Shop“) -->
+      <div data-teil="umsatz" hidden>
+        <p class="etikett stand" data-stand></p>
+        <p class="in__text hinweis">Premium und Laden der App – Listenpreise brutto, vor Store-Gebühr und Steuer. Bestellungen aus dem Shop stehen unter „Shop“.</p>
+        <p class="in__text hinweis" data-statistik-fehlt hidden>Die Statistik ließ sich gerade nicht laden – lade die Seite gleich noch einmal.</p>
+        <div data-statistik hidden>
+        <div class="kacheln" data-kacheln="geld"></div>
+        <section class="diagramm">
+          <h2 class="in__h2">Einmalkäufe je Woche</h2>
+          <div class="diagramm__flaeche" data-chart="kaeufe"></div>
+        </section>
+        <section class="diagramm">
+          <h2 class="in__h2">Käufe je Produkt</h2>
+          <div class="tabelle tabelle--klein" data-produkte></div>
+        </section>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -251,6 +268,11 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
       --c-ios: #3d9bd6;
       --c-android: #ee7440;
     }
+  }
+
+  /* „hidden“ gilt immer – .mr/.sh/.lv setzen display: grid und standen sonst unter jedem Reiter (Simon 17.12.2026). */
+  .in :global([hidden]) {
+    display: none !important;
   }
 
   .in__etikett {
@@ -383,6 +405,74 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
   .stand {
     margin: 10px 0 0;
     color: var(--tinte-45);
+  }
+
+  /* Reiterleiste: Zahlen | Arbeit, auf dem Telefon seitlich wischbar */
+  .reiter {
+    display: flex;
+    gap: 28px;
+    margin: 22px 0 0;
+    border-bottom: 1.5px solid var(--tinte);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .reiter::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reiter__gruppe {
+    display: flex;
+    gap: 4px;
+    flex: none;
+  }
+
+  .reiter__gruppe + .reiter__gruppe {
+    position: relative;
+  }
+
+  .reiter__gruppe + .reiter__gruppe::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    top: 9px;
+    bottom: 11px;
+    width: 1.5px;
+    background: var(--tinte-14);
+  }
+
+  .reiter button {
+    font: inherit;
+    font-size: 15px;
+    white-space: nowrap;
+    padding: 9px 10px 11px;
+    margin-bottom: -1.5px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--tinte-70);
+    cursor: pointer;
+  }
+
+  .reiter__gruppe button:first-child {
+    padding-left: 0;
+  }
+
+  .reiter button:hover {
+    color: var(--tinte);
+  }
+
+  .reiter button[aria-pressed='true'] {
+    color: var(--tinte);
+    border-bottom-color: var(--glut);
+    font-weight: 650;
+  }
+
+  .hinweis {
+    margin: 8px 0 0;
+    max-width: 70ch;
+    font-size: 15px;
+    color: var(--tinte-70);
   }
 
   /* Kacheln */
@@ -1017,6 +1107,10 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
   .sh :global(.sh-status--bezahlt), .sh :global(.sh-status--widerruf) { border-color: var(--glut); color: var(--glut); }
   .sh :global(.sh-status--versendet) { border-color: var(--wald); color: var(--wald); }
   .sh :global(.sh-status--test) { border-style: dashed; }
+  .sh :global(.sh-karte--weg) { border-style: dashed; border-color: var(--tinte-45); opacity: 0.6; }
+  .sh :global(.sh-karte--weg:hover) { opacity: 1; }
+  .sh :global(.sh-status--weg) { border-style: dashed; color: var(--tinte-70); }
+  .sh :global(.sh-weg) { margin-left: auto; }
   .sh :global(.sh-wann) { font-size: 14px; color: var(--tinte-45); }
   .sh :global(.sh-summe) { margin-left: auto; font-family: var(--f-mono); font-weight: 600; }
   .sh :global(.sh-posten) { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }

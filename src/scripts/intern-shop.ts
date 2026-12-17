@@ -4,7 +4,9 @@
  * abhaken. Tapstitch hat keine Schnittstelle – darum hier alles zum Kopieren.
  *
  * Lesen und Speichern über club_shop_bestellungen / club_shop_bestellung_setzen /
- * club_shop_widerruf_erledigt (prüfen am Server, ob man Admin ist). Mails schickt die
+ * club_shop_widerruf_erledigt (prüfen am Server, ob man Admin ist). Erledigtes legt man mit
+ * „Weglegen“ aus der Liste (club_shop_bestellung_weglegen, Simon 17.12.2026), „auch weggelegte“
+ * holt es zurück. Mails schickt die
  * Edge Function `shop` (Weg intern) – nie der Browser.
  *
  * Namen, Adressen und Nachrichten kommen von Kundschaft: nur per textContent, nie als HTML.
@@ -38,6 +40,7 @@ type Bestellung = {
   versand_mail_at: string | null;
   created_at: string;
   bezahlt_at: string | null;
+  weggelegt_at?: string | null;
 };
 
 type Widerruf = {
@@ -117,6 +120,7 @@ export function initShop(root: HTMLElement, supabase: SupabaseClient, zaehler: (
   const widerrufe = root.querySelector<HTMLElement>('[data-sh-widerrufe]')!;
   const meldung = root.querySelector<HTMLElement>('[data-sh-meldung]')!;
   const alleKnopf = root.querySelector<HTMLInputElement>('[data-sh-alle]')!;
+  const alleText = root.querySelector<HTMLElement>('[data-sh-alle-text]');
   let bestellungen: Bestellung[] = [];
   let wr: Widerruf[] = [];
 
@@ -128,9 +132,10 @@ export function initShop(root: HTMLElement, supabase: SupabaseClient, zaehler: (
     meldung.textContent = '';
     const { data, error } = await supabase.rpc('club_shop_bestellungen', { p_alle: alleKnopf.checked });
     if (error) return fehler(`Shop: ${error.message}`);
-    const d = data as { bestellungen: Bestellung[]; widerrufe: Widerruf[]; offen: number };
+    const d = data as { bestellungen: Bestellung[]; widerrufe: Widerruf[]; offen: number; weggelegt?: number };
     bestellungen = d.bestellungen ?? [];
     wr = d.widerrufe ?? [];
+    if (alleText) alleText.textContent = d.weggelegt ? `auch weggelegte (${d.weggelegt})` : 'auch weggelegte';
     zaehler(d.offen ?? 0);
     zeichnen();
   }
@@ -166,13 +171,20 @@ export function initShop(root: HTMLElement, supabase: SupabaseClient, zaehler: (
     await laden();
   }
 
+  async function weglegen(b: Bestellung, weg: boolean) {
+    const { error } = await supabase.rpc('club_shop_bestellung_weglegen', { p_id: b.id, p_weg: weg });
+    if (error) return fehler(error.message);
+    await laden();
+  }
+
   function karte(b: Bestellung) {
-    const k = knoten('article', `sh-karte sh-karte--${b.status}`);
+    const k = knoten('article', `sh-karte sh-karte--${b.status}${b.weggelegt_at ? ' sh-karte--weg' : ''}`);
 
     const kopf = knoten('div', 'sh-kopf');
     kopf.append(knoten('h3', 'sh-nummer', b.nummer));
     kopf.append(knoten('span', `sh-status sh-status--${b.status}`, STATUS[b.status] ?? b.status));
     if (!b.livemode) kopf.append(knoten('span', 'sh-status sh-status--test', 'TEST'));
+    if (b.weggelegt_at) kopf.append(knoten('span', 'sh-status sh-status--weg', 'Weggelegt'));
     kopf.append(knoten('span', 'sh-wann', wannFmt.format(new Date(b.bezahlt_at ?? b.created_at))));
     kopf.append(knoten('span', 'sh-summe', euro(b.summe_cent ?? 0)));
     k.append(kopf);
@@ -271,6 +283,17 @@ export function initShop(root: HTMLElement, supabase: SupabaseClient, zaehler: (
       a.rel = 'noopener';
       kn.append(a);
     }
+    // Erledigtes aus der Liste nehmen – bleibt gespeichert, „auch weggelegte“ zeigt es wieder.
+    if (b.weggelegt_at) {
+      kn.append(knopf('Zurückholen', 'knopf knopf--leise', () => weglegen(b, false)));
+    } else {
+      kn.append(
+        knopf('Weglegen', 'knopf knopf--leise sh-weg', async () => {
+          if ((b.status === 'bezahlt' || b.status === 'bestellt') && !confirm(`${b.nummer} ist noch nicht versendet. Trotzdem weglegen?`)) return;
+          await weglegen(b, true);
+        }),
+      );
+    }
     k.append(kn);
     return k;
   }
@@ -311,12 +334,14 @@ export function initShop(root: HTMLElement, supabase: SupabaseClient, zaehler: (
     for (const w of [...offeneWr, ...wr.filter((w) => w.erledigt_at)]) widerrufe.append(widerrufKarte(w));
 
     liste.replaceChildren();
-    const offen = bestellungen.filter((b) => b.status === 'bezahlt').length;
+    const offen = bestellungen.filter((b) => b.status === 'bezahlt' && !b.weggelegt_at).length;
     root.querySelector('[data-sh-anzahl]')!.textContent = offen ? `· ${offen} aufzugeben` : '';
-    if (!bestellungen.length) liste.append(knoten('p', 'sh-leer', 'Noch keine Bestellungen.'));
-    // Zuerst, was zu tun ist: bezahlt, dann in Tapstitch, dann der Rest nach Datum.
+    if (!bestellungen.length) liste.append(knoten('p', 'sh-leer', alleKnopf.checked ? 'Noch keine Bestellungen.' : 'Alles erledigt – nichts liegt auf dem Tisch.'));
+    // Zuerst, was zu tun ist: bezahlt, dann in Tapstitch, dann der Rest nach Datum, Weggelegtes zuletzt.
     const rang: Record<string, number> = { bezahlt: 0, bestellt: 1, wartet: 2 };
-    const sortiert = [...bestellungen].sort((a, b) => (rang[a.status] ?? 3) - (rang[b.status] ?? 3) || b.created_at.localeCompare(a.created_at));
+    const sortiert = [...bestellungen].sort(
+      (a, b) => Number(!!a.weggelegt_at) - Number(!!b.weggelegt_at) || (rang[a.status] ?? 3) - (rang[b.status] ?? 3) || b.created_at.localeCompare(a.created_at),
+    );
     for (const b of sortiert) liste.append(karte(b));
   }
 
