@@ -4,6 +4,7 @@
  * Lichtkegel und Messingschild – Gold für Verdientes, Kupfer für Premium, Silber für den Laden.
  */
 import Tafel from './Tafel.astro';
+import WischKnoepfe from '../WischKnoepfe.astro';
 import { RAHMEN_NAMEN, rahmenBild } from '../../../lib/wikiMedien';
 
 const REIHEN = [
@@ -18,7 +19,7 @@ const REIHEN = [
 ];
 ---
 
-<Tafel titel="Die Rahmenwand" nacht hinweis="seitlich wischen" unter="So hängen die Rahmen in fremden Profilen an der Wand: vorne das Seltenste. Ein Tipp verrät in der App, woher ein Rahmen kommt und wie viele im Club ihn haben.">
+<Tafel titel="Die Rahmenwand" nacht hinweis="seitlich wischen →" unter="So hängen die Rahmen in fremden Profilen an der Wand: vorne das Seltenste. Ein Tipp verrät in der App, woher ein Rahmen kommt und wie viele im Club ihn haben.">
   <div class="rw">
     {
       REIHEN.map((r, ri) => (
@@ -27,16 +28,20 @@ const REIHEN = [
             <span class="etikett rw__titel">{r.titel}</span>
             <span class="etikett rw__zeile">{r.zeile}</span>
           </header>
-          <ul class="rw__boden">
+          <div class="wisch">
+          <ul class="rw__boden" data-wischen>
             {r.liste.map((k, i) => (
               <li class="rw__nische" style={`--i:${i + ri * 3}`}>
                 <span class="rw__lampe" aria-hidden="true" />
                 <span class="rw__kegel" aria-hidden="true" />
-                <img src={rahmenBild(k)} alt="" width="320" height="320" loading="lazy" decoding="async" />
+                <span class="rw__schatten" aria-hidden="true" />
+                <img src={rahmenBild(k)} alt={RAHMEN_NAMEN[k]} width="320" height="320" loading="lazy" decoding="async" draggable="false" />
                 <span class="rw__schild">{RAHMEN_NAMEN[k]}</span>
               </li>
             ))}
           </ul>
+          <WischKnoepfe />
+          </div>
         </section>
       ))
     }
@@ -44,7 +49,8 @@ const REIHEN = [
 </Tafel>
 
 <style>
-  .rw { display: grid; gap: 18px; }
+  /* minmax(0, 1fr): sonst wächst die Spalte auf die volle Länge der Reihe und nichts lässt sich wischen. */
+  .rw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; --wisch-grund: #111614; }
 
   .rw__reihe { --metall: #d9b25c; --metall2: #8a6a26; }
   .rw__reihe--kupfer { --metall: #e0956a; --metall2: #7c4329; }
@@ -66,10 +72,7 @@ const REIHEN = [
     margin: 0;
     padding: 0 0 18px;
     list-style: none;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
     background: linear-gradient(180deg, transparent calc(100% - 18px), #2a221a calc(100% - 18px), #1a140f calc(100% - 6px), transparent calc(100% - 6px));
-    scrollbar-width: thin;
   }
 
   .rw__nische {
@@ -81,7 +84,6 @@ const REIHEN = [
     border-radius: 10px 10px 0 0;
     background: linear-gradient(180deg, #0b0f0d, #121815);
     box-shadow: inset 0 10px 18px -8px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(232, 227, 214, 0.06);
-    scroll-snap-align: start;
     overflow: hidden;
   }
 
@@ -108,11 +110,22 @@ const REIHEN = [
     pointer-events: none;
   }
 
+  /* Schatten als Fläche statt filter: drop-shadow – 24 Filter machten das Wischen auf dem iPhone zäh. */
+  .rw__schatten {
+    position: absolute;
+    top: 104px;
+    left: 50%;
+    width: 84px;
+    height: 16px;
+    margin-left: -42px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), transparent);
+  }
+
   .rw__nische img {
     position: relative;
     width: 100px;
     height: 100px;
-    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
   }
 
   .rw__schild {
@@ -134,7 +147,7 @@ const REIHEN = [
 
   @media (prefers-reduced-motion: no-preference) {
     :global(.wiki-js) .rw__kegel { opacity: 0; }
-    :global(.ist-da) .rw__kegel { animation: rw-an 1.4s calc(var(--i) * 0.09s) steps(1, end) forwards, rw-flackern 7s calc(var(--i) * 0.09s + 1.4s) infinite; }
+    :global(.ist-da) .rw__kegel { animation: rw-an 1.4s calc(var(--i) * 0.09s) steps(1, end) forwards; }
     .rw__nische img { transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.3); }
     .rw__nische:hover img { transform: translateY(-4px) scale(1.06); }
   }
@@ -147,5 +160,4 @@ const REIHEN = [
     100% { opacity: 1; }
   }
 
-  @keyframes rw-flackern { 0%, 96%, 100% { opacity: 1; } 97% { opacity: 0.6; } 98% { opacity: 1; } }
 </style>

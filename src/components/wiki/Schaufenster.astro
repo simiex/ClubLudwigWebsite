@@ -1,7 +1,9 @@
 ---
 /**
  * Laufband auf der Wiki-Übersicht: echte Stücke aus der App ziehen vorbei – lebende Karten, Rahmen, Weggefährten.
- * Jedes Stück führt zu seinem Artikel. Hält beim Darüberfahren an; mit „Bewegung reduzieren“ zum Wischen.
+ * Jedes Stück führt zu seinem Artikel. Es ist eine echte Wischleiste: läuft von selbst, hält beim Anfassen
+ * (und mit der Maus darüber) an und läuft zwei Sekunden danach weiter. Drei Kopien, man steht in der mittleren;
+ * gesprungen wird nur in Ruhe um genau eine Kopie – so bleibt Schwung beim Wischen erhalten.
  */
 import { RAHMEN_NAMEN, WEG, kartenBild, rahmenBild, wegBild, type Tier } from '../../lib/wikiMedien';
 
@@ -36,14 +38,15 @@ const STUECKE: Stueck[] = [
     <span class="etikett sf__titel">Aus der App</span>
     <span class="etikett sf__zeile">Karten · Rahmen · Weggefährten</span>
   </div>
-  <div class="sf__band">
+  <div class="sf__rahmen">
+  <div class="sf__band" data-laufband data-wischen>
     {
-      [0, 1].map((n) => (
-        <ul class="sf__reihe" aria-hidden={n === 1 ? 'true' : undefined}>
+      [0, 1, 2].map((n) => (
+        <ul class="sf__reihe" aria-hidden={n !== 1 ? 'true' : undefined}>
           {STUECKE.map((s, i) => (
             <li class:list={['sf__stueck', `sf__stueck--${s.art}`]} style={`--i:${i}`}>
-              <a href={s.link} tabindex={n === 1 ? -1 : undefined} title={s.name}>
-                <img src={s.bild} alt={n === 1 ? '' : s.name} loading="lazy" decoding="async" width={s.art === 'karte' ? 360 : s.art === 'weg' ? 200 : 320} height={s.art === 'karte' ? 510 : s.art === 'weg' ? 260 : 320} />
+              <a href={s.link} tabindex={n !== 1 ? -1 : undefined} title={s.name} draggable="false">
+                <img src={s.bild} alt={n !== 1 ? '' : s.name} draggable="false" loading="lazy" decoding="async" width={s.art === 'karte' ? 360 : s.art === 'weg' ? 200 : 320} height={s.art === 'karte' ? 510 : s.art === 'weg' ? 260 : 320} />
               </a>
             </li>
           ))}
@@ -51,7 +54,81 @@ const STUECKE: Stueck[] = [
       ))
     }
   </div>
+  </div>
 </section>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TEMPO = 32; /* Punkte je Sekunde */
+  document.querySelectorAll<HTMLElement>('[data-laufband]').forEach((band) => {
+    const erste = band.querySelector<HTMLElement>('.sf__reihe');
+    if (!erste) return;
+    const breite = () => erste.offsetWidth;
+    let pos = 0;
+    let gesetzt = -9;
+    let ruhe = 0;
+    let drueber = false;
+    let laeuft = false;
+    let letzt = 0;
+    const anfassen = () => (ruhe = performance.now() + 2000);
+
+    const setzen = (x: number) => {
+      band.scrollLeft = x;
+      gesetzt = band.scrollLeft;
+    };
+    const mitte = () => {
+      pos = breite();
+      setzen(pos);
+    };
+
+    band.addEventListener('touchstart', anfassen, { passive: true });
+    band.addEventListener('touchmove', anfassen, { passive: true });
+    band.addEventListener('wheel', anfassen, { passive: true });
+    band.addEventListener('pointerdown', anfassen);
+    band.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') drueber = true; });
+    band.addEventListener('pointerleave', () => { drueber = false; anfassen(); });
+    band.addEventListener('focusin', () => (drueber = true));
+    band.addEventListener('focusout', () => (drueber = false));
+    band.addEventListener(
+      'scroll',
+      () => {
+        if (Math.abs(band.scrollLeft - gesetzt) > 1) {
+          anfassen();
+          pos = band.scrollLeft;
+        }
+      },
+      { passive: true },
+    );
+
+    const schritt = (t: number) => {
+      if (!laeuft) return;
+      const dt = Math.min(64, t - (letzt || t));
+      letzt = t;
+      const ruhig = performance.now() > ruhe && !drueber;
+      if (ruhig) {
+        const b = breite();
+        if (!still) pos += (TEMPO * dt) / 1000;
+        /* in Ruhe um genau eine Kopie springen – sieht gleich aus */
+        if (pos >= 2 * b) pos -= b;
+        else if (pos < b * 0.5) pos += b;
+        if (Math.abs(pos - band.scrollLeft) >= 0.5) setzen(pos);
+      }
+      requestAnimationFrame(schritt);
+    };
+
+    new IntersectionObserver((e) => {
+      const da = e[0].isIntersecting;
+      if (da && !laeuft) {
+        laeuft = true;
+        letzt = 0;
+        requestAnimationFrame(schritt);
+      } else if (!da) laeuft = false;
+    }).observe(band);
+
+    mitte();
+    addEventListener('load', () => { if (performance.now() > ruhe) mitte(); }, { once: true });
+  });
+</script>
 
 <style>
   .sf {
@@ -68,15 +145,38 @@ const STUECKE: Stueck[] = [
   .sf__titel { color: var(--glut); }
   .sf__zeile { color: var(--tinte-45); font-size: 10.5px; }
 
-  .sf__band {
+  .sf__rahmen {
     position: relative;
-    display: flex;
-    overflow: hidden;
-    padding: 14px 0;
     border-top: 1.5px solid var(--tinte);
     border-bottom: 1.5px solid var(--tinte);
-    -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-    mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  /* Kanten blenden aus – als Fläche darüber, nicht als Maske (die macht das Wischen auf dem iPhone zäh). */
+  .sf__rahmen::before,
+  .sf__rahmen::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 48px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .sf__rahmen::before { left: 0; background: linear-gradient(90deg, var(--grund), transparent); }
+  .sf__rahmen::after { right: 0; background: linear-gradient(270deg, var(--grund), transparent); }
+
+  .sf__band {
+    display: flex;
+    padding: 14px 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .sf__band::-webkit-scrollbar {
+    display: none;
   }
 
   .sf__reihe {
@@ -111,19 +211,7 @@ const STUECKE: Stueck[] = [
   .sf__stueck a:hover img,
   .sf__stueck a:focus-visible img { transform: translateY(-8px) scale(1.06) rotate(-2deg); }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .sf__reihe { animation: sf-lauf 70s linear infinite; }
-    .sf__band:hover .sf__reihe { animation-play-state: paused; }
-    .sf__stueck--weg img { animation: sf-wippen 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); transform-origin: 50% 90%; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sf__band { overflow-x: auto; }
-    .sf__reihe[aria-hidden] { display: none; }
-  }
-
-  @keyframes sf-lauf { to { transform: translateX(-100%); } }
-  @keyframes sf-wippen { 50% { transform: scale(1.015, 0.985); } }
+  .sf__stueck a { -webkit-tap-highlight-color: transparent; }
 
   @media (max-width: 560px) {
     .sf__stueck img { height: 104px; }

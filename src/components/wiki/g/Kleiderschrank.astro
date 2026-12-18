@@ -1,6 +1,7 @@
 ---
 /** Kleiderschrank: Outfits an der Stange, jedes mit Herkunft – verdient, im Laden, Premium, Event, Botschafter. */
 import Tafel from './Tafel.astro';
+import WischKnoepfe from '../WischKnoepfe.astro';
 
 const TEILE = [
   { k: 'lampe', name: 'Stirnlampe', her: 'ab Level 5', art: 'verdient' },
@@ -18,7 +19,8 @@ const TEILE = [
 ---
 
 <Tafel titel="Der Kleiderschrank" hinweis="hier am Glutfuchs" unter="Hüte, Brillen und Kleidung lassen sich kombinieren, ein Kostüm trägt er immer allein. Verdientes gibt es nie zu kaufen – und was du nicht hast, darfst du im Kleiderschrank trotzdem ansehen.">
-  <div class="ks">
+  <div class="wisch">
+  <div class="ks" data-wischen>
     <div class="ks__stange" aria-hidden="true"></div>
     <ul class="ks__liste">
       {
@@ -28,7 +30,7 @@ const TEILE = [
               <path d="M30 2c-3 0-4 2-4 4s2 3 4 4L4 26h52L30 10" />
             </svg>
             <div class="ks__karte">
-              <img src={`/wiki/weg/kleid_${t.k}.webp`} alt={`Glutfuchs mit ${t.name}`} width="240" height="240" loading="lazy" decoding="async" />
+              <img src={`/wiki/weg/kleid_${t.k}.webp`} alt={`Glutfuchs mit ${t.name}`} width="240" height="240" loading="lazy" decoding="async" draggable="false" />
               <span class="ks__name">{t.name}</span>
               <span class="ks__her etikett">{t.her}</span>
             </div>
@@ -37,14 +39,14 @@ const TEILE = [
       }
     </ul>
   </div>
+  <WischKnoepfe />
+  </div>
 </Tafel>
 
 <style>
   .ks {
     position: relative;
-    overflow-x: auto;
     padding: 0 2px 6px;
-    scroll-snap-type: x proximity;
   }
 
   .ks__stange {
@@ -70,7 +72,6 @@ const TEILE = [
     flex: 0 0 116px;
     display: grid;
     justify-items: center;
-    scroll-snap-align: start;
     transform-origin: 50% 8px;
   }
 
@@ -113,7 +114,8 @@ const TEILE = [
   .ks__teil--laden .ks__karte { border-style: dashed; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .ks__teil { animation: ks-pendel 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); }
+    /* Nur zweimal pendeln – Dauerbewegung in der Wischleiste machte das Wischen zäh. */
+    .ks__teil { animation: ks-pendel 6s ease-in-out 2; animation-delay: calc(var(--i) * -0.55s); }
     .ks__teil:hover { animation: ks-schwung 1s cubic-bezier(0.3, 0.6, 0.3, 1); }
     :global(.wiki-js) .ks__karte { opacity: 0; transform: translateY(-20px); }
     :global(.ist-da) .ks__karte { transition: opacity 0.45s calc(var(--i) * 70ms), transform 0.6s calc(var(--i) * 70ms) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; transform: none; }

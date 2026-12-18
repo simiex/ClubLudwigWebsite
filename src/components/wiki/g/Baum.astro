@@ -4,6 +4,7 @@
  * Ein Weg ist in Gold hervorgehoben – so sieht man in der App seinen eigenen.
  */
 import Tafel from './Tafel.astro';
+import WischKnoepfe from '../WischKnoepfe.astro';
 
 const B = 1000, H = 420, OBEN = 24, UNTEN = 360;
 const EBENEN = 5; // 32 Plätze je Seite → 5 Runden bis zum Finale
@@ -41,7 +42,8 @@ const stern = (r: number, r2: number) =>
 ---
 
 <Tafel titel="Der K.-o.-Baum · Adventsturnier 2026" nacht class="baum-tafel" unter="64 Plätze, jede Runde ein Chaos-Duell über 24 Stunden, samstags um 9 Uhr. Wer gewinnt, rückt weiter – bis zum Finale am 26. Dezember unter dem Winterstern.">
-  <div class="baum" data-baum>
+  <div class="wisch baum-wisch">
+  <div class="baum" data-baum data-wischen>
     <svg viewBox={`0 0 ${B} ${H}`} role="img" aria-label="K.-o.-Baum mit 64 Plätzen, der in der Mitte im Winterstern endet">
       <defs>
         <radialGradient id="baum-hof">
@@ -72,6 +74,8 @@ const stern = (r: number, r2: number) =>
       <text x="500" y={H - 14} class="baum__finale baum__rname">Finale</text>
     </svg>
   </div>
+  <WischKnoepfe />
+  </div>
 </Tafel>
 
 <script>
@@ -86,7 +90,7 @@ const stern = (r: number, r2: number) =>
     background: radial-gradient(90% 110% at 50% 40%, #3d1020 0%, #2a0b16 55%, #1d0710 100%);
   }
 
-  .baum { overflow-x: auto; margin: -6px -6px 0; }
+  .baum-wisch { --wisch-grund: #2a0b16; margin: -6px -6px 0; }
   .baum svg { display: block; width: 100%; min-width: 560px; height: auto; }
 
   .baum__kante {

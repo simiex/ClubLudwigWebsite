@@ -1,3 +1,4 @@
+import './wiki-wischen';
 /**
  * Leben im Club-Wiki: Einblenden beim Scrollen, Videos nur abspielen, wenn sie im Bild sind,
  * Zahlen zählen hoch. Mit „Bewegung reduzieren“ steht alles still (Videos zeigen ihr Standbild).

@@ -1,0 +1,128 @@
+---
+/**
+ * Pfeile für Wischleisten im Club-Wiki – nur mit Maus sichtbar (am Telefon wischt man).
+ * Gehört in eine `.wisch`-Hülle neben das Element mit `data-wischen`; Verhalten in src/scripts/wiki-wischen.ts.
+ */
+---
+
+<button type="button" class="wisch__knopf wisch__knopf--l" data-wisch="zurueck" aria-label="Zurück">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" /></svg>
+</button>
+<button type="button" class="wisch__knopf wisch__knopf--r" data-wisch="vor" aria-label="Weiter">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+</button>
+
+<style is:global>
+  .wisch {
+    position: relative;
+  }
+
+  [data-wischen] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  [data-wischen]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-wischen] img {
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  .wisch::before,
+  .wisch::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 36px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .wisch::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--wisch-grund, var(--flaeche)), transparent);
+  }
+
+  .wisch::after {
+    right: 0;
+    background: linear-gradient(270deg, var(--wisch-grund, var(--flaeche)), transparent);
+  }
+
+  .wisch.kann-l::before,
+  .wisch.kann-r::after {
+    opacity: 1;
+  }
+
+  .wisch__knopf {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-wischen] {
+      cursor: grab;
+    }
+
+    .wisch--zieht {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .wisch__knopf {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin-top: -18px;
+      padding: 0;
+      border: 1.5px solid var(--tinte);
+      border-radius: 50%;
+      background: var(--flaeche);
+      color: var(--tinte);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .wisch__knopf svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .wisch__knopf--l { left: 6px; }
+    .wisch__knopf--r { right: 6px; }
+
+    .wisch.kann-l .wisch__knopf--l,
+    .wisch.kann-r .wisch__knopf--r {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .wisch__knopf:focus-visible {
+      opacity: 1;
+    }
+
+    .wisch__knopf:hover,
+    .wisch__knopf:focus-visible {
+      border-color: var(--glut);
+      color: var(--glut);
+      transform: scale(1.08);
+    }
+  }
+</style>
