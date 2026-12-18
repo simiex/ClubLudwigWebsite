@@ -117,7 +117,10 @@ import Tafel from './Tafel.astro';
       satz.textContent = 'Gestern ging es weit über das Ziel – das Mehr liegt im Vorrat.';
       zeichnen();
     });
-    el.closest('[data-zeigen]')?.addEventListener('wiki:da', zeichnen, { once: true });
+    const tafel = el.closest('[data-zeigen]');
+    /* Mit „Bewegung reduzieren“ (oder wenn die Tafel schon eingeblendet ist) gleich füllen, sonst beim Einblenden. */
+    if (!tafel || tafel.classList.contains('ist-da') || matchMedia('(prefers-reduced-motion: reduce)').matches) zeichnen();
+    else tafel.addEventListener('wiki:da', zeichnen, { once: true });
     if (!document.documentElement.classList.contains('wiki-js')) zeichnen();
     setTimeout(zeichnen, 2500);
   });

@@ -50,7 +50,7 @@ const filme = new IntersectionObserver(
 
 export function beleben(wurzel: ParentNode = document) {
   wurzel.querySelectorAll<HTMLElement>('[data-zeigen]').forEach((el) => {
-    if (still) { el.classList.add('ist-da'); el.querySelectorAll<HTMLElement>('[data-zaehlen]').forEach(zaehlen); return; }
+    if (still) { el.classList.add('ist-da'); el.querySelectorAll<HTMLElement>('[data-zaehlen]').forEach(zaehlen); el.dispatchEvent(new CustomEvent('wiki:da')); return; }
     zeigen.observe(el);
   });
   if (!still) wurzel.querySelectorAll<HTMLVideoElement>('video[data-auto]').forEach((v) => {
