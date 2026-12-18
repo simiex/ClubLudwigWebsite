@@ -24,6 +24,8 @@ Club Ludwig zählt keine Schritte auf eigene Faust, sondern liest, was dein Tele
 
 **Garmin-Uhr:** zusätzlich direkt über die [Club-Ludwig-App für Garmin](/wiki/garmin/).
 
+::fluss
+
 ## Wann sie ankommen
 
 Abgeglichen wird bei jedem Öffnen der App und regelmäßig im Hintergrund. Manche Apps schieben ihre Schritte erst später zu Health – Samsung Health und Garmin Connect zum Beispiel. Deshalb entscheidet der Club nie zum Stichzeitpunkt endgültig:

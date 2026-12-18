@@ -1,0 +1,134 @@
+---
+/** Werbe-Events als Fahrkarten auf einem Zeitstrahl – je Event der Preis dazu. Was gerade läuft, glimmt. */
+import Tafel from './Tafel.astro';
+import { rahmenBild } from '../../../lib/wikiMedien';
+
+const EVENTS = [
+  { name: 'Seilschaft', zeit: '13.–14. Nov.', preis: 'lebendes Banner', ab: '2026-11-13T20:00:00+01:00', bis: '2026-11-14T20:00:00+01:00', zeichen: 'seil' },
+  { name: 'Lichtbringer', zeit: '20.–21. Nov.', preis: 'Rahmen', ab: '2026-11-20T08:00:00+01:00', bis: '2026-11-21T08:00:00+01:00', bild: rahmenBild('lichtbringer') },
+  { name: 'Zehnerseilschaft', zeit: '23.–27. Nov.', preis: 'Banner & 7 Tage Premium', ab: '2026-11-23T17:00:00+01:00', bis: '2026-11-27T17:00:00+01:00', zeichen: 'karabiner' },
+  { name: 'Polarexpedition', zeit: '1.–3. Dez.', preis: 'Kostüm für beide', ab: '2026-12-01T19:00:00+01:00', bis: '2026-12-03T19:00:00+01:00', bild: '/wiki/weg/kleid_polar.webp', rund: true },
+  { name: 'Lebkuchenbäckerei', zeit: '7.–9. Dez.', preis: 'Kulisse für beide', ab: '2026-12-07T19:00:00+01:00', bis: '2026-12-09T19:00:00+01:00', zeichen: 'herz' },
+  { name: 'Sonnenwende', zeit: '14.–21. Dez.', preis: 'Rahmen für beide', ab: '2026-12-14T18:00:00+01:00', bis: '2026-12-21T23:59:00+01:00', bild: rahmenBild('sonnenwende_6') },
+];
+---
+
+<Tafel titel="Werbe-Events 2026" unter="Wer im Zeitraum jemanden mitbringt, bekommt den Preis, sobald die neue Person an drei Tagen läuft – seit der Polarexpedition meist beide Seiten. Verdient, nie zu kaufen.">
+  <ol class="ev" data-events>
+    {
+      EVENTS.map((e, i) => (
+        <li class="ev__karte" style={`--i:${i}`} data-ab={e.ab} data-bis={e.bis}>
+          <span class="ev__punkt" aria-hidden="true" />
+          <div class="ev__bild" aria-hidden="true">
+            {e.bild && <img class:list={{ 'ev__rund': e.rund }} src={e.bild} alt="" width="320" height="320" loading="lazy" decoding="async" />}
+            {e.zeichen === 'seil' && (
+              <svg viewBox="0 0 48 48"><path d="M6 34c8-14 14 6 20-8s12-6 16-16" class="a" /><circle cx="6" cy="34" r="3" /><circle cx="42" cy="10" r="3" /></svg>
+            )}
+            {e.zeichen === 'karabiner' && (
+              <svg viewBox="0 0 48 48"><path d="M17 10a7 7 0 0 1 14 0v22a7 7 0 0 1-14 0z" /><path d="M31 18l-5 4" class="a" /><path d="M6 40c12-4 24-4 36 0" class="a" /></svg>
+            )}
+            {e.zeichen === 'herz' && (
+              <svg viewBox="0 0 48 48"><path d="M24 40s-15-8-15-19a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 19-15 19z" /><path d="M16 22c2 2 4-2 6 0s4-2 6 0 4-2 6 0" class="a" /></svg>
+            )}
+          </div>
+          <div class="ev__text">
+            <span class="etikett ev__zeit">{e.zeit}</span>
+            <span class="ev__name">{e.name}</span>
+            <span class="ev__preis">{e.preis}</span>
+          </div>
+          <span class="ev__laeuft etikett" hidden>läuft</span>
+        </li>
+      ))
+    }
+  </ol>
+</Tafel>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-events] [data-ab]').forEach((li) => {
+    const jetzt = Date.now();
+    if (jetzt >= Date.parse(li.dataset.ab!) && jetzt <= Date.parse(li.dataset.bis!)) {
+      li.classList.add('ev--laeuft');
+      li.querySelector<HTMLElement>('.ev__laeuft')!.hidden = false;
+    }
+  });
+</script>
+
+<style>
+  .ev {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ev__karte {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 12px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 10px;
+    background: var(--grund);
+  }
+
+  .ev__karte::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 82px;
+    border-left: 1.5px dashed var(--tinte-14);
+  }
+
+  .ev__punkt {
+    position: absolute;
+    top: -6px;
+    left: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--glut);
+    box-shadow: 0 0 0 3px var(--flaeche);
+  }
+
+  .ev__bild { width: 64px; height: 64px; display: grid; place-items: center; }
+  .ev__bild img { width: 100%; height: 100%; object-fit: contain; }
+  .ev__rund { border-radius: 50%; border: 1.5px solid var(--tinte-45); width: 88% !important; height: 88% !important; object-fit: cover !important; }
+  .ev__bild svg { width: 48px; height: 48px; fill: none; stroke: var(--tinte); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ev__bild .a { stroke: var(--glut); }
+
+  .ev__text { display: grid; gap: 2px; padding-left: 8px; min-width: 0; }
+  .ev__zeit { font-size: 9px; color: var(--glut); }
+  .ev__name { font-family: var(--f-titel); font-weight: 600; font-size: 19px; line-height: 1.05; overflow-wrap: anywhere; hyphens: auto; }
+  .ev__preis { font-size: 13px; color: var(--tinte-70); }
+
+  .ev__laeuft {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--glut);
+    color: #fff;
+    font-size: 8.5px;
+  }
+
+  .ev--laeuft { border-color: var(--glut); box-shadow: 0 0 0 4px color-mix(in srgb, var(--glut) 14%, transparent); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .ev__karte { opacity: 0; transform: translateY(14px) rotate(-1deg); }
+    :global(.ist-da) .ev__karte { transition: opacity 0.4s calc(var(--i) * 0.12s), transform 0.5s calc(var(--i) * 0.12s) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; transform: none; }
+    .ev--laeuft .ev__punkt { animation: ev-puls 1.6s ease-in-out infinite; }
+  }
+
+  @keyframes ev-puls { 50% { box-shadow: 0 0 0 3px var(--flaeche), 0 0 0 8px color-mix(in srgb, var(--glut) 30%, transparent); } }
+
+  @media (max-width: 480px) {
+    .ev { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

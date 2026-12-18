@@ -34,6 +34,8 @@ Ein **Duell** ist ein Wettlauf auf Zeit: zwei Seiten, ein festes Zeitfenster. We
 
 In der **Arena** stehen eure Weggefährten auf ihren Sockeln, angeseilt um den Bauch. Wie beim Tauziehen wandert der Knoten – die Club-Sonne, im Winter der Winterstern – zu dem, der führt. Bei wem die Führung liegt, dort lebt sein Element in der Luft: Glut, Luftblasen, Staub oder Federn. Wechselt die Führung, seit du zuletzt geschaut hast, siehst du es sofort.
 
+::seil
+
 Darunter stehen dein Verlauf als Höhenprofil, das „Rennen bis zum Abpfiff“ mit Hochrechnung und der **Duell-Chat**, der nur für euch offen ist.
 
 ### Duell-Stempel
@@ -49,6 +51,8 @@ In jedem Duell lassen sich fünf Stempel holen:
 | ×2 | doppelt so viele Schritte wie drüben, mindestens 2.000 |
 
 Wer im Chaos-Duell alle fünf holt, bekommt eine **Bonuskarte** auf die Hand – siehe [Chaos-Karten](/wiki/chaos-karten/).
+
+::bild stempel
 
 ## Abpfiff und Nachlauf
 

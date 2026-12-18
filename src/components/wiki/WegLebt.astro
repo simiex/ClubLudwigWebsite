@@ -1,0 +1,180 @@
+---
+/**
+ * Ein Weggefährte auf seinem Sockel, lebendig wie in der App: Sockel und Tier sind eigene Ebenen
+ * (Renderbilder der App), er atmet, blinzelt und hüpft beim Antippen; sein Element steigt auf.
+ */
+import { WEG, wegBild, type Tier } from '../../lib/wikiMedien';
+
+interface Props {
+  tier: Tier;
+  stufe: number;
+  breite?: number;
+  class?: string;
+  /** für die Stufen-Grafik: data-Attribute zum Austauschen */
+  wechselbar?: boolean;
+}
+const { tier, stufe, breite = 320, class: klasse, wechselbar = false } = Astro.props;
+const w = WEG[tier];
+---
+
+<div
+  class:list={['weg', `weg--${tier}`, klasse]}
+  style={`--breite:${breite}px;--farbe:${w.farbe}`}
+  data-weg
+  data-tier={tier}
+  data-stufe={stufe}
+  data-wechselbar={wechselbar ? '' : undefined}
+  role="img"
+  aria-label={`${w.name}, Stufe ${['I', 'II', 'III', 'IV', 'V'][stufe - 1]}: ${w.stufen[stufe - 1]}`}
+>
+  <div class="weg__buehne">
+    <img class="weg__grund" src={wegBild('grund', tier, stufe)} alt="" width="624" height="600" loading="lazy" decoding="async" />
+    <div class="weg__tier">
+      <img class="weg__fig" src={wegBild('fig', tier, stufe)} alt="" width="480" height="600" loading="lazy" decoding="async" />
+      <img class="weg__zu" src={wegBild('figzu', tier, stufe)} alt="" width="480" height="600" loading="lazy" decoding="async" />
+    </div>
+    <div class="weg__luft" aria-hidden="true">
+      {Array.from({ length: 7 }, (_, i) => <span style={`--i:${i}`} />)}
+    </div>
+  </div>
+</div>
+
+<script>
+  /* Antippen: Hüpfer mit zugekniffenen Augen – wie in der App. */
+  document.querySelectorAll<HTMLElement>('[data-weg]').forEach((el) => {
+    el.addEventListener('click', () => {
+      el.classList.remove('hopp');
+      void el.offsetWidth;
+      el.classList.add('hopp');
+    });
+  });
+</script>
+
+<style>
+  .weg {
+    width: min(100%, var(--breite));
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .weg__buehne {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 624 / 600;
+  }
+
+  .weg__grund,
+  .weg__tier {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .weg__grund {
+    object-fit: contain;
+  }
+
+  /* Tierbild ist 480 breit, mittig auf dem 624 breiten Grund */
+  .weg__tier {
+    left: 11.54%;
+    width: 76.92%;
+    transform-origin: 50% 86%;
+  }
+
+  .weg__tier img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .weg__zu {
+    opacity: 0;
+  }
+
+  .weg__luft {
+    position: absolute;
+    inset: 12% 24% 22%;
+    pointer-events: none;
+  }
+
+  .weg__luft span {
+    position: absolute;
+    bottom: 0;
+    left: calc(8% + var(--i) * 13%);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--farbe);
+    box-shadow: 0 0 10px 2px var(--farbe);
+    opacity: 0;
+  }
+
+  .weg--otter .weg__luft span {
+    background: transparent;
+    border: 1.2px solid var(--farbe);
+    box-shadow: none;
+    width: 7px;
+    height: 7px;
+  }
+
+  .weg--dohle .weg__luft span {
+    width: 3px;
+    height: 9px;
+    border-radius: 3px 3px 50% 50%;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .weg__tier {
+      animation: weg-atmen 3.6s ease-in-out infinite;
+    }
+
+    .weg__zu {
+      animation: weg-blinzeln 4.8s steps(1) infinite;
+    }
+
+    .weg__luft span {
+      animation: weg-steigen 4.2s ease-out infinite;
+      animation-delay: calc(var(--i) * -0.63s);
+    }
+
+    .weg.hopp .weg__tier {
+      animation: weg-hopp 0.62s cubic-bezier(0.3, 0.7, 0.4, 1);
+    }
+
+    .weg.hopp .weg__zu {
+      animation: weg-zu 0.62s steps(1);
+    }
+  }
+
+  @keyframes weg-atmen {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.012, 0.982); }
+  }
+
+  @keyframes weg-blinzeln {
+    0%, 93%, 97%, 100% { opacity: 0; }
+    94%, 96% { opacity: 1; }
+  }
+
+  @keyframes weg-zu {
+    0%, 85% { opacity: 1; }
+    86%, 100% { opacity: 0; }
+  }
+
+  @keyframes weg-hopp {
+    0% { transform: scale(1, 1); }
+    18% { transform: scale(1.08, 0.88); }
+    45% { transform: translateY(-11%) scale(0.95, 1.07); }
+    75% { transform: translateY(0) scale(1.05, 0.94); }
+    100% { transform: scale(1, 1); }
+  }
+
+  @keyframes weg-steigen {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    15% { opacity: 0.9; }
+    100% { transform: translateY(-140px) translateX(10px) scale(1.1); opacity: 0; }
+  }
+</style>

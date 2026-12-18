@@ -23,6 +23,8 @@ Im **Laden** gibt es Dinge, die man kaufen kann: Rahmen, lebende Banner, Pakete 
 - **Outfits** – Bommelmütze, Wanderhut, Sonnenbrille, Weihnachtsumhang und das Rentier-Kostüm (nur bis 26. Dezember 2026) für deinen [Weggefährten](/wiki/weggefaehrten/).
 - **Neuwahl** – einmal das Tier deines Weggefährten wechseln, alles andere zieht mit um.
 
+::laden
+
 ## Anprobe
 
 Ein Tipp auf ein Stück öffnet die Anprobe: dein eigenes Profil mit dem Rahmen oder Banner, bevor du kaufst. Outfits probierst du direkt im Kleiderschrank deines Weggefährten.

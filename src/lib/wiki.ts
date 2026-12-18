@@ -40,6 +40,8 @@ export interface WikiArtikel extends WikiKopf {
   slug: string;
   Content: MarkdownInstance<WikiKopf>['Content'];
   ueberschriften: MarkdownHeading[];
+  /** fertiges HTML – Zeilen `::name` darin ersetzt die Artikelseite durch Schaubilder (components/wiki/Grafik.astro) */
+  html: () => Promise<string>;
 }
 
 const dateien = import.meta.glob<MarkdownInstance<WikiKopf>>('../wiki/*.md', { eager: true });
@@ -52,6 +54,7 @@ export const ARTIKEL: WikiArtikel[] = Object.entries(dateien)
     slug: pfad.split('/').pop()!.replace(/\.md$/, ''),
     Content: datei.Content,
     ueberschriften: datei.getHeadings(),
+    html: () => Promise.resolve(datei.compiledContent()),
   }))
   .sort((a, b) => kapitelPos(a.kapitel) - kapitelPos(b.kapitel) || a.reihe - b.reihe);
 

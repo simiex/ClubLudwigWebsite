@@ -1,0 +1,135 @@
+---
+/**
+ * Adventsturnier: der K.-o.-Baum aus 64 Plätzen, der sich Runde für Runde in den Winterstern zeichnet.
+ * Ein Weg ist in Gold hervorgehoben – so sieht man in der App seinen eigenen.
+ */
+import Tafel from './Tafel.astro';
+
+const B = 1000, H = 420, OBEN = 24, UNTEN = 360;
+const EBENEN = 5; // 32 Plätze je Seite → 5 Runden bis zum Finale
+const xAuf = (k: number) => 22 + k * 82;
+const yAuf = (k: number, i: number) => OBEN + ((i + 0.5) * (UNTEN - OBEN)) / (32 / 2 ** k);
+type Kante = { d: string; k: number; gold: boolean };
+const kanten: Kante[] = [];
+const blaetter: { x: number; y: number }[] = [];
+const GOLD_BLATT = 21;
+
+for (const seite of [1, -1]) {
+  const spiegel = (x: number) => (seite === 1 ? x : B - x);
+  for (let k = 0; k < EBENEN; k++) {
+    const n = 32 / 2 ** k;
+    for (let i = 0; i < n; i++) {
+      const x0 = spiegel(xAuf(k));
+      const x1 = spiegel(k + 1 < EBENEN ? xAuf(k + 1) : 470);
+      const xm = spiegel(xAuf(k) + 41);
+      const y0 = yAuf(k, i);
+      const y1 = k + 1 < EBENEN ? yAuf(k + 1, Math.floor(i / 2)) : (OBEN + UNTEN) / 2;
+      const gold = seite === 1 && Math.floor(GOLD_BLATT / 2 ** k) === i;
+      kanten.push({ d: `M${x0} ${y0.toFixed(1)}H${xm}V${y1.toFixed(1)}H${x1}`, k, gold });
+      if (k === 0) blaetter.push({ x: x0, y: y0 });
+    }
+  }
+}
+const RUNDEN = ['21.11.', '28.11.', '5.12.', '12.12.', '19.12.'];
+const NAMEN = ['Runde 1', 'Runde 2', 'Achtel', 'Viertel', 'Halb'];
+const stern = (r: number, r2: number) =>
+  Array.from({ length: 12 }, (_, i) => {
+    const w = (Math.PI / 6) * i - Math.PI / 2;
+    const rr = i % 2 === 0 ? r : r2;
+    return `${(Math.cos(w) * rr).toFixed(1)},${(Math.sin(w) * rr).toFixed(1)}`;
+  }).join(' ');
+---
+
+<Tafel titel="Der K.-o.-Baum · Adventsturnier 2026" nacht class="baum-tafel" unter="64 Plätze, jede Runde ein Chaos-Duell über 24 Stunden, samstags um 9 Uhr. Wer gewinnt, rückt weiter – bis zum Finale am 26. Dezember unter dem Winterstern.">
+  <div class="baum" data-baum>
+    <svg viewBox={`0 0 ${B} ${H}`} role="img" aria-label="K.-o.-Baum mit 64 Plätzen, der in der Mitte im Winterstern endet">
+      <defs>
+        <radialGradient id="baum-hof">
+          <stop offset="0" stop-color="#F4C95D" stop-opacity="0.55" />
+          <stop offset="1" stop-color="#F4C95D" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      {kanten.filter((e) => !e.gold).map((e) => <path d={e.d} pathLength="1" class="baum__kante" style={`--k:${e.k}`} />)}
+      {kanten.filter((e) => e.gold).map((e) => <path d={e.d} pathLength="1" class="baum__kante baum__kante--gold" style={`--k:${e.k}`} />)}
+      {blaetter.map((b) => <circle cx={b.x} cy={b.y.toFixed(1)} r="2.6" class="baum__blatt" />)}
+      <g transform={`translate(500 ${(OBEN + UNTEN) / 2})`} class="baum__stern">
+        <circle r="70" fill="url(#baum-hof)" class="baum__hof" />
+        <polygon points={stern(34, 12)} class="baum__zacken" />
+        <polygon points={stern(18, 7)} class="baum__kern" />
+        <circle r="5" fill="#2E0D19" />
+      </g>
+      {
+        RUNDEN.map((d, k) => (
+          <g class="baum__runde" style={`--k:${k}`}>
+            <text x={xAuf(k) + 20} y={H - 30}>{d}</text>
+            <text x={B - xAuf(k) - 20} y={H - 30}>{d}</text>
+            <text x={xAuf(k) + 20} y={H - 14} class="baum__rname">{NAMEN[k]}</text>
+            <text x={B - xAuf(k) - 20} y={H - 14} class="baum__rname">{NAMEN[k]}</text>
+          </g>
+        ))
+      }
+      <text x="500" y={H - 30} class="baum__finale">26.12.</text>
+      <text x="500" y={H - 14} class="baum__finale baum__rname">Finale</text>
+    </svg>
+  </div>
+</Tafel>
+
+<script>
+  // Auf schmalen Schirmen steht der Baum zum Wischen da – mittig auf dem Stern beginnen.
+  document.querySelectorAll<HTMLElement>('[data-baum]').forEach((el) => {
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  });
+</script>
+
+<style>
+  :global(.baum-tafel.tafel--nacht) {
+    background: radial-gradient(90% 110% at 50% 40%, #3d1020 0%, #2a0b16 55%, #1d0710 100%);
+  }
+
+  .baum { overflow-x: auto; margin: -6px -6px 0; }
+  .baum svg { display: block; width: 100%; min-width: 560px; height: auto; }
+
+  .baum__kante {
+    fill: none;
+    stroke: rgba(246, 238, 220, 0.32);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .baum__kante--gold {
+    stroke: #f4c95d;
+    stroke-width: 2.6;
+    filter: drop-shadow(0 0 4px rgba(244, 201, 93, 0.6));
+  }
+
+  .baum__blatt { fill: rgba(246, 238, 220, 0.6); }
+  .baum__zacken { fill: #f4c95d; transform-box: fill-box; transform-origin: center; }
+  .baum__hof { transform-box: fill-box; transform-origin: center; }
+  .baum__kern { fill: #fff3cf; }
+
+  .baum__runde text,
+  .baum__finale {
+    font: 600 12px var(--f-mono);
+    letter-spacing: 0.08em;
+    fill: rgba(246, 238, 220, 0.75);
+    text-anchor: middle;
+  }
+
+  .baum__rname { font-size: 9.5px; fill: rgba(246, 238, 220, 0.45); text-transform: uppercase; }
+  .baum__finale { fill: #f4c95d; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .baum__kante { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(.ist-da) .baum__kante { animation: baum-zeichnen 0.7s calc(var(--k) * 0.45s) ease-out forwards; }
+    :global(.ist-da) .baum__kante--gold { animation-delay: calc(var(--k) * 0.45s + 0.2s); }
+    :global(.wiki-js) .baum__stern { opacity: 0; }
+    :global(.ist-da) .baum__stern { animation: baum-stern 0.8s 2.4s cubic-bezier(0.2, 0.8, 0.3, 1.4) forwards; }
+    :global(.ist-da) .baum__hof { animation: baum-hof 3s 3.2s ease-in-out infinite; }
+    :global(.ist-da) .baum__zacken { animation: baum-dreh 40s 3.2s linear infinite; }
+  }
+
+  @keyframes baum-zeichnen { to { stroke-dashoffset: 0; } }
+  @keyframes baum-stern { from { opacity: 0; transform: translate(500px, 192px) scale(0.2) rotate(-60deg); } to { opacity: 1; transform: translate(500px, 192px); } }
+  @keyframes baum-hof { 50% { transform: scale(1.25); opacity: 0.6; } }
+  @keyframes baum-dreh { to { transform: rotate(360deg); } }
+</style>

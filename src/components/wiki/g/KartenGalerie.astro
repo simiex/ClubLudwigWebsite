@@ -1,0 +1,271 @@
+---
+/**
+ * Alle Chaos-Karten als lebende Karten (Filme aus der App). Filter nach Gruppe, ein Tipp legt die Karte groß
+ * auf den Tisch und spielt ihre Szene – wie „Ansehen“ in der App.
+ */
+import Tafel from './Tafel.astro';
+import { kartenBild, kartenFilm } from '../../../lib/wikiMedien';
+
+type Gruppe = 'angriff' | 'gegner' | 'abwehr' | 'wild';
+const KARTEN: { k: string; name: string; g: Gruppe; text: string; selten?: boolean; winter?: boolean }[] = [
+  { k: 'turbo', name: 'Turbo', g: 'angriff', text: 'Deine Schritte zählen 60 Minuten lang doppelt.' },
+  { k: 'sprint', name: 'Sprint', g: 'angriff', text: '3.000 Schritte in 30 Minuten: +1.500.' },
+  { k: 'frueh', name: 'Frühaufsteher', g: 'angriff', text: 'Deine Schritte von 4 bis 7 Uhr zählen doppelt.' },
+  { k: 'windschatten', name: 'Windschatten', g: 'angriff', text: '60 Minuten lang bekommst du die Hälfte der Schritte deines Gegners dazu.', selten: true },
+  { k: 'bremse', name: 'Bremse', g: 'gegner', text: 'Die Schritte deines Gegners zählen 60 Minuten lang nur halb.' },
+  { k: 'zeitbombe', name: 'Zeitbombe', g: 'gegner', text: 'Zwei Stunden Mini-Duell: Wer darin weniger läuft, verliert 1.000.', selten: true },
+  { k: 'nebel', name: 'Nebel', g: 'gegner', text: 'Drei Stunden lang sieht dein Gegner deinen Stand nicht.' },
+  { k: 'schild', name: 'Schild', g: 'abwehr', text: 'Wehrt den nächsten Angriff ab: Bremse, Zeitbombe oder Windschatten – im Winter auch Schneesturm und Glatteis.' },
+  { k: 'spiegel', name: 'Spiegel', g: 'abwehr', text: 'Die nächste Bremse oder der nächste Windschatten trifft den Absender, im Winter auch Schneesturm und Glatteis. Eine Zeitbombe fängt er ab.', selten: true },
+  { k: 'wette', name: 'Wette', g: 'wild', text: 'Mindestens 5.000 Schritte in 2 Stunden: +2.000. Sonst −1.000.' },
+  { k: 'joker', name: 'Joker', g: 'wild', text: 'Wird beim Zünden zu einer zufälligen anderen Karte.' },
+  { k: 'lichterkette', name: 'Lichterkette', g: 'angriff', text: 'Deine Schritte am nächsten Abend von 17 bis 20 Uhr zählen doppelt.', winter: true },
+  { k: 'rentier', name: 'Rentier', g: 'angriff', text: 'Deine Schritte zählen 90 Minuten lang anderthalbfach.', winter: true },
+  { k: 'schlitten', name: 'Schlitten', g: 'angriff', text: 'Zwei Stunden Abfahrt: Alles über 4.000 Schritte zählt doppelt.', winter: true },
+  { k: 'tannenbaum', name: 'Tannenbaum', g: 'angriff', text: 'Ab jetzt bis zum Abpfiff zählen deine Schritte 10 % mehr.', selten: true, winter: true },
+  { k: 'schneesturm', name: 'Schneesturm', g: 'gegner', text: 'Die Schritte deines Gegners zählen zwei Stunden lang nur zu 70 %.', winter: true },
+  { k: 'glatteis', name: 'Glatteis', g: 'gegner', text: '30 Minuten lang zählen die Schritte deines Gegners nicht.', selten: true, winter: true },
+  { k: 'kamin', name: 'Kamin', g: 'abwehr', text: 'Der nächste Angriff deines Gegners wirkt nur halb.', winter: true },
+  { k: 'wichtel', name: 'Wichtel', g: 'wild', text: 'Meistens +1.500 für dich, manchmal +500 für deinen Gegner.', winter: true },
+  { k: 'nikolaus', name: 'Nikolaus', g: 'wild', text: '+1.000 für den, der gerade hinten liegt.', winter: true },
+  { k: 'bescherung', name: 'Bescherung', g: 'wild', text: 'Die letzte Stunde vor dem Abpfiff zählen deine Schritte dreifach.', selten: true, winter: true },
+];
+const GRUPPEN: Record<Gruppe, string> = { angriff: 'Angriff', gegner: 'Gegner', abwehr: 'Abwehr', wild: 'Wild' };
+const FILTER = [
+  ['alle', 'Alle 21'],
+  ['angriff', 'Angriff'],
+  ['gegner', 'Gegner'],
+  ['abwehr', 'Abwehr'],
+  ['wild', 'Wild'],
+  ['winter', 'Winter'],
+] as const;
+const erste = KARTEN[0];
+---
+
+<Tafel titel="Der Kartenstapel" nacht hinweis="Tipp auf eine Karte" unter="Alle Karten sind lebende Karten – kleine gestochene Szenen, die in der App in einer Schleife spielen. Die zehn Winterkarten liegen vom 15. November bis 6. Januar im Stapel.">
+  <div class="kg" data-kg>
+    <div class="kg__filter" role="group" aria-label="Karten filtern">
+      {FILTER.map(([f, t], i) => <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{t}</button>)}
+    </div>
+
+    <div class="kg__tisch">
+      <div class="kg__gross" data-gross>
+        <video muted loop playsinline preload="none" poster={kartenBild(erste.k)} data-gross-film width="360" height="510">
+          <source src={kartenFilm(erste.k)} type="video/mp4" />
+        </video>
+      </div>
+      <div class="kg__regel" aria-live="polite">
+        <span class="etikett kg__gruppe" data-gruppe>{GRUPPEN[erste.g]}</span>
+        <h3 class="kg__name" data-name>{erste.name}</h3>
+        <p class="kg__text" data-text>{erste.text}</p>
+        <span class="etikett kg__selten" data-selten hidden>selten</span>
+      </div>
+    </div>
+
+    <ul class="kg__liste">
+      {
+        KARTEN.map((c, i) => (
+          <li data-g={c.g} data-winter={c.winter ? '' : undefined} style={`--i:${i}`}>
+            <button
+              type="button"
+              class="kg__karte"
+              data-k={c.k}
+              data-name={c.name}
+              data-text={c.text}
+              data-gruppe={GRUPPEN[c.g]}
+              data-selten={c.selten ? '' : undefined}
+              aria-label={`${c.name}: ${c.text}`}
+              aria-current={i === 0 ? 'true' : undefined}
+            >
+              <img src={kartenBild(c.k)} alt="" width="360" height="510" loading="lazy" decoding="async" />
+              {c.winter && <span class="kg__flocke" aria-hidden="true">✻</span>}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Tafel>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-kg]').forEach((el) => {
+    const film = el.querySelector<HTMLVideoElement>('[data-gross-film]')!;
+    const gross = el.querySelector<HTMLElement>('[data-gross]')!;
+    const setz = (sel: string, t: string) => (el.querySelector<HTMLElement>(sel)!.textContent = t);
+    const zeigen = (b: HTMLButtonElement, spielen = true) => {
+      const k = b.dataset.k!;
+      el.querySelectorAll('[aria-current]').forEach((x) => x.removeAttribute('aria-current'));
+      b.setAttribute('aria-current', 'true');
+      film.poster = `/wiki/karten/${k}.webp`;
+      film.querySelector('source')!.src = `/wiki/karten/${k}.mp4`;
+      film.load();
+      if (spielen && !still) film.play().catch(() => {});
+      setz('[data-name]', b.dataset.name!);
+      setz('[data-text]', b.dataset.text!);
+      setz('[data-gruppe]', b.dataset.gruppe!);
+      el.querySelector<HTMLElement>('[data-selten]')!.hidden = !('selten' in b.dataset);
+      gross.classList.remove('kommt');
+      void gross.offsetWidth;
+      gross.classList.add('kommt');
+    };
+    el.querySelectorAll<HTMLButtonElement>('.kg__karte').forEach((b) => b.addEventListener('click', () => zeigen(b)));
+    el.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((f) =>
+      f.addEventListener('click', () => {
+        const wahl = f.dataset.filter!;
+        el.querySelectorAll('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === f)));
+        el.querySelectorAll<HTMLElement>('.kg__liste li').forEach((li) => {
+          li.hidden = !(wahl === 'alle' || li.dataset.g === wahl || (wahl === 'winter' && 'winter' in li.dataset));
+        });
+      }),
+    );
+    const beob = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !still) {
+        film.preload = 'auto';
+        film.play().catch(() => {});
+      } else film.pause();
+    }, { threshold: 0.3 });
+    beob.observe(film);
+  });
+</script>
+
+<style>
+  .kg__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 18px;
+  }
+
+  .kg__filter button {
+    padding: 6px 12px;
+    border: 1.5px solid var(--tinte-45);
+    border-radius: 99px;
+    background: none;
+    color: var(--tinte-70);
+    font: 600 11px var(--f-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .kg__filter button[aria-pressed='true'] {
+    border-color: var(--glut);
+    background: var(--glut);
+    color: #0f1412;
+  }
+
+  .kg__tisch {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+    padding: 18px;
+    margin-bottom: 18px;
+    border-radius: 12px;
+    background: radial-gradient(90% 120% at 20% 50%, rgba(238, 116, 64, 0.14), transparent 70%), rgba(232, 227, 214, 0.04);
+    border: 1.5px dashed var(--tinte-14);
+  }
+
+  .kg__gross {
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 360 / 510;
+    box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.9);
+    transform: rotate(-3deg);
+  }
+
+  .kg__gross video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .kg__gruppe { font-size: 10px; color: var(--glut); }
+
+  .kg__name {
+    margin: 6px 0 8px;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    border: 0;
+    padding: 0;
+  }
+
+  .kg__name::before { display: none; }
+
+  .kg__text {
+    margin: 0 0 10px;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--tinte-70);
+  }
+
+  .kg__selten {
+    display: inline-block;
+    padding: 3px 8px;
+    border: 1.5px solid #d9b25c;
+    border-radius: 99px;
+    font-size: 9.5px;
+    color: #d9b25c;
+  }
+
+  .kg__selten[hidden] { display: none; }
+
+  .kg__liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kg__liste li[hidden] { display: none; }
+
+  .kg__karte {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+    aspect-ratio: 360 / 510;
+    transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.3, 1.3), box-shadow 0.25s;
+  }
+
+  .kg__karte img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .kg__karte:hover,
+  .kg__karte:focus-visible { transform: translateY(-6px) rotate(-2deg); box-shadow: 0 14px 22px -10px rgba(0, 0, 0, 0.8); }
+
+  .kg__karte[aria-current='true'] { outline: 2.5px solid var(--glut); outline-offset: 2px; }
+
+  .kg__flocke {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 12px;
+    color: #cfefff;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kommt { animation: kg-kommt 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+    :global(.wiki-js) .kg__liste li { opacity: 0; transform: translateY(14px) rotate(4deg); }
+    :global(.ist-da) .kg__liste li { transition: opacity 0.4s calc(var(--i) * 35ms), transform 0.5s calc(var(--i) * 35ms) cubic-bezier(0.2, 0.8, 0.3, 1.2); opacity: 1; transform: none; }
+  }
+
+  @keyframes kg-kommt {
+    from { transform: rotate(-12deg) translate(-30px, 20px) scale(0.85); opacity: 0.2; }
+    to { transform: rotate(-3deg); opacity: 1; }
+  }
+
+  @media (max-width: 560px) {
+    .kg__tisch { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 12px; }
+    .kg__name { font-size: 26px; }
+    .kg__text { font-size: 15px; }
+    .kg__liste { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  }
+</style>

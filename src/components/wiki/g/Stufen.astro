@@ -1,0 +1,203 @@
+---
+/**
+ * Weggefährten zum Durchklicken: vier Tiere, fünf Stufen. Er steht lebendig auf seinem Sockel
+ * (Renderbilder aus der App), ein Tipp auf ihn lässt ihn hüpfen.
+ */
+import Tafel from './Tafel.astro';
+import WegLebt from '../WegLebt.astro';
+import { WEG, wegBild, type Tier } from '../../../lib/wikiMedien';
+
+const TIERE = Object.keys(WEG) as Tier[];
+const RAEUME = ['I', 'II', 'III', 'IV', 'V'];
+const AB = [1, 10, 20, 30, 40];
+const daten = JSON.stringify(WEG);
+---
+
+<Tafel titel="Vier Tiere, fünf Stufen" nacht hinweis="Tipp auf ihn" unter="Jeder Weggefährte startet als Junges und wächst mit deinen Punkten – Stufe II ab Level 10, dann alle zehn Level eine Stufe bis zur Legende auf Level 40. Jede Stufe steht auf einem Höhenschichtenmodell mit einer Schicht mehr.">
+  <div class="st" data-stufen data-weg-daten={daten}>
+    <div class="st__tiere" role="tablist" aria-label="Tier wählen">
+      {
+        TIERE.map((t, i) => (
+          <button type="button" role="tab" data-tier={t} aria-selected={i === 0 ? 'true' : 'false'} style={`--farbe:${WEG[t].farbe}`}>
+            <img src={wegBild('pt', t, 3)} alt="" width="240" height="240" loading="lazy" />
+            <span>{WEG[t].name}</span>
+            <small>{WEG[t].element}</small>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="st__buehne">
+      <WegLebt tier="fuchs" stufe={3} breite={360} wechselbar class="st__weg" />
+      <div class="st__info">
+        <span class="etikett st__stufe" data-stufe-name>Stufe III · ab Level 20</span>
+        <h3 class="st__name" data-name>Pfadfinder</h3>
+        <p class="st__satz" data-satz>„{WEG.fuchs.saetze[2]}“</p>
+        <div class="st__stufen" role="group" aria-label="Stufe wählen">
+          {RAEUME.map((r, i) => (
+            <button type="button" data-stufe={i + 1} aria-pressed={i === 2 ? 'true' : 'false'}>
+              <span>{r}</span>
+              <small>Lv {AB[i]}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</Tafel>
+
+<script>
+  const RAEUME = ['I', 'II', 'III', 'IV', 'V'];
+  const AB = [1, 10, 20, 30, 40];
+  document.querySelectorAll<HTMLElement>('[data-stufen]').forEach((el) => {
+    const WEG = JSON.parse(el.dataset.wegDaten!);
+    const weg = el.querySelector<HTMLElement>('[data-weg]')!;
+    let tier = 'fuchs', stufe = 3;
+    const vorladen = (t: string, s: number) => ['grund', 'fig', 'figzu'].forEach((teil) => (new Image().src = `/wiki/weg/${teil}_${t}_${s}.webp`));
+    const setzen = () => {
+      const w = WEG[tier];
+      weg.classList.remove('weg--fuchs', 'weg--otter', 'weg--murmel', 'weg--dohle');
+      weg.classList.add(`weg--${tier}`);
+      weg.style.setProperty('--farbe', w.farbe);
+      weg.querySelector<HTMLImageElement>('.weg__grund')!.src = `/wiki/weg/grund_${tier}_${stufe}.webp`;
+      weg.querySelector<HTMLImageElement>('.weg__fig')!.src = `/wiki/weg/fig_${tier}_${stufe}.webp`;
+      weg.querySelector<HTMLImageElement>('.weg__zu')!.src = `/wiki/weg/figzu_${tier}_${stufe}.webp`;
+      weg.setAttribute('aria-label', `${w.name}, Stufe ${RAEUME[stufe - 1]}: ${w.stufen[stufe - 1]}`);
+      el.querySelector('[data-stufe-name]')!.textContent = `Stufe ${RAEUME[stufe - 1]} · ab Level ${AB[stufe - 1]}`;
+      el.querySelector('[data-name]')!.textContent = w.stufen[stufe - 1];
+      el.querySelector('[data-satz]')!.textContent = `„${w.saetze[stufe - 1]}“`;
+      el.style.setProperty('--farbe', w.farbe);
+      weg.classList.remove('hopp');
+      void weg.offsetWidth;
+      weg.classList.add('hopp');
+    };
+    el.querySelectorAll<HTMLButtonElement>('[data-tier]').forEach((b) => {
+      b.addEventListener('pointerenter', () => vorladen(b.dataset.tier!, stufe), { once: true });
+      b.addEventListener('click', () => {
+        tier = b.dataset.tier!;
+        el.querySelectorAll('[data-tier]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        setzen();
+      });
+    });
+    el.querySelectorAll<HTMLButtonElement>('[data-stufe]').forEach((b) => {
+      b.addEventListener('pointerenter', () => vorladen(tier, Number(b.dataset.stufe)), { once: true });
+      b.addEventListener('click', () => {
+        stufe = Number(b.dataset.stufe);
+        el.querySelectorAll('[data-stufe]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        setzen();
+      });
+    });
+  });
+</script>
+
+<style>
+  .st { --farbe: #ee7440; }
+
+  .st__tiere {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .st__tiere button {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 10px 6px 8px;
+    border: 1.5px solid var(--tinte-14);
+    border-radius: 12px;
+    background: rgba(232, 227, 214, 0.03);
+    color: var(--tinte);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+
+  .st__tiere button:hover { transform: translateY(-2px); }
+
+  .st__tiere button[aria-selected='true'] {
+    border-color: var(--farbe);
+    background: color-mix(in srgb, var(--farbe) 14%, transparent);
+  }
+
+  .st__tiere img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 2px solid var(--farbe);
+    object-fit: cover;
+    background: #1b2420;
+  }
+
+  .st__tiere span { font-weight: 700; font-size: 13px; }
+  .st__tiere small { font: 600 9px var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--farbe); }
+
+  .st__buehne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: center;
+  }
+
+  .st__weg { justify-self: center; }
+
+  .st__stufe { font-size: 10px; color: var(--farbe); }
+
+  .st__name {
+    margin: 6px 0 4px;
+    padding: 0;
+    border: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .st__name::before { display: none; }
+
+  .st__satz {
+    margin: 0 0 18px;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--tinte-70);
+  }
+
+  .st__stufen {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .st__stufen button {
+    display: grid;
+    justify-items: center;
+    padding: 8px 0 6px;
+    border: 1.5px solid var(--tinte-14);
+    border-radius: 9px;
+    background: none;
+    color: var(--tinte);
+    cursor: pointer;
+    clip-path: polygon(50% 0, 100% 18%, 100% 100%, 0 100%, 0 18%);
+  }
+
+  .st__stufen span { font-family: var(--f-titel); font-style: italic; font-weight: 600; font-size: 20px; line-height: 1; padding-top: 4px; }
+  .st__stufen small { font: 600 9px var(--f-mono); color: var(--tinte-45); margin-top: 3px; }
+
+  .st__stufen button[aria-pressed='true'] {
+    border-color: var(--farbe);
+    background: var(--farbe);
+    color: #0f1412;
+  }
+
+  .st__stufen button[aria-pressed='true'] small { color: rgba(15, 20, 18, 0.7); }
+
+  @media (max-width: 620px) {
+    .st__buehne { grid-template-columns: minmax(0, 1fr); }
+    .st__info { text-align: center; }
+    .st__name { font-size: 32px; }
+    .st__tiere img { width: 40px; height: 40px; }
+    .st__tiere span { font-size: 11px; }
+  }
+</style>

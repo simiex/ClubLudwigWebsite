@@ -1,0 +1,134 @@
+---
+/**
+ * Laufband auf der Wiki-Übersicht: echte Stücke aus der App ziehen vorbei – lebende Karten, Rahmen, Weggefährten.
+ * Jedes Stück führt zu seinem Artikel. Hält beim Darüberfahren an; mit „Bewegung reduzieren“ zum Wischen.
+ */
+import { RAHMEN_NAMEN, WEG, kartenBild, rahmenBild, wegBild, type Tier } from '../../lib/wikiMedien';
+
+type Stueck = { bild: string; name: string; art: 'karte' | 'rahmen' | 'weg'; link: string };
+const K = (k: string, name: string): Stueck => ({ bild: kartenBild(k), name, art: 'karte', link: '/wiki/chaos-karten/' });
+const R = (k: string): Stueck => ({ bild: rahmenBild(k), name: RAHMEN_NAMEN[k], art: 'rahmen', link: '/wiki/rahmen/' });
+const W = (t: Tier, s: number): Stueck => ({ bild: wegBild('frei', t, s), name: `${WEG[t].name} · ${WEG[t].stufen[s - 1]}`, art: 'weg', link: '/wiki/weggefaehrten/' });
+const STUECKE: Stueck[] = [
+  K('turbo', 'Turbo'),
+  R('season4'),
+  W('fuchs', 4),
+  K('nebel', 'Nebel'),
+  R('weltumrunder'),
+  W('otter', 2),
+  K('zeitbombe', 'Zeitbombe'),
+  R('advent_sieger'),
+  W('dohle', 5),
+  K('schlitten', 'Schlitten'),
+  R('lichtbringer'),
+  W('murmel', 3),
+  K('spiegel', 'Spiegel'),
+  R('polarlicht'),
+  W('fuchs', 1),
+  K('bescherung', 'Bescherung'),
+  R('holztraeger'),
+  W('otter', 5),
+];
+---
+
+<section class="sf" aria-label="Aus der App">
+  <div class="sf__kopf">
+    <span class="etikett sf__titel">Aus der App</span>
+    <span class="etikett sf__zeile">Karten · Rahmen · Weggefährten</span>
+  </div>
+  <div class="sf__band">
+    {
+      [0, 1].map((n) => (
+        <ul class="sf__reihe" aria-hidden={n === 1 ? 'true' : undefined}>
+          {STUECKE.map((s, i) => (
+            <li class:list={['sf__stueck', `sf__stueck--${s.art}`]} style={`--i:${i}`}>
+              <a href={s.link} tabindex={n === 1 ? -1 : undefined} title={s.name}>
+                <img src={s.bild} alt={n === 1 ? '' : s.name} loading="lazy" decoding="async" width={s.art === 'karte' ? 360 : s.art === 'weg' ? 200 : 320} height={s.art === 'karte' ? 510 : s.art === 'weg' ? 260 : 320} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .sf {
+    margin: 40px 0 0;
+  }
+
+  .sf__kopf {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    margin-bottom: 12px;
+  }
+
+  .sf__titel { color: var(--glut); }
+  .sf__zeile { color: var(--tinte-45); font-size: 10.5px; }
+
+  .sf__band {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+    padding: 14px 0;
+    border-top: 1.5px solid var(--tinte);
+    border-bottom: 1.5px solid var(--tinte);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .sf__reihe {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin: 0;
+    padding: 0 11px;
+    list-style: none;
+  }
+
+  .sf__stueck a { display: block; }
+
+  .sf__stueck img {
+    display: block;
+    height: 132px;
+    width: auto;
+    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.4);
+  }
+
+  .sf__stueck--karte img {
+    height: 128px;
+    border-radius: 9px;
+    box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.6);
+    transform: rotate(calc((var(--i) % 3 - 1) * 4deg));
+  }
+
+  .sf__stueck--rahmen img { height: 118px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25)); }
+  .sf__stueck--weg img { height: 136px; filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.25)); }
+
+  .sf__stueck a:hover img,
+  .sf__stueck a:focus-visible img { transform: translateY(-8px) scale(1.06) rotate(-2deg); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sf__reihe { animation: sf-lauf 70s linear infinite; }
+    .sf__band:hover .sf__reihe { animation-play-state: paused; }
+    .sf__stueck--weg img { animation: sf-wippen 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); transform-origin: 50% 90%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf__band { overflow-x: auto; }
+    .sf__reihe[aria-hidden] { display: none; }
+  }
+
+  @keyframes sf-lauf { to { transform: translateX(-100%); } }
+  @keyframes sf-wippen { 50% { transform: scale(1.015, 0.985); } }
+
+  @media (max-width: 560px) {
+    .sf__stueck img { height: 104px; }
+    .sf__stueck--karte img { height: 100px; }
+    .sf__stueck--rahmen img { height: 92px; }
+    .sf__reihe { gap: 16px; padding: 0 8px; }
+  }
+</style>

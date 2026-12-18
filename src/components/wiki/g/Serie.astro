@@ -1,0 +1,240 @@
+---
+/**
+ * Tagesziel und Serie: zwei Wochen als Säulen mit Ziellinie, darunter die Zielstempel.
+ * Ein Tag unter dem Ziel wird vom Proviant aufgefüllt (gepunktet) – die Serie lebt weiter.
+ */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+
+const ZIEL = 10000;
+const TAGE: { s: number; zustand: 'ziel' | 'proviant' | 'verpasst' | 'heute' }[] = [
+  { s: 12400, zustand: 'ziel' },
+  { s: 10800, zustand: 'ziel' },
+  { s: 6300, zustand: 'verpasst' },
+  { s: 10900, zustand: 'ziel' },
+  { s: 14800, zustand: 'ziel' },
+  { s: 10100, zustand: 'ziel' },
+  { s: 8600, zustand: 'proviant' },
+  { s: 11500, zustand: 'ziel' },
+  { s: 13200, zustand: 'ziel' },
+  { s: 10300, zustand: 'ziel' },
+  { s: 12000, zustand: 'ziel' },
+  { s: 15600, zustand: 'ziel' },
+  { s: 10400, zustand: 'ziel' },
+  { s: 7412, zustand: 'heute' },
+];
+const WT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const MAX = 16000;
+const de = new Intl.NumberFormat('de-DE');
+const dreh = (i: number) => ((i * 37) % 17) - 8;
+---
+
+<Tafel titel="Zwei Wochen Zielstempel" hinweis="Ziel 10.000" unter="Jeder Tag mit Tagesziel bekommt einen Stempel. Fehlt an einem Tag etwas, füllt der Proviant auf (gepunktet) – erst ein Tag, an dem auch der Vorrat nicht reicht, beendet die Serie.">
+  <div class="serie">
+    <div class="serie__kopf">
+      <div class="serie__zahl">
+        <span data-zaehlen="10" data-dauer="1600">10</span>
+        <small>Tage in Folge</small>
+      </div>
+      <ul class="serie__legende">
+        <li><i class="l-ziel"></i>Ziel</li>
+        <li><i class="l-prov"></i>Proviant</li>
+        <li><i class="l-weg"></i>verpasst</li>
+      </ul>
+    </div>
+
+    <div class="serie__feld" style={`--ziel:${(ZIEL / MAX) * 100}%`}>
+      <span class="serie__linie"><span class="etikett">Ziel</span></span>
+      {
+        TAGE.map((t, i) => (
+          <div class:list={['serie__tag', `serie__tag--${t.zustand}`]} style={`--i:${i}`}>
+            <div class="serie__saeule">
+              {t.zustand === 'proviant' && <span class="serie__auf" style={`height:${((ZIEL - t.s) / MAX) * 100}%;bottom:${(t.s / MAX) * 100}%`} />}
+              <span class="serie__s" style={`height:${(t.s / MAX) * 100}%`} />
+            </div>
+            <span class="serie__wert">{de.format(t.s)}</span>
+            <span class="serie__stempel" style={`--d:${dreh(i)}deg`}>
+              {t.zustand === 'ziel' && (
+                <svg viewBox="0 0 1200 1200">
+                  <path d={SUN_PATH} />
+                </svg>
+              )}
+              {t.zustand === 'proviant' && (
+                <svg viewBox="0 0 48 48" class="serie__flasche">
+                  <path d="M20 8h8M21 8v5c0 1-1 1.6-2.2 2.5C17.3 16.6 16 18.4 16 21v15c0 1.6 1.3 3 3 3h10c1.7 0 3-1.4 3-3V21c0-2.6-1.3-4.4-2.8-5.5-1.2-.9-2.2-1.5-2.2-2.5V8" />
+                  <path d="M17 27c2.4-1.5 4.8 1.5 7 0s4.6-1.5 7 0" />
+                </svg>
+              )}
+              {t.zustand === 'heute' && <span class="serie__heute">74 %</span>}
+            </span>
+            <span class="serie__wt etikett">{WT[i % 7]}</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</Tafel>
+
+<style>
+  .serie__kopf {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .serie__zahl span {
+    display: block;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 54px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--glut);
+  }
+
+  .serie__zahl small {
+    font: 600 11px var(--f-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tinte-70);
+  }
+
+  .serie__legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 600 10.5px var(--f-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tinte-70);
+  }
+
+  .serie__legende i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: -1px;
+  }
+
+  .l-ziel { background: var(--glut); }
+  .l-prov { border: 2px dotted var(--gold, #d9b25c); }
+  .l-weg { border: 1.5px solid var(--tinte-45); }
+
+  .serie__feld {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .serie__linie {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(150px * (1 - 0.625));
+    border-top: 1.5px dashed var(--glut);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .serie__linie .etikett {
+    position: absolute;
+    right: 0;
+    top: -16px;
+    font-size: 9px;
+    color: var(--glut);
+  }
+
+  .serie__tag {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .serie__saeule {
+    position: relative;
+    width: 100%;
+    max-width: 30px;
+    height: 150px;
+  }
+
+  .serie__s,
+  .serie__auf {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-radius: 4px 4px 2px 2px;
+  }
+
+  .serie__s {
+    bottom: 0;
+    background: var(--tinte);
+    transform-origin: 50% 100%;
+  }
+
+  .serie__tag--ziel .serie__s { background: var(--glut); }
+  .serie__tag--proviant .serie__s { background: color-mix(in srgb, var(--glut) 55%, var(--flaeche)); }
+  .serie__tag--verpasst .serie__s { background: var(--tinte-14); box-shadow: inset 0 0 0 1.5px var(--tinte-45); }
+  .serie__tag--heute .serie__s { background: repeating-linear-gradient(135deg, var(--glut) 0 4px, transparent 4px 8px); box-shadow: inset 0 0 0 1.5px var(--glut); }
+
+  .serie__auf {
+    border: 2px dotted var(--gold, #d9b25c);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--gold, #d9b25c) 45%, transparent) 0 3px, transparent 3px 6px);
+  }
+
+  .serie__wert {
+    font: 500 9px var(--f-mono);
+    color: var(--tinte-45);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    height: 40px;
+    text-align: left;
+  }
+
+  .serie__stempel {
+    width: min(100%, 34px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1.5px solid var(--tinte-45);
+    transform: rotate(var(--d));
+  }
+
+  .serie__tag--ziel .serie__stempel { border: 2px solid var(--glut); color: var(--glut); }
+  .serie__tag--proviant .serie__stempel { border: 2px dotted var(--gold, #d9b25c); color: var(--gold, #d9b25c); }
+  .serie__tag--heute .serie__stempel { border: 1.5px dashed var(--glut); color: var(--glut); }
+
+  .serie__stempel svg { width: 62%; height: 62%; fill: currentColor; }
+  .serie__flasche { fill: none !important; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+  .serie__heute { font: 700 8px var(--f-mono); }
+  .serie__wt { font-size: 9px; color: var(--tinte-45); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .serie__s { transform: scaleY(0); }
+    :global(.wiki-js) .serie__auf { opacity: 0; }
+    :global(.wiki-js) .serie__stempel { opacity: 0; transform: rotate(var(--d)) scale(1.6); }
+    :global(.ist-da) .serie__s { transition: transform 0.7s calc(var(--i) * 60ms) cubic-bezier(0.2, 0.8, 0.3, 1); transform: none; }
+    :global(.ist-da) .serie__auf { transition: opacity 0.5s calc(var(--i) * 60ms + 0.8s); opacity: 1; }
+    :global(.ist-da) .serie__stempel { transition: opacity 0.25s calc(var(--i) * 90ms + 0.6s), transform 0.35s calc(var(--i) * 90ms + 0.6s) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; transform: rotate(var(--d)); }
+    :global(.ist-da) .serie__tag--heute .serie__stempel { animation: serie-puls 2s 2.4s ease-in-out infinite; }
+  }
+
+  @keyframes serie-puls { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--glut) 20%, transparent); } }
+
+  @media (max-width: 560px) {
+    .serie__feld { gap: 2px; }
+    .serie__wert { display: none; }
+    .serie__zahl span { font-size: 44px; }
+  }
+</style>

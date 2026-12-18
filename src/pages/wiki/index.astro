@@ -5,6 +5,10 @@
  */
 import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
 import SunMark from '../../components/SunMark.astro';
+import WikiKarte from '../../components/wiki/WikiKarte.astro';
+import Schaufenster from '../../components/wiki/Schaufenster.astro';
+import KapitelBild from '../../components/wiki/KapitelBild.astro';
+import Zeichen from '../../components/wiki/Zeichen.astro';
 import { ARTIKEL, KAPITEL, WIKI_STAND, kapitelVon, wikiPfad } from '../../lib/wiki';
 
 const suchDaten = ARTIKEL.map((a) => ({
@@ -44,17 +48,10 @@ const jsonLd = {
 >
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
+  <script is:inline slot="head">document.documentElement.classList.add('wiki-js');setTimeout(function(){if(!window.wikiLebt)document.documentElement.classList.remove('wiki-js')},4000);</script>
+
   <section class="held">
-    <div class="stempel" aria-hidden="true">
-      <svg viewBox="0 0 240 240">
-        <defs><path id="stempel-bahn" d="M120,120 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
-        <circle cx="120" cy="120" r="112" class="stempel__rand" />
-        <circle cx="120" cy="120" r="104" class="stempel__linie" />
-        <circle cx="120" cy="120" r="66" class="stempel__linie" />
-        <text class="stempel__schrift"><textPath href="#stempel-bahn" startOffset="0">CLUB-WIKI · NACHSCHLAGEWERK · BONN · 2026 ·</textPath></text>
-      </svg>
-      <SunMark size={74} motion="spin" class="stempel__sonne" />
-    </div>
+    <div class="held__text-spalte">
     <p class="etikett held__kicker">
       <SunMark size={22} motion="spin" class="held__sonne" />
       Club-Wiki · Nachschlagewerk
@@ -79,17 +76,23 @@ const jsonLd = {
           type="search"
           autocomplete="off"
           spellcheck="false"
-          placeholder="z. B. Proviant, Bremse, Rating, Rahmen"
+          placeholder="z. B. Proviant, Bremse, Rahmen"
           aria-controls="wiki-treffer"
         />
       </div>
       <ul id="wiki-treffer" class="treffer" hidden></ul>
       <p class="treffer__leer" hidden>Nichts gefunden. Versuch ein anderes Wort – oder schau ins <a href="/wiki/glossar/">Glossar</a>.</p>
     </form>
+    </div>
+    <div class="held__karte">
+      <WikiKarte />
+      <p class="etikett held__karte-zeile">Fünf Kapitel · ein Weg zum Gipfel</p>
+    </div>
   </section>
 
   <section class="tag" aria-labelledby="tag-titel">
-    <a class="fahrkarte" id="artikel-des-tages" href={wikiPfad(erster.slug)}>
+    <a class="fahrkarte zeichen-wirt" id="artikel-des-tages" href={wikiPfad(erster.slug)} data-zeigen>
+      <div class="fahrkarte__zeichen" data-feld="zeichen"><Zeichen slug={erster.slug} size={58} lebt /></div>
       <div class="fahrkarte__links">
         <p class="etikett fahrkarte__kicker" id="tag-titel">Artikel des Tages</p>
         <p class="fahrkarte__titel" data-feld="titel">{erster.titel}</p>
@@ -100,32 +103,54 @@ const jsonLd = {
         <span class="etikett fahrkarte__los">Lesen →</span>
       </div>
     </a>
-    <p class="zahlen etikett">
-      <span>{ARTIKEL.length} Artikel</span>
-      <span>{KAPITEL.length} Kapitel</span>
-      <span>Stand {WIKI_STAND}</span>
-    </p>
+    {ARTIKEL.map((a) => <template data-zeichen={a.slug}><Zeichen slug={a.slug} size={58} lebt /></template>)}
+    <ul class="zahlen" data-zeigen>
+      {
+        [
+          [ARTIKEL.length, 'Artikel'],
+          [KAPITEL.length, 'Kapitel'],
+          [21, 'Chaos-Karten'],
+          [4, 'Weggefährten'],
+          [5, 'Stufen je Tier'],
+        ].map(([n, t], i) => (
+          <li style={`--i:${i}`}>
+            <span class="zahlen__n" data-zaehlen={n} data-dauer="1100">{n}</span>
+            <span class="etikett zahlen__t">{t}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="etikett zahlen__stand">Stand {WIKI_STAND}</p>
   </section>
+
+  <Schaufenster />
 
   <section class="kapitel" aria-label="Kapitel">
     {
-      KAPITEL.map((k) => {
+      KAPITEL.map((k, ki) => {
         const liste = ARTIKEL.filter((a) => a.kapitel === k.id);
+        const reihen = Math.ceil(liste.length / 2);
         return (
-          <section class="kap" id={`kapitel-${k.id}`} aria-labelledby={`kap-${k.id}`}>
+          <section class="kap" id={`kapitel-${k.id}`} aria-labelledby={`kap-${k.id}`} data-zeigen>
             <header class="kap__kopf">
               <span class="kap__nr" aria-hidden="true">{k.nr}</span>
               <div>
                 <h2 class="kap__name" id={`kap-${k.id}`}>{k.name}</h2>
                 <p class="kap__zeile">{k.zeile}</p>
               </div>
+              <span class="etikett kap__anzahl">{liste.length} Artikel</span>
             </header>
-            <ul class="kap__liste">
-              {liste.map((a) => (
-                <li>
-                  <a href={wikiPfad(a.slug)}>
-                    <span class="kap__titel">{a.titel}</span>
-                    <span class="kap__kurz">{a.kurz}</span>
+            <KapitelBild id={k.id} nr={k.nr} breit={ki === KAPITEL.length - 1 && KAPITEL.length % 2 === 1} />
+            <ul class="kap__liste" style={`--reihen:${reihen}`}>
+              {liste.map((a, i) => (
+                <li style={`--i:${i}`} class:list={{ 'kap__neue-spalte': i === reihen }}>
+                  <a href={wikiPfad(a.slug)} class="zeichen-wirt">
+                    <span class="kap__zeichen"><Zeichen slug={a.slug} size={34} /></span>
+                    <span class="kap__text">
+                      <span class="kap__titel">{a.titel}</span>
+                      <span class="kap__kurz">{a.kurz}</span>
+                    </span>
+                    <span class="kap__pfeil" aria-hidden="true">→</span>
                   </a>
                 </li>
               ))}
@@ -167,6 +192,7 @@ const jsonLd = {
 </MarschpassLayout>
 
 <script>
+  import '../../scripts/wiki-leben';
   type Eintrag = { s: string; t: string; k: string; w: string; n: string };
   const daten: Eintrag[] = JSON.parse(document.getElementById('wiki-daten')?.textContent ?? '[]');
   const ohne = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
@@ -185,6 +211,9 @@ const jsonLd = {
     setze('titel', a.t);
     setze('kurz', a.k);
     setze('kapitel', a.n);
+    const vorlage = document.querySelector<HTMLTemplateElement>(`template[data-zeichen="${a.s}"]`);
+    const platz = karte.querySelector('[data-feld="zeichen"]');
+    if (vorlage && platz) platz.replaceChildren(vorlage.content.cloneNode(true));
   }
 
   /* Suche: über Titel, Satz und Stichworte, ohne Umlaut-Sorgen. */
@@ -251,65 +280,49 @@ const jsonLd = {
 <style>
   /* ---------- Kopf ---------- */
   .held {
-    position: relative;
+    display: grid;
+    gap: 34px 44px;
+    align-items: center;
     padding: 40px 0 8px;
   }
 
-  .held > :not(.stempel) {
-    max-width: 860px;
-  }
-
-  /* Runder Stempel rechts neben dem Titel – nur, wo Platz ist. */
-  .stempel {
-    position: absolute;
-    top: 196px;
-    right: 10px;
-    width: 196px;
-    height: 196px;
-    display: grid;
-    place-items: center;
-    color: var(--glut);
-    transform: rotate(-9deg);
-    opacity: 0.9;
-  }
-
-  .stempel svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  .stempel__rand {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-dasharray: 5 4;
-  }
-
-  .stempel__linie {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-  }
-
-  .stempel__schrift {
-    fill: currentColor;
-    font-family: var(--f-mono);
-    font-weight: 600;
-    font-size: 13.4px;
-    letter-spacing: 0.17em;
-  }
-
-  .stempel__sonne {
-    color: var(--glut);
-  }
-
-  @media (max-width: 1080px) {
-    .stempel {
-      display: none;
+  @media (min-width: 980px) {
+    .held {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
     }
+  }
+
+  .held__text-spalte {
+    min-width: 0;
+  }
+
+  .held__karte {
+    min-width: 0;
+    max-width: 560px;
+    width: 100%;
+    justify-self: center;
+  }
+
+  .held__karte-zeile {
+    margin: 10px 0 0;
+    text-align: center;
+    color: var(--tinte-45);
+    font-size: 10.5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .held__text-spalte > * {
+      opacity: 0;
+      translate: 0 14px;
+      animation: held-auf 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+    }
+    :global(.wiki-js) .held__text-spalte > :nth-child(2) { animation-delay: 0.08s; }
+    :global(.wiki-js) .held__text-spalte > :nth-child(3) { animation-delay: 0.16s; }
+    :global(.wiki-js) .held__text-spalte > :nth-child(4) { animation-delay: 0.24s; }
+  }
+
+  @keyframes held-auf {
+    to { opacity: 1; translate: 0 0; }
   }
 
   .held__kicker {
@@ -328,7 +341,7 @@ const jsonLd = {
     margin: 18px 0 0;
     font-family: var(--f-titel);
     font-weight: 600;
-    font-size: clamp(46px, 9vw, 96px);
+    font-size: clamp(46px, 9vw, 88px);
     line-height: 0.98;
     letter-spacing: -0.035em;
     font-variation-settings: 'opsz' 144, 'SOFT' 30;
@@ -340,6 +353,10 @@ const jsonLd = {
     font-style: italic;
     font-weight: 500;
     color: var(--glut);
+  }
+
+  @media (min-width: 980px) {
+    .held__titel { font-size: clamp(54px, 5.8vw, 72px); }
   }
 
   .held__text {
@@ -455,7 +472,8 @@ const jsonLd = {
 
   .fahrkarte {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: stretch;
     text-decoration: none;
     background: var(--flaeche);
     border: 1.5px solid var(--tinte);
@@ -475,8 +493,38 @@ const jsonLd = {
   }
 
   .fahrkarte__links {
-    padding: 20px 22px;
+    padding: 20px 22px 20px 4px;
   }
+
+  .fahrkarte__zeichen {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 92px;
+    height: 92px;
+    margin: 0 4px 0 20px;
+    border-radius: 50%;
+    border: 1.5px dashed var(--glut);
+    color: var(--tinte);
+    position: relative;
+  }
+
+  .fahrkarte__zeichen::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    border: 1px solid var(--tinte-14);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fahrkarte__zeichen { animation: tag-dreh 30s linear infinite; }
+    .fahrkarte__zeichen > :global(*) { animation: tag-dreh 30s linear infinite reverse; }
+    :global(.wiki-js) .fahrkarte { opacity: 0; translate: 0 16px; }
+    :global(.wiki-js) .fahrkarte.ist-da { transition: opacity 0.6s, translate 0.7s cubic-bezier(0.2, 0.8, 0.3, 1.2); opacity: 1; translate: 0 0; }
+  }
+
+  @keyframes tag-dreh { to { rotate: 360deg; } }
 
   .fahrkarte__kicker {
     margin: 0;
@@ -519,8 +567,28 @@ const jsonLd = {
   }
 
   @media (max-width: 560px) {
+    .fahrkarte__zeichen {
+      width: 64px;
+      height: 64px;
+      margin: 18px 4px 0 16px;
+      align-self: start;
+    }
+
+    .fahrkarte__zeichen :global(svg) {
+      width: 40px;
+      height: 40px;
+    }
+
+    .fahrkarte__links {
+      padding: 18px 18px 18px 6px;
+    }
+
+    .fahrkarte__rechts {
+      grid-column: 1 / -1;
+    }
+
     .fahrkarte {
-      grid-template-columns: 1fr;
+      grid-template-columns: auto minmax(0, 1fr);
       -webkit-mask:
         radial-gradient(circle 10px at 0 calc(100% - 52px), transparent 9.5px, #000 10px) left / 51% 100% no-repeat,
         radial-gradient(circle 10px at 100% calc(100% - 52px), transparent 9.5px, #000 10px) right / 51% 100% no-repeat;
@@ -541,11 +609,62 @@ const jsonLd = {
   }
 
   .zahlen {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1.5px solid var(--tinte);
+    border-bottom: 1.5px solid var(--tinte);
+  }
+
+  .zahlen li {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 22px;
-    margin: 14px 0 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+  }
+
+  .zahlen li + li {
+    border-left: 1px dashed var(--tinte-45);
+  }
+
+  .zahlen__n {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 42px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--glut);
+  }
+
+  .zahlen__t {
     color: var(--tinte-70);
+    font-size: 10px;
+  }
+
+  .zahlen__stand {
+    margin: 8px 0 0;
+    color: var(--tinte-45);
+    font-size: 10px;
+  }
+
+  @media (max-width: 620px) {
+    .zahlen {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .zahlen li:nth-child(4) {
+      border-left: 0;
+    }
+    .zahlen li:nth-child(n + 4) {
+      border-top: 1px dashed var(--tinte-45);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .zahlen li { opacity: 0; translate: 0 10px; }
+    :global(.wiki-js) .zahlen.ist-da li { transition: opacity 0.5s calc(var(--i) * 0.08s), translate 0.6s calc(var(--i) * 0.08s) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; translate: 0 0; }
   }
 
   /* ---------- Kapitel ---------- */
@@ -558,6 +677,23 @@ const jsonLd = {
   @media (min-width: 900px) {
     .kapitel {
       grid-template-columns: 1fr 1fr;
+    }
+
+    /* Bleibt ein Kapitel allein in der letzten Reihe, nimmt es die ganze Breite, die Liste läuft zweispaltig. */
+    .kap:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    .kap:last-child:nth-child(odd) .kap__liste {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(var(--reihen), auto);
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 56px;
+    }
+
+    .kap:last-child:nth-child(odd) .kap__neue-spalte a {
+      border-top: 0;
     }
   }
 
@@ -575,7 +711,7 @@ const jsonLd = {
 
   .kap__nr {
     flex: none;
-    min-width: 52px;
+    min-width: 44px;
     font-family: var(--f-titel);
     font-style: italic;
     font-weight: 500;
@@ -599,25 +735,56 @@ const jsonLd = {
     color: var(--tinte-70);
   }
 
-  .kap__liste {
-    list-style: none;
-    margin: 14px 0 0;
-    padding: 0 0 0 68px;
+  .kap__anzahl {
+    margin-left: auto;
+    align-self: flex-start;
+    padding: 4px 9px;
+    border: 1px solid var(--tinte-45);
+    border-radius: 999px;
+    color: var(--tinte-70);
+    font-size: 9.5px;
+    white-space: nowrap;
   }
 
-  @media (max-width: 560px) {
-    .kap__liste {
-      padding-left: 0;
-    }
+  .kap__liste {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
   }
 
   .kap__liste a {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 4px;
+    border-top: 1px dashed var(--tinte-14);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+
+  .kap__liste li:first-child a {
+    border-top: 0;
+  }
+
+  .kap__zeichen {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1.5px solid var(--tinte-14);
+    color: var(--tinte);
+    background: var(--flaeche);
+    transition: border-color 0.2s, transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.6);
+  }
+
+  .kap__text {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 10px 0;
-    border-top: 1px dashed var(--tinte-14);
-    text-decoration: none;
+    min-width: 0;
   }
 
   .kap__titel {
@@ -625,6 +792,27 @@ const jsonLd = {
     font-weight: 600;
     font-size: 20px;
     line-height: 1.2;
+    transition: color 0.2s;
+  }
+
+  .kap__kurz {
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: var(--tinte-70);
+  }
+
+  .kap__pfeil {
+    font-family: var(--f-mono);
+    color: var(--glut);
+    opacity: 0;
+    translate: -6px 0;
+    transition: opacity 0.2s, translate 0.25s;
+  }
+
+  .kap__liste a:hover,
+  .kap__liste a:focus-visible {
+    background: color-mix(in srgb, var(--glut) 7%, transparent);
+    outline: none;
   }
 
   .kap__liste a:hover .kap__titel,
@@ -632,10 +820,42 @@ const jsonLd = {
     color: var(--glut);
   }
 
-  .kap__kurz {
-    font-size: 14.5px;
-    line-height: 1.4;
-    color: var(--tinte-70);
+  .kap__liste a:hover .kap__zeichen,
+  .kap__liste a:focus-visible .kap__zeichen {
+    border-color: var(--glut);
+    transform: rotate(-8deg) scale(1.06);
+  }
+
+  .kap__liste a:hover .kap__pfeil,
+  .kap__liste a:focus-visible .kap__pfeil {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 560px) {
+    .kap__liste a {
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .kap__zeichen {
+      width: 44px;
+      height: 44px;
+    }
+    .kap__zeichen :global(svg) {
+      width: 30px;
+      height: 30px;
+    }
+    .kap__pfeil {
+      display: none;
+    }
+    .kap__anzahl {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .kap .kap__liste li { opacity: 0; translate: 0 12px; }
+    :global(.wiki-js) .kap.ist-da .kap__liste li { transition: opacity 0.5s calc(0.25s + var(--i) * 0.07s), translate 0.6s calc(0.25s + var(--i) * 0.07s) cubic-bezier(0.2, 0.8, 0.3, 1.2); opacity: 1; translate: 0 0; }
   }
 
   /* ---------- Register ---------- */
@@ -664,12 +884,17 @@ const jsonLd = {
 
   .register__buchstabe {
     flex: none;
-    width: 22px;
-    font-family: var(--f-mono);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1.5px dashed var(--glut);
+    border-radius: 50%;
+    font-family: var(--f-titel);
+    font-style: italic;
     font-weight: 600;
     font-size: 14px;
     color: var(--glut);
-    padding-top: 2px;
   }
 
   .register ul {

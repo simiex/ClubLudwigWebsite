@@ -1,0 +1,65 @@
+---
+/** Club Ludwig in zwei Filmen: das Duell und der Weggefährte – dieselben Filme wie auf clubludwig.app/los. */
+import Tafel from './Tafel.astro';
+
+const FILME = [
+  { film: '/assets/los/duell.mp4', bild: '/assets/los/duell.jpg', titel: 'Das Duell', zeile: 'Schritte gegen Schritte, am Seil.' },
+  { film: '/assets/los/weg.mp4', bild: '/assets/los/weg.jpg', titel: 'Der Weggefährte', zeile: 'Er wächst nur, wenn du läufst.' },
+];
+---
+
+<Tafel titel="Club Ludwig in zwei Filmen" nacht unter="Beide Filme bestehen aus echten Bauteilen der App – Bild für Bild aufgenommen, nichts nachgestellt.">
+  <div class="rl">
+    {
+      FILME.map((f, i) => (
+        <figure class="rl__tel" style={`--i:${i}`}>
+          <div class="rl__schirm">
+            <video data-auto muted loop playsinline preload="none" poster={f.bild} width="1080" height="1920" aria-label={f.titel}>
+              <source src={f.film} type="video/mp4" />
+            </video>
+          </div>
+          <figcaption>
+            <b>{f.titel}</b>
+            <span>{f.zeile}</span>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</Tafel>
+
+<style>
+  .rl {
+    display: flex;
+    justify-content: center;
+    gap: clamp(16px, 5vw, 48px);
+  }
+
+  .rl__tel {
+    margin: 0;
+    width: min(44%, 230px);
+    display: grid;
+    gap: 10px;
+    transform: rotate(calc(-3deg + var(--i) * 6deg));
+  }
+
+  .rl__schirm {
+    aspect-ratio: 9 / 16;
+    border-radius: 26px;
+    border: 6px solid #1a201d;
+    overflow: hidden;
+    background: #0b0f0d;
+    box-shadow: 0 24px 40px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .rl__schirm video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .rl__tel figcaption { display: grid; gap: 2px; text-align: center; }
+  .rl__tel b { font-family: var(--f-titel); font-weight: 600; font-size: 18px; }
+  .rl__tel span { font-family: var(--f-titel); font-style: italic; font-size: 14px; color: var(--tinte-70); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rl__tel { transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.3, 1.3); }
+    .rl__tel:hover { transform: rotate(0) translateY(-6px); }
+  }
+</style>

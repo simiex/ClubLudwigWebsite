@@ -1,0 +1,151 @@
+---
+/**
+ * Rahmen als beleuchtete Vitrine wie die Rahmenwand im Profil: je Rahmen eine Nische mit Lampe,
+ * Lichtkegel und Messingschild – Gold für Verdientes, Kupfer für Premium, Silber für den Laden.
+ */
+import Tafel from './Tafel.astro';
+import { RAHMEN_NAMEN, rahmenBild } from '../../../lib/wikiMedien';
+
+const REIHEN = [
+  {
+    titel: 'Verdient',
+    art: 'gold',
+    zeile: 'nie zu kaufen',
+    liste: ['day1', 'season4', 'season3', 'advent_sieger', 'advent_dabei', 'weltumrunder', 'shanghai', 'botschafter_gold', 'botschafter_diamant', 'lichtbringer', 'sonnenwende_6', 'holztraeger', 'weihnachten', 'halloween', 'berlin2026', 'clubkluft', 'android'],
+  },
+  { titel: 'Premium', art: 'kupfer', zeile: 'solange Premium läuft', liste: ['premium'] },
+  { titel: 'Laden', art: 'silber', zeile: 'einmal kaufen, gehört dir', liste: ['eiskrone', 'lichterkranz', 'polarlicht', 'glut', 'bescherung', 'weltenbummler'] },
+];
+---
+
+<Tafel titel="Die Rahmenwand" nacht hinweis="seitlich wischen" unter="So hängen die Rahmen in fremden Profilen an der Wand: vorne das Seltenste. Ein Tipp verrät in der App, woher ein Rahmen kommt und wie viele im Club ihn haben.">
+  <div class="rw">
+    {
+      REIHEN.map((r, ri) => (
+        <section class:list={['rw__reihe', `rw__reihe--${r.art}`]}>
+          <header class="rw__kopf">
+            <span class="etikett rw__titel">{r.titel}</span>
+            <span class="etikett rw__zeile">{r.zeile}</span>
+          </header>
+          <ul class="rw__boden">
+            {r.liste.map((k, i) => (
+              <li class="rw__nische" style={`--i:${i + ri * 3}`}>
+                <span class="rw__lampe" aria-hidden="true" />
+                <span class="rw__kegel" aria-hidden="true" />
+                <img src={rahmenBild(k)} alt="" width="320" height="320" loading="lazy" decoding="async" />
+                <span class="rw__schild">{RAHMEN_NAMEN[k]}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Tafel>
+
+<style>
+  .rw { display: grid; gap: 18px; }
+
+  .rw__reihe { --metall: #d9b25c; --metall2: #8a6a26; }
+  .rw__reihe--kupfer { --metall: #e0956a; --metall2: #7c4329; }
+  .rw__reihe--silber { --metall: #cfd6db; --metall2: #6d7479; }
+
+  .rw__kopf {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .rw__titel { font-size: 11px; color: var(--metall); }
+  .rw__zeile { font-size: 9.5px; color: var(--tinte-45); }
+
+  .rw__boden {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0 0 18px;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    background: linear-gradient(180deg, transparent calc(100% - 18px), #2a221a calc(100% - 18px), #1a140f calc(100% - 6px), transparent calc(100% - 6px));
+    scrollbar-width: thin;
+  }
+
+  .rw__nische {
+    position: relative;
+    flex: 0 0 120px;
+    display: grid;
+    justify-items: center;
+    padding: 16px 6px 8px;
+    border-radius: 10px 10px 0 0;
+    background: linear-gradient(180deg, #0b0f0d, #121815);
+    box-shadow: inset 0 10px 18px -8px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(232, 227, 214, 0.06);
+    scroll-snap-align: start;
+    overflow: hidden;
+  }
+
+  .rw__lampe {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 26px;
+    height: 6px;
+    margin-left: -13px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(180deg, var(--metall2), var(--metall));
+  }
+
+  .rw__kegel {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 120px;
+    height: 140px;
+    margin-left: -60px;
+    background: radial-gradient(60% 90% at 50% 0%, rgba(255, 236, 196, 0.24), transparent 70%);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  .rw__nische img {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+  }
+
+  .rw__schild {
+    position: relative;
+    margin-top: 6px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--metall), var(--metall2));
+    color: #15110c;
+    font: 700 8.5px var(--f-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: 108px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .rw__kegel { opacity: 0; }
+    :global(.ist-da) .rw__kegel { animation: rw-an 1.4s calc(var(--i) * 0.09s) steps(1, end) forwards, rw-flackern 7s calc(var(--i) * 0.09s + 1.4s) infinite; }
+    .rw__nische img { transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.3); }
+    .rw__nische:hover img { transform: translateY(-4px) scale(1.06); }
+  }
+
+  @keyframes rw-an {
+    0% { opacity: 0; }
+    20% { opacity: 1; }
+    30% { opacity: 0.2; }
+    45% { opacity: 1; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes rw-flackern { 0%, 96%, 100% { opacity: 1; } 97% { opacity: 0.6; } 98% { opacity: 1; } }
+</style>

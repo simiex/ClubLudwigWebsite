@@ -1,0 +1,71 @@
+---
+/**
+ * Zeichen eines Wiki-Artikels (src/lib/wikiZeichen.ts). Bewegt sich, wenn `lebt` gesetzt ist
+ * oder wenn man über ein Elternelement mit der Klasse .zeichen-wirt fährt.
+ */
+import { zeichenVon } from '../../lib/wikiZeichen';
+
+interface Props {
+  slug: string;
+  size?: number;
+  lebt?: boolean;
+  class?: string;
+}
+const { slug, size = 40, lebt = false, class: klasse } = Astro.props;
+---
+
+<svg
+  class:list={['zeichen', { 'zeichen--lebt': lebt }, klasse]}
+  viewBox="0 0 48 48"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+  set:html={zeichenVon(slug)}
+/>
+
+<style is:global>
+  .zeichen {
+    display: block;
+    flex: none;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .zeichen .a { stroke: var(--glut); }
+  .zeichen .af { fill: var(--glut); stroke: none; }
+  .zeichen .f { fill: currentColor; stroke: none; }
+  .zeichen .fl { fill: var(--flaeche, transparent); }
+  .zeichen .d { stroke-dasharray: 3 3.4; }
+  .zeichen .zahl { font: 600 10px var(--f-mono); fill: currentColor; stroke: none; }
+  .zeichen g, .zeichen path, .zeichen circle, .zeichen rect, .zeichen ellipse { transform-box: view-box; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .zeichen--lebt .dreh, .zeichen-wirt:hover .zeichen .dreh, .zeichen-wirt:focus-visible .zeichen .dreh { animation: z-dreh 9s linear infinite; }
+    .zeichen--lebt .d2, .zeichen-wirt:hover .zeichen .d2 { animation-duration: 14s; }
+    .zeichen--lebt .wipp, .zeichen-wirt:hover .zeichen .wipp, .zeichen-wirt:focus-visible .zeichen .wipp { animation: z-wipp 1.6s ease-in-out infinite; }
+    .zeichen--lebt .wipp2, .zeichen-wirt:hover .zeichen .wipp2 { animation: z-wipp 1.6s ease-in-out -0.8s infinite; }
+    .zeichen--lebt .puls, .zeichen-wirt:hover .zeichen .puls, .zeichen-wirt:focus-visible .zeichen .puls { animation: z-puls 1.8s ease-in-out infinite; }
+    .zeichen--lebt .lauf, .zeichen-wirt:hover .zeichen .lauf { stroke-dasharray: 4 3; animation: z-lauf 1.2s linear infinite; }
+    .zeichen--lebt .faecher1, .zeichen-wirt:hover .zeichen .faecher1 { animation: z-f1 2.4s ease-in-out infinite; }
+    .zeichen--lebt .faecher2, .zeichen-wirt:hover .zeichen .faecher2 { animation: z-f2 2.4s ease-in-out infinite; }
+    .zeichen--lebt .welle, .zeichen-wirt:hover .zeichen .welle { animation: z-welle 2.2s ease-in-out infinite; }
+    .zeichen--lebt .flamme, .zeichen-wirt:hover .zeichen .flamme { animation: z-flamme 0.9s ease-in-out infinite alternate; }
+    .zeichen--lebt .blinz, .zeichen-wirt:hover .zeichen .blinz { animation: z-blinz 3.2s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+    .zeichen--lebt .ring, .zeichen-wirt:hover .zeichen .ring { stroke-dasharray: 70; animation: z-ring 2.6s ease-in-out infinite; }
+  }
+
+  @keyframes z-dreh { to { transform: rotate(360deg); } }
+  @keyframes z-wipp { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @keyframes z-puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  @keyframes z-lauf { to { stroke-dashoffset: -14; } }
+  @keyframes z-f1 { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+  @keyframes z-f2 { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(8deg) translateY(-2px); } }
+  @keyframes z-welle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2.5px); } }
+  @keyframes z-flamme { from { transform: scale(0.9, 0.95); } to { transform: scale(1.06, 1.12); } }
+  @keyframes z-blinz { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+  @keyframes z-ring { 0% { stroke-dashoffset: 70; } 60%, 100% { stroke-dashoffset: 0; } }
+</style>

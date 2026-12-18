@@ -28,6 +28,8 @@ Garmin Connect schiebt Schritte oft erst spät zu Health. Die Uhren-App meldet d
 
 Nutzt du Garmin Connect, aber hast noch keine Uhr gekoppelt, zeigt dir die App einmal von selbst, wie es geht.
 
+::uhr
+
 ## Und die anderen Uhren?
 
 Apple Watch, Samsung Galaxy Watch, Fitbit, Polar, Huawei und andere kommen über Apple Health bzw. Health Connect in den Club – siehe [Schritte & Abgleich](/wiki/schritte/).

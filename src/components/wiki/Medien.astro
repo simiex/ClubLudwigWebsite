@@ -1,0 +1,137 @@
+---
+/**
+ * Ein echtes Bild bzw. ein Film aus der App (src/lib/wikiMedien.ts) – im Rahmen eines Telefons,
+ * als Karte oder quer. Filme laufen nur, wenn sie im Bild sind (wiki-leben.ts), ohne Ton, in Schleife.
+ */
+import { APP_BILDER } from '../../lib/wikiMedien';
+
+interface Props {
+  name: string;
+  unter?: string | false;
+  klein?: boolean;
+  class?: string;
+}
+const { name, unter, klein = false, class: klasse } = Astro.props;
+const m = APP_BILDER[name];
+if (!m) throw new Error(`Unbekanntes Wiki-Bild: ${name}`);
+const text = unter === false ? null : unter ?? m.unter;
+---
+
+<figure class:list={['medien', `medien--${m.form}`, { 'medien--klein': klein }, klasse]} data-zeigen>
+  <div class="medien__rahmen" style={`aspect-ratio:${m.breite} / ${m.hoehe}`}>
+    {
+      m.film ? (
+        <video data-auto muted loop playsinline preload="none" poster={m.bild} aria-label={m.alt} width={m.breite} height={m.hoehe}>
+          <source src={m.film} type="video/mp4" />
+        </video>
+      ) : (
+        <img src={m.bild} alt={m.alt} width={m.breite} height={m.hoehe} loading="lazy" decoding="async" />
+      )
+    }
+    <span class="medien__glanz" aria-hidden="true"></span>
+  </div>
+  {text && <figcaption class="medien__unter"><span class="etikett">Aus der App</span>{text}</figcaption>}
+</figure>
+
+<style>
+  .medien {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .medien__rahmen {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #0f1412;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  }
+
+  .medien__rahmen img,
+  .medien__rahmen video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .medien--telefon .medien__rahmen {
+    max-width: 330px;
+    border-radius: 34px;
+    border: 7px solid #161b19;
+    outline: 1.5px solid var(--tinte-14);
+  }
+
+  .medien--telefon .medien__rahmen::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: 8px;
+    left: 50%;
+    width: 30%;
+    height: 18px;
+    border-radius: 12px;
+    background: #050807;
+    transform: translateX(-50%);
+  }
+
+  .medien--karte .medien__rahmen {
+    max-width: 360px;
+    border-radius: 18px;
+    border: 1.5px solid var(--tinte-14);
+  }
+
+  .medien--quer .medien__rahmen {
+    max-width: 560px;
+    border-radius: 16px;
+    border: 1.5px solid var(--tinte-14);
+  }
+
+  .medien--klein .medien__rahmen {
+    max-width: 260px;
+  }
+
+  .medien--klein.medien--quer .medien__rahmen {
+    max-width: 420px;
+  }
+
+  /* Ein Lichtstreif zieht einmal über das Bild, wenn es ins Bild kommt. */
+  .medien__glanz {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.16) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+
+  :global(.wiki-js) .medien.ist-da .medien__glanz {
+    animation: medien-glanz 1.6s 0.3s ease-out both;
+  }
+
+  .medien__unter {
+    max-width: 46ch;
+    text-align: center;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  .medien__unter .etikett {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    color: var(--glut);
+  }
+
+  @keyframes medien-glanz {
+    to { transform: translateX(120%); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.wiki-js) .medien.ist-da .medien__glanz { animation: none; }
+  }
+</style>

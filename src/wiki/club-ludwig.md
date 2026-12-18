@@ -31,6 +31,8 @@ Gehen ist das Einfachste der Welt – und allein am schwersten durchzuhalten. Cl
 
 Dazu kommen gemeinsame [Events und Club-Ziele](/wiki/events/), der [Adventsweg](/wiki/adventsweg/) und die [Weltreise](/wiki/weltreise/), die erste große Challenge des Clubs.
 
+::reels
+
 ## Woher die Schritte kommen
 
 Club Ludwig liest, was dein Telefon und deine Uhr ohnehin messen: auf dem iPhone über Apple Health, auf Android über Health Connect. Für Garmin-Uhren gibt es eine [eigene Uhren-App](/wiki/garmin/). Wann Schritte ankommen und welche zählen, steht unter [Schritte & Abgleich](/wiki/schritte/).

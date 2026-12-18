@@ -20,6 +20,8 @@ Die **Weltreise** war die erste große gemeinsame Challenge von Club Ludwig: Die
 
 53 Millionen Schritte, aufgeteilt in 53 Etappen mit echten Orten. Jeder Schritt jedes Mitglieds brachte den Club ein Stück weiter; auf Heute zeigte eine Kachel, wo er gerade war und welcher Ort als Nächstes kam. Gezählt wurden alle Schritte ab dem 24. Juli 2026.
 
+::welt
+
 ## Shanghai – die Halbzeit
 
 Zur Halbzeit erreichte der Club Shanghai. Alle, die vor dem Ziel registriert waren, bekamen dafür den Rahmen **Shanghai**.

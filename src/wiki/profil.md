@@ -15,6 +15,8 @@ siehe: [rahmen, weggefaehrten, laden, premium]
 
 Dein **Profil** zeigt, wer du im Club bist. Alles, was du dort einstellst, liegt bei deinem Konto – nicht auf dem Telefon – und ist auf jedem Gerät gleich.
 
+::profil
+
 ## Anzeigename
 
 Dein Anzeigename ist im Club nur einmal vergeben; Groß- und Kleinschreibung und Leerzeichen zählen dabei nicht. Ist ein Name belegt, schlägt die App einen anderen vor.

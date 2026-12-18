@@ -1,0 +1,123 @@
+---
+/** Saisons: je Saison ein Farbband mit Zeitraum und Siegerrahmen – Saison 5 steht noch verdeckt. */
+import Tafel from './Tafel.astro';
+import { rahmenBild } from '../../../lib/wikiMedien';
+
+const SAISONS = [
+  { nr: '1', name: 'Club-Farben', zeit: 'September 2026', f: ['#EE7440', '#D9A54A', '#5FA27A'], rahmen: 'season1' },
+  { nr: '2', name: 'Pink & Koralle', zeit: 'Oktober 2026', f: ['#FF4E96', '#FF6F5E', '#FFA24B'], rahmen: 'season2' },
+  { nr: '3', name: 'Herbstlaub', zeit: '1.–20. November', f: ['#F0592E', '#F4A63A', '#C8BC5A'], rahmen: 'season3' },
+  { nr: '4', name: 'Frost', zeit: '21. Nov. – 31. Dez.', f: ['#5CC8FF', '#CFEFFF', '#F2C96B'], rahmen: 'season4' },
+  { nr: '5', name: 'Polarlicht', zeit: 'Januar 2027', f: ['#45F0A8', '#9D7BFF', '#E08BFF'], rahmen: null },
+];
+---
+
+<Tafel titel="Die Saisons und ihre Rahmen" nacht unter="Wer am Ende einer Saison in der Duell-Rangliste vorn steht, trägt ihren Rahmen. Alle, die ein Duell zu Ende gebracht haben, bekommen die ruhigere Fassung „dabei“. Saison 5 zeigt ihren Rahmen erst, wenn sie beginnt.">
+  <ol class="sb">
+    {
+      SAISONS.map((s, i) => (
+        <li class:list={['sb__saison', { 'sb__saison--bald': !s.rahmen }]} style={`--a:${s.f[0]};--b:${s.f[1]};--c:${s.f[2]};--i:${i}`}>
+          <span class="sb__band" />
+          <span class="sb__nr">{s.nr}</span>
+          <div class="sb__rahmen">
+            {s.rahmen ? <img src={rahmenBild(s.rahmen)} alt={`Siegerrahmen Saison ${s.nr}`} width="320" height="320" loading="lazy" decoding="async" /> : <span class="sb__frage">?</span>}
+          </div>
+          <span class="sb__name">{s.name}</span>
+          <span class="sb__zeit etikett">{s.zeit}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Tafel>
+
+<style>
+  .sb {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sb__saison {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: 0 0 6px;
+    min-width: 0;
+  }
+
+  .sb__band {
+    width: 100%;
+    height: 8px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--a), var(--b), var(--c));
+    transform-origin: 0 50%;
+  }
+
+  .sb__nr {
+    margin-top: 10px;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1;
+    background: linear-gradient(180deg, var(--a), var(--c));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .sb__rahmen {
+    width: 100%;
+    max-width: 130px;
+    aspect-ratio: 1;
+    margin: 6px 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .sb__rahmen img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.6));
+  }
+
+  .sb__frage {
+    width: 72%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px dashed var(--b);
+    font-family: var(--f-titel);
+    font-size: 40px;
+    color: var(--b);
+  }
+
+  .sb__name { font-weight: 700; font-size: 14px; }
+  .sb__zeit { font-size: 9.5px; color: var(--tinte-70); margin-top: 3px; }
+  .sb__saison--bald { opacity: 0.85; }
+  .sb__saison--bald .sb__band { background: repeating-linear-gradient(90deg, var(--a) 0 10px, transparent 10px 14px, var(--b) 14px 24px, transparent 24px 28px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .sb__band { transform: scaleX(0); }
+    :global(.wiki-js) .sb__rahmen,
+    :global(.wiki-js) .sb__nr { opacity: 0; transform: translateY(12px); }
+    :global(.ist-da) .sb__band { transition: transform 0.6s calc(var(--i) * 180ms) cubic-bezier(0.3, 0.7, 0.3, 1); transform: none; }
+    :global(.ist-da) .sb__rahmen,
+    :global(.ist-da) .sb__nr { transition: opacity 0.5s calc(var(--i) * 180ms + 0.3s), transform 0.5s calc(var(--i) * 180ms + 0.3s); opacity: 1; transform: none; }
+    .sb__rahmen img { animation: sb-schweben 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.2s); }
+    .sb__frage { animation: sb-puls 2.6s ease-in-out infinite; }
+  }
+
+  @keyframes sb-schweben { 50% { transform: translateY(-5px); } }
+  @keyframes sb-puls { 50% { transform: scale(1.06); opacity: 0.7; } }
+
+  @media (max-width: 620px) {
+    .sb { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 20px; }
+    .sb__nr { font-size: 32px; }
+  }
+</style>

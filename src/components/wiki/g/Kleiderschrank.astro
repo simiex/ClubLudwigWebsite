@@ -1,0 +1,124 @@
+---
+/** Kleiderschrank: Outfits an der Stange, jedes mit Herkunft – verdient, im Laden, Premium, Event, Botschafter. */
+import Tafel from './Tafel.astro';
+
+const TEILE = [
+  { k: 'lampe', name: 'Stirnlampe', her: 'ab Level 5', art: 'verdient' },
+  { k: 'weste', name: 'Plüschweste', her: 'ab Level 8', art: 'verdient' },
+  { k: 'brille', name: 'Gletscherbrille', her: 'ab Level 10', art: 'verdient' },
+  { k: 'bommel', name: 'Bommelmütze', her: 'Laden', art: 'laden' },
+  { k: 'hut', name: 'Wanderhut', her: 'Laden', art: 'laden' },
+  { k: 'sonnenbrille', name: 'Sonnenbrille', her: 'Laden', art: 'laden' },
+  { k: 'umhang', name: 'Weihnachtsumhang', her: 'Laden', art: 'laden' },
+  { k: 'rentier', name: 'Rentier', her: 'Laden · bis 26.12.', art: 'laden' },
+  { k: 'elf', name: 'Weihnachtself', her: 'Premium · Dezember', art: 'premium' },
+  { k: 'polar', name: 'Polarforscher', her: 'Event', art: 'event' },
+  { k: 'pionier', name: 'Pionier', her: '20 Eingeladene', art: 'botschafter' },
+];
+---
+
+<Tafel titel="Der Kleiderschrank" hinweis="hier am Glutfuchs" unter="Hüte, Brillen und Kleidung lassen sich kombinieren, ein Kostüm trägt er immer allein. Verdientes gibt es nie zu kaufen – und was du nicht hast, darfst du im Kleiderschrank trotzdem ansehen.">
+  <div class="ks">
+    <div class="ks__stange" aria-hidden="true"></div>
+    <ul class="ks__liste">
+      {
+        TEILE.map((t, i) => (
+          <li class:list={['ks__teil', `ks__teil--${t.art}`]} style={`--i:${i}`}>
+            <svg class="ks__buegel" viewBox="0 0 60 30" aria-hidden="true">
+              <path d="M30 2c-3 0-4 2-4 4s2 3 4 4L4 26h52L30 10" />
+            </svg>
+            <div class="ks__karte">
+              <img src={`/wiki/weg/kleid_${t.k}.webp`} alt={`Glutfuchs mit ${t.name}`} width="240" height="240" loading="lazy" decoding="async" />
+              <span class="ks__name">{t.name}</span>
+              <span class="ks__her etikett">{t.her}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Tafel>
+
+<style>
+  .ks {
+    position: relative;
+    overflow-x: auto;
+    padding: 0 2px 6px;
+    scroll-snap-type: x proximity;
+  }
+
+  .ks__stange {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    min-width: calc(11 * 128px);
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--tinte-70), var(--tinte));
+  }
+
+  .ks__liste {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ks__teil {
+    flex: 0 0 116px;
+    display: grid;
+    justify-items: center;
+    scroll-snap-align: start;
+    transform-origin: 50% 8px;
+  }
+
+  .ks__buegel {
+    width: 56px;
+    height: 28px;
+    fill: none;
+    stroke: var(--tinte);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    margin-bottom: -2px;
+  }
+
+  .ks__karte {
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 8px 6px 10px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 12px;
+    background: var(--grund);
+    text-align: center;
+  }
+
+  .ks__karte img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--glut) 22%, transparent), transparent 70%);
+    object-fit: cover;
+  }
+
+  .ks__name { font-weight: 700; font-size: 13px; line-height: 1.2; }
+  .ks__her { font-size: 8.5px; color: var(--tinte-70); }
+  .ks__teil--verdient .ks__her { color: var(--glut); }
+  .ks__teil--premium .ks__karte { border-color: var(--gold, #d9b25c); }
+  .ks__teil--premium .ks__her,
+  .ks__teil--botschafter .ks__her { color: var(--gold, #d9b25c); }
+  .ks__teil--laden .ks__karte { border-style: dashed; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ks__teil { animation: ks-pendel 6s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s); }
+    .ks__teil:hover { animation: ks-schwung 1s cubic-bezier(0.3, 0.6, 0.3, 1); }
+    :global(.wiki-js) .ks__karte { opacity: 0; transform: translateY(-20px); }
+    :global(.ist-da) .ks__karte { transition: opacity 0.45s calc(var(--i) * 70ms), transform 0.6s calc(var(--i) * 70ms) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; transform: none; }
+  }
+
+  @keyframes ks-pendel { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+  @keyframes ks-schwung { 0% { transform: rotate(0); } 25% { transform: rotate(8deg); } 55% { transform: rotate(-5deg); } 80% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+</style>

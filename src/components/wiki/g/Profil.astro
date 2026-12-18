@@ -1,0 +1,192 @@
+---
+/** Profil: ein gezeichnetes Beispielprofil – Banner, Bild im Rahmen, Schildchen, Weggefährte, Vitrine, Statistik. */
+import Tafel from './Tafel.astro';
+import { hoehenlinien } from '../../../lib/hoehenlinien';
+import { rahmenBild, wegBild } from '../../../lib/wikiMedien';
+
+const linien = hoehenlinien(41, [
+  { x: 420, y: 40, ringe: 9, abstand: 14, start: 8, streck: 1.8 },
+  { x: 90, y: 120, ringe: 5, abstand: 12, start: 6, streck: 1.3 },
+]);
+const WOCHE = [62, 80, 54, 100, 71, 88, 40];
+const SCHILDER = ['Bonn', 'Frühaufsteherin', 'Hüttenwandern', '100-km-Marsch'];
+---
+
+<Tafel titel="Ein Profil, Stück für Stück" unter="Ein erfundenes Beispiel: Banner, Bild im Rahmen, Wohnort und bis zu drei Schildchen, Links, der Weggefährte, die Vitrine der Auszeichnungen und die Wochenstatistik.">
+  <div class="pf">
+    <div class="pf__banner" aria-hidden="true">
+      <svg viewBox="0 0 520 130" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="pf-himmel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b1f2e" />
+            <stop offset="0.75" stop-color="#6b3527" />
+            <stop offset="1" stop-color="#c4542a" />
+          </linearGradient>
+        </defs>
+        <rect width="520" height="130" fill="url(#pf-himmel)" />
+        {linien.map((l) => <path d={l.d} fill="none" stroke="#e8e3d6" stroke-opacity={l.dick ? 0.2 : 0.1} stroke-width="1" />)}
+        <path d="M0 110 L80 70 L130 92 L210 40 L280 84 L340 60 L420 96 L520 64 V130 H0z" fill="#1b2420" />
+        <path d="M0 124 L100 100 L190 116 L300 92 L400 114 L520 98 V130 H0z" fill="#0f1412" />
+        <circle cx="440" cy="34" r="12" fill="#f2e4c6" class="pf__mond" />
+      </svg>
+    </div>
+    <div class="pf__kopf">
+      <img class="pf__bild" src={rahmenBild('season4')} alt="" width="320" height="320" loading="lazy" decoding="async" />
+      <div class="pf__wer">
+        <span class="pf__name">Wanderfee</span>
+        <span class="pf__bio">Jeden Morgen eine Runde um den See.</span>
+      </div>
+    </div>
+    <ul class="pf__schilder">
+      {SCHILDER.map((s, i) => <li class:list={{ 'pf__ort': i === 0 }}>{s}</li>)}
+    </ul>
+    <div class="pf__weg">
+      <img src={wegBild('pt', 'dohle', 3)} alt="" width="240" height="240" loading="lazy" />
+      <span><b>Alpendohle</b> · Stufe III · Kundschafter</span>
+      <span class="pf__raute" aria-hidden="true"></span>
+    </div>
+    <div class="pf__unten">
+      <div class="pf__vitrine">
+        <span class="etikett">Vitrine</span>
+        <div class="pf__faecher">
+          {['advent_dabei', 'weltumrunder', 'holztraeger'].map((r, i) => (
+            <span class="pf__fach" style={`--i:${i}`}><img src={rahmenBild(r)} alt="" width="320" height="320" loading="lazy" /></span>
+          ))}
+        </div>
+      </div>
+      <div class="pf__woche">
+        <span class="etikett">Diese Woche</span>
+        <div class="pf__saeulen">
+          {WOCHE.map((h, i) => <span style={`--h:${h}%;--i:${i}`} class:list={{ 'pf__voll': h >= 80 }} />)}
+        </div>
+      </div>
+    </div>
+  </div>
+</Tafel>
+
+<style>
+  .pf {
+    max-width: 520px;
+    margin: 0 auto;
+    border: 1.5px solid var(--tinte);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--grund);
+  }
+
+  .pf__banner svg { display: block; width: 100%; height: 130px; }
+
+  .pf__kopf {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: -52px;
+    padding: 0 16px;
+    position: relative;
+  }
+
+  .pf__bild { width: 112px; height: 112px; flex: 0 0 auto; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3)); }
+  .pf__wer { display: grid; padding-top: 60px; min-width: 0; }
+  .pf__name { font-family: var(--f-titel); font-weight: 600; font-size: 26px; line-height: 1; }
+  .pf__bio { font-size: 13.5px; color: var(--tinte-70); margin-top: 4px; }
+
+  .pf__schilder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 16px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pf__schilder li {
+    padding: 4px 9px;
+    border: 1.5px solid var(--tinte-45);
+    border-radius: 99px;
+    font: 600 10px var(--f-mono);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .pf__ort { border-color: var(--glut) !important; color: var(--glut); }
+
+  .pf__weg {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 16px 0;
+    padding: 8px 10px;
+    border-top: 1.5px dashed var(--tinte-14);
+    border-bottom: 1.5px dashed var(--tinte-14);
+    font-size: 13.5px;
+    color: var(--tinte-70);
+  }
+
+  .pf__weg img { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #c9d6e3; object-fit: cover; background: #1b2420; }
+  .pf__weg b { color: var(--tinte); }
+  .pf__raute { margin-left: auto; width: 9px; height: 9px; border: 1.5px solid var(--tinte-45); transform: rotate(45deg); }
+
+  .pf__unten {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 16px 16px;
+  }
+
+  .pf__unten .etikett { font-size: 9px; color: var(--tinte-70); }
+
+  .pf__faecher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: 6px;
+    padding: 6px;
+    border-radius: 8px;
+    background: #0f1412;
+  }
+
+  .pf__fach {
+    display: grid;
+    place-items: center;
+    padding: 6px 2px;
+    border-radius: 6px;
+    background: radial-gradient(60% 80% at 50% 0%, rgba(255, 236, 196, 0.2), transparent 70%);
+  }
+
+  .pf__fach img { width: 100%; max-width: 62px; height: auto; }
+
+  .pf__saeulen {
+    display: flex;
+    align-items: end;
+    gap: 5px;
+    height: 78px;
+    margin-top: 6px;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid var(--tinte);
+  }
+
+  .pf__saeulen span {
+    flex: 1;
+    height: var(--h);
+    border-radius: 3px 3px 0 0;
+    background: var(--tinte-45);
+    transform-origin: 50% 100%;
+  }
+
+  .pf__saeulen .pf__voll { background: var(--glut); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .pf__saeulen span { transform: scaleY(0); }
+    :global(.ist-da) .pf__saeulen span { transition: transform 0.6s calc(var(--i) * 70ms + 0.4s) cubic-bezier(0.2, 0.8, 0.3, 1.2); transform: none; }
+    :global(.wiki-js) .pf__fach img { opacity: 0; transform: scale(0.7); }
+    :global(.ist-da) .pf__fach img { transition: opacity 0.4s calc(var(--i) * 0.15s + 0.3s), transform 0.5s calc(var(--i) * 0.15s + 0.3s) cubic-bezier(0.2, 0.8, 0.3, 1.4); opacity: 1; transform: none; }
+    .pf__mond { animation: pf-mond 5s ease-in-out infinite; }
+  }
+
+  @keyframes pf-mond { 50% { opacity: 0.6; } }
+
+  @media (max-width: 480px) {
+    .pf__unten { grid-template-columns: minmax(0, 1fr); }
+    .pf__bild { width: 92px; height: 92px; }
+  }
+</style>

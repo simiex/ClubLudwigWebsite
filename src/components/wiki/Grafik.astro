@@ -1,0 +1,71 @@
+---
+/**
+ * Verteiler für Schaubilder im Fließtext: Eine Zeile `::name` (allein im Absatz) im Markdown eines Artikels
+ * wird hier durch das passende Schaubild ersetzt. `::bild <name>` setzt ein echtes App-Bild (wikiMedien.ts).
+ */
+import Medien from './Medien.astro';
+import Fluss from './g/Fluss.astro';
+import Serie from './g/Serie.astro';
+import Proviant from './g/Proviant.astro';
+import Podest from './g/Podest.astro';
+import Seil from './g/Seil.astro';
+import KartenGalerie from './g/KartenGalerie.astro';
+import SaisonBand from './g/SaisonBand.astro';
+import Baum from './g/Baum.astro';
+import Stufen from './g/Stufen.astro';
+import Kleiderschrank from './g/Kleiderschrank.astro';
+import RahmenWand from './g/RahmenWand.astro';
+import Fahrkarte from './g/Fahrkarte.astro';
+import Chat from './g/Chat.astro';
+import Latte from './g/Latte.astro';
+import Welt from './g/Welt.astro';
+import Paletten from './g/Paletten.astro';
+import Uhr from './g/Uhr.astro';
+import Wappen from './g/Wappen.astro';
+import Laden from './g/Laden.astro';
+import Gold from './g/Gold.astro';
+import Events from './g/Events.astro';
+import Reels from './g/Reels.astro';
+import Profil from './g/Profil.astro';
+
+interface Props {
+  name: string;
+  arg?: string;
+}
+const { name, arg } = Astro.props;
+const TEILE: Record<string, any> = {
+  fluss: Fluss,
+  serie: Serie,
+  proviant: Proviant,
+  podest: Podest,
+  seil: Seil,
+  karten: KartenGalerie,
+  saisons: SaisonBand,
+  baum: Baum,
+  stufen: Stufen,
+  kleiderschrank: Kleiderschrank,
+  rahmenwand: RahmenWand,
+  fahrkarte: Fahrkarte,
+  chat: Chat,
+  latte: Latte,
+  welt: Welt,
+  paletten: Paletten,
+  uhr: Uhr,
+  wappen: Wappen,
+  laden: Laden,
+  gold: Gold,
+  events: Events,
+  reels: Reels,
+  profil: Profil,
+};
+const Teil = TEILE[name];
+if (name !== 'bild' && !Teil) throw new Error(`Unbekanntes Wiki-Schaubild: ::${name}`);
+---
+
+{name === 'bild' ? <div class="grafik-bild"><Medien name={arg!} /></div> : <Teil />}
+
+<style>
+  .grafik-bild {
+    margin: 30px 0 34px;
+  }
+</style>

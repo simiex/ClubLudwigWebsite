@@ -45,6 +45,8 @@ Wer die Gruppe gegründet hat, stellt ein:
 
 Wer im K.-o. ausscheidet, verschwindet aus der Rangliste, bleibt aber Mitglied – Chat und Gruppe bleiben. Wer rausfliegt oder gewinnt, bekommt dazu eine eigene Karte.
 
+::wappen
+
 ## Premium-Gruppen
 
 Gruppen mit Premium-Gründung bekommen Metall-Wappen mit Glanz, ein eigenes Wappenbild und ein Gruppenbanner, das die ganze Karte in der Übersicht füllt.

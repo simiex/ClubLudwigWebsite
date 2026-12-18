@@ -32,6 +32,8 @@ Die Stufen beginnen bei **Level 1, 10, 20, 30 und 40**. Unterwegs sammelt er Clu
 
 Die Wahl ist endgültig. Wer doch ein anderes Tier möchte, bekommt im [Laden](/wiki/laden/) eine **Neuwahl**: Level, Punkte, Kleiderschrank und Outfit ziehen mit um.
 
+::stufen
+
 ## Punkte und Level
 
 Punkte zählen ab dem Tag der Wahl – jeder startet als Junges.
@@ -48,6 +50,8 @@ Der Tagesplatz wird erst um Mitternacht entschieden; bis dahin zeigt die App ihn
 
 Auf seiner Seite zeigt **„Heute für ihn“**, was du heute schon geholt hast und was noch geht, als Tagesaufgaben mit Balken und Stempeln. Jeder Levelaufstieg landet im Brief auf Heute, jede neue Stufe feiert ein eigener Aufstiegsfilm.
 
+::bild aufstieg
+
 ## Wo er dir begegnet
 
 - **Heute:** Er schaut über den Rand deiner Schrittzahl, lugt ab und zu hoch und hüpft, wenn das Ziel steht. Manchmal sagt er etwas – der Fuchs feurig, der Otter verspielt, das Murmeltier gemütlich, die Dohle neugierig.
@@ -55,6 +59,8 @@ Auf seiner Seite zeigt **„Heute für ihn“**, was du heute schon geholt hast 
 - **Duelle:** In der [Arena](/wiki/duelle/) stehen eure Weggefährten am Seil gegeneinander. Ohne Weggefährten startet kein Duell.
 - **Profil:** eine Zeile mit Porträt, Name und Stufe. Bei anderen öffnet ein Tipp den Steckbrief – mit Kleiderschrank, Kulissen und wie selten seine Teile sind.
 - **Teilen:** als Plakat für Story oder Beitrag, und nach jedem Aufstieg „Eine Stufe höher“.
+
+::bild steckbrief
 
 ## Name
 
@@ -73,6 +79,8 @@ Vier Plätze: **Hüte**, **Masken & Brillen**, **Kleidung** und **Kostüme**. Au
 | Botschafter | Pionier ab 20 geworbenen Menschen |
 
 Das Kostüm des Monats sammelt, wer im jeweiligen Monat [Premium](/wiki/premium/) hat; tragen lässt es sich, solange Premium besteht. Verdiente Teile werden nie verkauft.
+
+::kleiderschrank
 
 ## Kulissen
 

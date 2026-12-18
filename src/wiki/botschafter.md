@@ -34,6 +34,8 @@ Teile deine Einladung – als Bildkarte für Story oder Beitrag oder als Link. W
 
 Der Pionier trägt eine olivgrüne Feldjacke mit Lederkragen, einen Kreuzgurt mit Messingkompass, eine Kartenrolle und einen Tropenhelm mit Club-Sonne. Der Diamant-Rahmen ist ein Band aus geschliffenen Facetten mit einem Brillanten oben. Alles davon ist verdient und wird nie verkauft.
 
+::latte
+
 ## Die Botschafter-Seite
 
 Über den Wimpel oben auf Heute oder die Botschafter-Karte im Profil kommst du auf deine Seite: eine gestochene Kompassrose auf Höhenlinien, du in der Nabe. Außen ein Ring mit zehn Plätzen – für jeden Menschen, den du mitbringst, einer. Ein Seil in Glut läuft durch alle, die zählen; wer noch keine drei Tage hat, wartet gestrichelt. Über zehn geht das Seil in eine zweite Runde. Unten zeigt eine Messlatte, wie weit es bis zur nächsten Etappe ist.

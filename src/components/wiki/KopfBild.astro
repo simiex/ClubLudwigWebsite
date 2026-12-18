@@ -1,0 +1,360 @@
+---
+/**
+ * Titelbild eines Wiki-Artikels: Nachtkarte mit Höhenlinien, die sich beim Laden zeichnen,
+ * eine gestrichelte Route zum runden Stempel mit dem Zeichen des Artikels – daneben ein echtes Stück App
+ * (Film, Bild, lebende Karten, Rahmen oder der Weggefährte). Immer in Nachtfarben, in beiden Designs.
+ */
+import Zeichen from './Zeichen.astro';
+import WegLebt from './WegLebt.astro';
+import { APP_BILDER, KOPF, RAHMEN_NAMEN, kartenBild, kartenFilm, rahmenBild, type Tier } from '../../lib/wikiMedien';
+import { hoehenlinien, samen } from '../../lib/hoehenlinien';
+
+interface Props {
+  slug: string;
+  titel: string;
+  kapitelNr: string;
+  kapitelName: string;
+}
+const { slug, titel, kapitelNr, kapitelName } = Astro.props;
+const kopf = KOPF[slug] ?? { art: 'zeichen' as const };
+const s = samen(slug);
+const linien = hoehenlinien(s, [
+  { x: 700 + (s % 120), y: 190 + (s % 50), ringe: 11, abstand: 26, start: 18, streck: 1.5 },
+  { x: 120 + (s % 90), y: 330, ringe: 6, abstand: 24, start: 16, streck: 1.3 },
+]);
+const ringText = `${titel.toUpperCase()} · CLUB-WIKI · KAPITEL ${kapitelNr} · `;
+const app = kopf.art === 'app' ? APP_BILDER[kopf.name] : null;
+const ohneMotiv = kopf.art === 'zeichen';
+---
+
+<figure class:list={['kopf', `kopf--${kopf.art}`, app && `kopf--${app.form}`]} data-zeigen aria-hidden="true">
+  <svg class="kopf__karte" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id={`kopf-hof-${slug}`} cx="72%" cy="48%" r="55%">
+        <stop offset="0" stop-color="#EE7440" stop-opacity="0.16" />
+        <stop offset="1" stop-color="#EE7440" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="1000" height="400" fill={`url(#kopf-hof-${slug})`} />
+    {linien.map((l) => <path d={l.d} pathLength="1" class:list={['kopf__linie', { 'kopf__linie--dick': l.dick }]} style={`--i:${l.i}`} />)}
+    <path class="kopf__route" pathLength="1" d="M-20 360 C 80 330, 120 260, 210 250 S 330 300, 380 230 S 300 120, 250 150" />
+    <g class="kopf__marke">
+      <path d="M640 92l8 -14l8 14z" />
+      <text x="662" y="92">412</text>
+      <path d="M118 286l7 -12l7 12z" />
+      <text x="138" y="286">186</text>
+    </g>
+  </svg>
+
+  <span class="kopf__ecke etikett">§ Kapitel {kapitelNr} · {kapitelName}</span>
+  <span class="kopf__koord etikett">N 50°44′ · E 7°06′</span>
+  {ohneMotiv && <span class="kopf__roemisch">{kapitelNr}</span>}
+
+  <div class="kopf__stempel">
+    <svg viewBox="0 0 200 200" class="kopf__ring">
+      <defs><path id={`kopf-bahn-${slug}`} d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
+      <circle cx="100" cy="100" r="96" class="kopf__rand" />
+      <circle cx="100" cy="100" r="66" class="kopf__rand kopf__rand--d" />
+      <g class="kopf__dreh">
+        <text><textPath href={`#kopf-bahn-${slug}`} textLength="497" lengthAdjust="spacingAndGlyphs">{ringText}</textPath></text>
+      </g>
+    </svg>
+    <Zeichen slug={slug} size={86} lebt class="kopf__zeichen" />
+  </div>
+
+  {
+    !ohneMotiv && (
+      <div class="kopf__motiv">
+        {app &&
+          (app.film ? (
+            <video class="kopf__app" data-auto muted loop playsinline preload="none" poster={app.bild} width={app.breite} height={app.hoehe}>
+              <source src={app.film} type="video/mp4" />
+            </video>
+          ) : (
+            <img class="kopf__app" src={app.bild} alt="" width={app.breite} height={app.hoehe} decoding="async" />
+          ))}
+        {kopf.art === 'karten' && (
+          <div class="kopf__faecher">
+            {kopf.liste.map((k, i) => (
+              <div class="kopf__karte-hand" style={`--i:${i};--n:${kopf.liste.length}`}>
+                <video data-auto muted loop playsinline preload="none" poster={kartenBild(k)} width="360" height="510">
+                  <source src={kartenFilm(k)} type="video/mp4" />
+                </video>
+              </div>
+            ))}
+          </div>
+        )}
+        {kopf.art === 'rahmen' && (
+          <div class="kopf__rahmen" style={`--n:${kopf.liste.length}`}>
+            {kopf.liste.map((k, i) => (
+              <img src={rahmenBild(k)} alt={RAHMEN_NAMEN[k] ?? ''} width="320" height="320" style={`--i:${i}`} decoding="async" />
+            ))}
+          </div>
+        )}
+        {kopf.art === 'weg' && <WegLebt tier={kopf.tier as Tier} stufe={kopf.stufe} breite={330} class="kopf__weg" />}
+      </div>
+    )
+  }
+
+  <span class="kopf__fuss etikett">Club-Wiki · {titel}</span>
+</figure>
+
+<style>
+  .kopf {
+    --glut: #ee7440;
+    --tinte: #e8e3d6;
+    --tinte-70: rgba(232, 227, 214, 0.72);
+    --tinte-45: rgba(232, 227, 214, 0.45);
+    --tinte-14: rgba(232, 227, 214, 0.14);
+    --flaeche: #151b18;
+    position: relative;
+    margin: 0 0 34px;
+    min-height: 340px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 46px 40px 46px;
+    border-radius: 14px;
+    overflow: hidden;
+    color: var(--tinte);
+    background: radial-gradient(120% 140% at 80% 10%, #1b2420 0%, #0f1412 55%, #0b0f0d 100%);
+    border: 1.5px solid rgba(232, 227, 214, 0.1);
+    isolation: isolate;
+  }
+
+  .kopf__karte {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+
+  .kopf__linie {
+    fill: none;
+    stroke: rgba(232, 227, 214, 0.13);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .kopf__linie--dick {
+    stroke: rgba(232, 227, 214, 0.24);
+    stroke-width: 1.4;
+  }
+
+  .kopf__route {
+    fill: none;
+    stroke: var(--glut);
+    stroke-width: 2;
+    stroke-dasharray: 0.012 0.012;
+    opacity: 0.75;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .kopf__marke path { fill: none; stroke: rgba(232, 227, 214, 0.45); stroke-width: 1.2; }
+  .kopf__marke text { font: 500 11px var(--f-mono); fill: rgba(232, 227, 214, 0.45); letter-spacing: 0.08em; }
+
+  .kopf__ecke,
+  .kopf__koord,
+  .kopf__fuss {
+    position: absolute;
+    font-size: 10.5px;
+    color: var(--tinte-70);
+  }
+
+  .kopf__ecke { top: 16px; left: 20px; color: var(--glut); }
+  .kopf__koord { top: 16px; right: 20px; }
+  .kopf__fuss { bottom: 14px; left: 20px; color: var(--tinte-45); }
+
+  .kopf__roemisch {
+    position: absolute;
+    right: 30px;
+    bottom: -0.18em;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(160px, 26vw, 300px);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgba(232, 227, 214, 0.16);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .kopf__stempel {
+    position: relative;
+    justify-self: center;
+    width: 210px;
+    height: 210px;
+    display: grid;
+    place-items: center;
+    transform: rotate(-7deg);
+  }
+
+  .kopf--zeichen {
+    grid-template-columns: 1fr;
+  }
+
+  .kopf--zeichen .kopf__stempel {
+    width: 250px;
+    height: 250px;
+  }
+
+  .kopf__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .kopf__rand { fill: rgba(15, 20, 18, 0.55); stroke: var(--glut); stroke-width: 2; }
+  .kopf__rand--d { fill: none; stroke: rgba(232, 227, 214, 0.35); stroke-width: 1; stroke-dasharray: 3 4; }
+  .kopf__ring text { font: 600 11.5px var(--f-mono); letter-spacing: 0.1em; fill: var(--tinte); }
+  .kopf__dreh { transform-origin: 100px 100px; }
+
+  .kopf__zeichen {
+    position: relative;
+    color: var(--tinte);
+    stroke-width: 1.6;
+  }
+
+  .kopf--zeichen .kopf__zeichen { width: 104px; height: 104px; }
+
+  .kopf__motiv {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 260px;
+  }
+
+  .kopf__app {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1.5px solid rgba(232, 227, 214, 0.12);
+    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  .kopf--telefon .kopf__app,
+  .kopf--karte .kopf__app {
+    width: auto;
+    max-width: 100%;
+    max-height: 420px;
+    margin: -30px 0 -80px;
+    border-radius: 26px;
+    border: 6px solid #1a201d;
+    transform: rotate(3deg);
+  }
+
+  .kopf--quer .kopf__app {
+    max-width: 480px;
+    transform: rotate(-1.5deg);
+  }
+
+  /* Gefächerte lebende Karten */
+  .kopf__faecher {
+    position: relative;
+    width: 330px;
+    height: 270px;
+  }
+
+  .kopf__karte-hand {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 150px;
+    aspect-ratio: 360 / 510;
+    border-radius: 18px;
+    overflow: hidden;
+    transform-origin: 50% 130%;
+    transform: translateX(-50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 14deg));
+    box-shadow: 0 18px 34px -14px rgba(0, 0, 0, 0.8);
+    transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  .kopf__karte-hand video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .kopf:hover .kopf__karte-hand { transform: translateX(-50%) rotate(calc((var(--i) - (var(--n) - 1) / 2) * 22deg)) translateY(-8px); }
+
+  /* Rahmen schweben */
+  .kopf__rahmen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .kopf__rahmen img {
+    width: 150px;
+    height: 150px;
+    margin: 0 -14px;
+    filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.55));
+  }
+
+  .kopf__rahmen img:nth-child(2) { width: 196px; height: 196px; z-index: 1; }
+  .kopf__rahmen[style*='--n:1'] img { width: 230px; height: 230px; }
+
+  .kopf__weg { width: 330px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .kopf .kopf__linie { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(.wiki-js) .kopf.ist-da .kopf__linie { animation: kopf-zeichnen 2.4s calc(var(--i) * 70ms) cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    :global(.wiki-js) .kopf .kopf__route { stroke-dashoffset: 1; }
+    :global(.wiki-js) .kopf.ist-da .kopf__route { animation: kopf-route 2.4s 0.4s ease-out forwards, kopf-lauf 30s 2.8s linear infinite; }
+    .kopf__dreh { animation: kopf-dreh 40s linear infinite; }
+    :global(.wiki-js) .kopf .kopf__stempel { opacity: 0; transform: rotate(-7deg) scale(1.3); }
+    :global(.wiki-js) .kopf.ist-da .kopf__stempel { animation: kopf-stempel 0.55s 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2) forwards; }
+    .kopf__rahmen img { animation: kopf-schweben 6s ease-in-out infinite; animation-delay: calc(var(--i) * -2s); }
+    :global(.wiki-js) .kopf .kopf__motiv { opacity: 0; transform: translateY(18px); }
+    :global(.wiki-js) .kopf.ist-da .kopf__motiv { transition: opacity 0.8s 0.35s, transform 0.8s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); opacity: 1; transform: none; }
+  }
+
+  @keyframes kopf-zeichnen { to { stroke-dashoffset: 0; } }
+  @keyframes kopf-route { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes kopf-lauf { to { stroke-dashoffset: -1; } }
+  @keyframes kopf-dreh { to { transform: rotate(360deg); } }
+  @keyframes kopf-stempel { to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+  @keyframes kopf-schweben { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  @media (max-width: 720px) {
+    .kopf {
+      grid-template-columns: 1fr;
+      padding: 44px 18px 40px;
+      min-height: 0;
+    }
+
+    .kopf__stempel {
+      position: absolute;
+      top: 34px;
+      left: 10px;
+      width: 120px;
+      height: 120px;
+      z-index: 2;
+    }
+
+    .kopf__ring text { font-size: 12.5px; }
+    .kopf__zeichen { width: 50px; height: 50px; }
+
+    .kopf--zeichen { min-height: 250px; }
+    .kopf--zeichen .kopf__stempel {
+      position: relative;
+      top: 0;
+      left: 0;
+      width: 190px;
+      height: 190px;
+    }
+    .kopf--zeichen .kopf__zeichen { width: 80px; height: 80px; }
+
+    .kopf__motiv { min-height: 0; padding-top: 70px; }
+    .kopf--telefon .kopf__app,
+    .kopf--karte .kopf__app { max-height: 340px; margin: 0 0 -70px; }
+    .kopf__faecher { width: 280px; height: 230px; }
+    .kopf__karte-hand { width: 128px; }
+    .kopf__rahmen img { width: 112px; height: 112px; }
+    .kopf__rahmen img:nth-child(2) { width: 150px; height: 150px; }
+    .kopf__rahmen[style*='--n:1'] img { width: 190px; height: 190px; }
+    .kopf__weg { width: 260px; }
+    .kopf__koord { display: none; }
+  }
+</style>

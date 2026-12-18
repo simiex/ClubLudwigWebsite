@@ -1,0 +1,119 @@
+---
+/** Marschpass: die vier Farbwelten als kleine Heute-Seiten, darunter die drei Schriften. */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+import { hoehenlinien } from '../../../lib/hoehenlinien';
+
+const PALETTEN = [
+  { name: 'Papier', grund: '#EEE7D9', flaeche: '#F6F1E6', tinte: '#1E2320', glut: '#C4542A', premium: false },
+  { name: 'Nacht', grund: '#0F1412', flaeche: '#151B18', tinte: '#E8E3D6', glut: '#EE7440', premium: false },
+  { name: 'Amber', grund: '#17100A', flaeche: '#1F160E', tinte: '#F2E4C6', glut: '#E8A33A', premium: true },
+  { name: 'Bordeaux', grund: '#240A13', flaeche: '#2E0D19', tinte: '#F6EEDC', glut: '#F2A65A', premium: true },
+];
+const linien = hoehenlinien(7, [{ x: 150, y: 60, ringe: 7, abstand: 13, start: 8, streck: 1.4 }]);
+const WEG = 'M14 150 C 40 150, 52 128, 78 128 S 110 104, 132 98';
+---
+
+<Tafel titel="Vier Farbwelten, drei Schriften" unter="Papier und Nacht haben alle, Amber und Bordeaux kommen mit Premium – jeweils bis ins Widget. Im Winter steht der Winterstern statt der Club-Sonne.">
+  <ul class="pal">
+    {
+      PALETTEN.map((p, i) => (
+        <li class="pal__karte" style={`--g:${p.grund};--f:${p.flaeche};--t:${p.tinte};--gl:${p.glut};--i:${i}`}>
+          <svg viewBox="0 0 180 200" class="pal__bild" aria-hidden="true">
+            <rect width="180" height="200" fill="var(--g)" />
+            {linien.map((l) => <path d={l.d} fill="none" stroke="var(--t)" stroke-opacity={l.dick ? 0.22 : 0.12} stroke-width="0.8" />)}
+            <text x="14" y="30" class="pal__etikett">HEUTE · 18.12.</text>
+            <text x="14" y="64" class="pal__zahl">7.412</text>
+            <text x="14" y="80" class="pal__klein">VON 10.000 SCHRITTEN</text>
+            <path d={WEG} fill="none" stroke="var(--t)" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="3 4" />
+            <path d={WEG} fill="none" stroke="var(--gl)" stroke-width="3" stroke-linecap="round" pathLength="1" class="pal__weg" />
+            <g transform="translate(132 98)">
+              <circle r="12" fill="var(--g)" stroke="var(--gl)" stroke-width="1.5" />
+              <g class="pal__sonne"><path transform="translate(-8 -8) scale(0.01333)" d={SUN_PATH} fill="var(--gl)" /></g>
+            </g>
+            <g transform="translate(14 172)">
+              {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+                <circle cx={d * 22 + 9} cy="0" r="8" fill={d < 5 ? 'var(--gl)' : 'none'} fill-opacity={d < 5 ? 0.9 : 0} stroke="var(--gl)" stroke-width="1.4" stroke-dasharray={d === 6 ? '2 2' : undefined} />
+              ))}
+            </g>
+          </svg>
+          <span class="pal__name">{p.name}</span>
+          {p.premium && <span class="pal__premium etikett">Premium</span>}
+        </li>
+      ))
+    }
+  </ul>
+  <div class="schrift">
+    <div><span class="schrift__aa schrift__aa--titel">Aa</span><span class="etikett">Fraunces · Titel &amp; Zahlen</span></div>
+    <div><span class="schrift__aa schrift__aa--text">Aa</span><span class="etikett">Hanken Grotesk · Text</span></div>
+    <div><span class="schrift__aa schrift__aa--mono">AA</span><span class="etikett">IBM Plex Mono · Etiketten</span></div>
+  </div>
+</Tafel>
+
+<style>
+  .pal {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pal__karte {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+
+  .pal__bild {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1.5px solid var(--tinte-14);
+    box-shadow: 0 14px 26px -18px rgba(0, 0, 0, 0.6);
+    transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.3);
+  }
+
+  .pal__karte:hover .pal__bild { transform: translateY(-4px) rotate(-1.5deg); }
+
+  .pal__etikett,
+  .pal__klein { font: 600 7px var(--f-mono); letter-spacing: 0.12em; fill: var(--gl); }
+  .pal__klein { fill: var(--t); fill-opacity: 0.6; }
+  .pal__zahl { font: 600 34px var(--f-titel); letter-spacing: -0.03em; fill: var(--t); }
+
+  .pal__name { font-weight: 700; font-size: 14px; }
+  .pal__premium { font-size: 9px; color: var(--gold, #d9b25c); margin-top: -4px; }
+
+  .schrift {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1.5px dashed var(--tinte-14);
+  }
+
+  .schrift div { display: grid; gap: 4px; }
+  .schrift .etikett { font-size: 9.5px; color: var(--tinte-70); }
+
+  .schrift__aa { font-size: 52px; line-height: 1; }
+  .schrift__aa--titel { font-family: var(--f-titel); font-weight: 600; font-style: italic; color: var(--glut); }
+  .schrift__aa--text { font-family: var(--f-text); font-weight: 700; }
+  .schrift__aa--mono { font-family: var(--f-mono); font-weight: 600; font-size: 42px; letter-spacing: 0.1em; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .pal__weg { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(.ist-da) .pal__weg { animation: pal-weg 1.6s calc(var(--i) * 0.2s + 0.2s) cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    .pal__sonne { animation: pal-dreh 24s linear infinite; transform-box: fill-box; transform-origin: center; }
+  }
+
+  @keyframes pal-weg { to { stroke-dashoffset: 0.26; } }
+  @keyframes pal-dreh { to { transform: rotate(360deg); } }
+
+  @media (max-width: 620px) {
+    .pal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .schrift__aa { font-size: 40px; }
+    .schrift__aa--mono { font-size: 32px; }
+  }
+</style>

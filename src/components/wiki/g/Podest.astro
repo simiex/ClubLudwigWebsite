@@ -1,0 +1,231 @@
+---
+/** Tagesliga: Podest der ersten drei (erfundene Mitglieder), darunter die Liste mit der eigenen Zeile in Glut. */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+import { wegBild } from '../../../lib/wikiMedien';
+
+const PODEST = [
+  { platz: 2, name: 'Wanderfee', s: 27912, bild: wegBild('pt', 'dohle', 3) },
+  { platz: 1, name: 'Kilometerkalle', s: 31408, bild: wegBild('pt', 'murmel', 4) },
+  { platz: 3, name: 'Gipfelgrete', s: 24650, bild: wegBild('pt', 'otter', 3) },
+];
+const LISTE = [
+  { platz: 4, name: 'Rheinläufer', s: 21377, bild: wegBild('pt', 'fuchs', 2) },
+  { platz: 5, name: 'Moorhuhn', s: 19804, bild: wegBild('pt', 'murmel', 2) },
+  { platz: 6, name: 'Tom T.', s: 18220, bild: wegBild('pt', 'otter', 1) },
+  { platz: 7, name: 'Du', s: 17808, bild: wegBild('pt', 'fuchs', 3), ich: true },
+  { platz: 8, name: 'Schrittmacherin', s: 16930, bild: wegBild('pt', 'dohle', 2) },
+];
+const de = new Intl.NumberFormat('de-DE');
+---
+
+<Tafel titel="Tagesliga · heute" hinweis="zählt bis Mitternacht" unter="Erfundene Mitglieder, echte Regeln: Gezählt wird der heutige Tageswert, um Mitternacht ist der Tag entschieden – Nachzügler dürfen sieben Tage lang noch nachliefern.">
+  <div class="podest">
+    {
+      PODEST.map((p) => (
+        <div class:list={['podest__platz', `podest__platz--${p.platz}`]}>
+          <div class="podest__kopf">
+            {p.platz === 1 && (
+              <svg class="podest__sonne" viewBox="0 0 1200 1200" aria-hidden="true">
+                <path d={SUN_PATH} />
+              </svg>
+            )}
+            <img src={p.bild} alt="" width="240" height="240" loading="lazy" decoding="async" />
+          </div>
+          <span class="podest__name">{p.name}</span>
+          <span class="podest__s" data-zaehlen={p.s}>{de.format(p.s)}</span>
+          <div class="podest__stufe">
+            <span>{['I', 'II', 'III'][p.platz - 1]}</span>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <ol class="liste">
+    {
+      LISTE.map((z, i) => (
+        <li class:list={['liste__zeile', { 'liste__zeile--ich': z.ich }]} style={`--i:${i}`}>
+          <span class="liste__platz">{z.platz}</span>
+          <img src={z.bild} alt="" width="240" height="240" loading="lazy" decoding="async" />
+          <span class="liste__name">{z.name}</span>
+          {z.ich && <span class="liste__noch etikett">noch 1.413 bis Platz 6</span>}
+          <span class="liste__s">{de.format(z.s)}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Tafel>
+
+<style>
+  .podest {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .podest__platz {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .podest__kopf {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 8px;
+  }
+
+  .podest__platz--1 .podest__kopf { width: 96px; height: 96px; }
+
+  .podest__kopf img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2.5px solid var(--tinte);
+    background: var(--grund);
+    object-fit: cover;
+  }
+
+  .podest__platz--1 .podest__kopf img { border-color: var(--glut); }
+
+  .podest__sonne {
+    position: absolute;
+    inset: -34px;
+    width: calc(100% + 68px);
+    height: calc(100% + 68px);
+    fill: var(--glut);
+    opacity: 0.22;
+  }
+
+  .podest__name {
+    font-weight: 700;
+    font-size: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .podest__s {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .podest__stufe {
+    width: 100%;
+    display: grid;
+    place-items: start center;
+    padding-top: 10px;
+    border: 1.5px solid var(--tinte);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: repeating-linear-gradient(0deg, transparent 0 9px, var(--tinte-08) 9px 10px), var(--grund);
+    transform-origin: 50% 100%;
+  }
+
+  .podest__platz--1 .podest__stufe { height: 120px; border-color: var(--glut); }
+  .podest__platz--2 .podest__stufe { height: 86px; }
+  .podest__platz--3 .podest__stufe { height: 62px; }
+
+  .podest__stufe span {
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--tinte-45);
+  }
+
+  .podest__platz--1 .podest__stufe span { color: var(--glut); }
+
+  .liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .liste__zeile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 6px;
+    border-bottom: 1px dashed var(--tinte-14);
+  }
+
+  .liste__platz {
+    width: 22px;
+    font: 600 13px var(--f-mono);
+    color: var(--tinte-45);
+  }
+
+  .liste__zeile img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--tinte-45);
+    object-fit: cover;
+    background: var(--grund);
+  }
+
+  .liste__name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .liste__noch {
+    font-size: 9.5px;
+    color: var(--glut);
+    white-space: nowrap;
+  }
+
+  .liste__s {
+    margin-left: auto;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 18px;
+  }
+
+  .liste__zeile--ich {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--glut) 16%, transparent), transparent 80%);
+    border-radius: 8px;
+  }
+
+  .liste__zeile--ich .liste__name,
+  .liste__zeile--ich .liste__s,
+  .liste__zeile--ich .liste__platz { color: var(--glut); }
+
+  .liste__zeile--ich img { border-color: var(--glut); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .podest__stufe { transform: scaleY(0); }
+    :global(.wiki-js) .podest__kopf,
+    :global(.wiki-js) .podest__name,
+    :global(.wiki-js) .podest__s { opacity: 0; transform: translateY(10px); }
+    :global(.ist-da) .podest__stufe { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.3, 1.1); transform: none; }
+    :global(.ist-da) .podest__platz--1 .podest__stufe { transition-delay: 0.45s; }
+    :global(.ist-da) .podest__platz--2 .podest__stufe { transition-delay: 0.25s; }
+    :global(.ist-da) .podest__kopf,
+    :global(.ist-da) .podest__name,
+    :global(.ist-da) .podest__s { transition: opacity 0.5s 0.9s, transform 0.5s 0.9s; opacity: 1; transform: none; }
+    :global(.ist-da) .podest__sonne { animation: podest-dreh 24s linear infinite; }
+    :global(.wiki-js) .liste__zeile { opacity: 0; transform: translateX(-10px); }
+    :global(.ist-da) .liste__zeile { transition: opacity 0.4s calc(1.2s + var(--i) * 80ms), transform 0.4s calc(1.2s + var(--i) * 80ms); opacity: 1; transform: none; }
+  }
+
+  @keyframes podest-dreh { to { transform: rotate(360deg); } }
+
+  @media (max-width: 520px) {
+    .liste__noch { display: none; }
+    .podest__s { font-size: 18px; }
+    .podest__kopf { width: 62px; height: 62px; }
+    .podest__platz--1 .podest__kopf { width: 80px; height: 80px; }
+  }
+</style>

@@ -1,0 +1,272 @@
+---
+/**
+ * Proviant zum Ausprobieren: fünf Flaschen am Gurt (je ein Tagesziel). Ein großer Tag füllt nach,
+ * ein kurzer Tag nimmt genau die fehlenden Schritte – reicht der Vorrat nicht, reißt die Serie.
+ */
+import Tafel from './Tafel.astro';
+---
+
+<Tafel titel="Proviant zum Ausprobieren" hinweis="Tagesziel 10.000" unter="Höchstens fünfmal das Tagesziel passt in den Vorrat. Aufgefüllt wird nur ein abgeschlossener Tag – und nur deine eigene Serie; Ligen, Duelle und Weggefährte sehen den Proviant nie.">
+  <div class="prov" data-proviant data-vorrat="13400" data-ziel="10000">
+    <div class="prov__gurt" aria-hidden="true">
+      <svg class="prov__riemen" viewBox="0 0 600 70" preserveAspectRatio="none">
+        <path d="M0 14 Q300 64 600 14" />
+        <path d="M0 24 Q300 74 600 24" />
+      </svg>
+      <div class="prov__flaschen">
+        {
+          Array.from({ length: 5 }, (_, i) => (
+            <div class="prov__flasche" style={`--i:${i};--oben:${[-2, 8, 11, 8, -2][i]}px`}>
+              <svg viewBox="0 0 60 130">
+                <defs>
+                  <clipPath id={`prov-clip-${i}`}>
+                    <path d="M22 26v12c0 3-3 5-6 7.5C11 49 8 54 8 61v52c0 6 4 10 10 10h24c6 0 10-4 10-10V61c0-7-3-12-8-15.5-3-2.5-6-4.5-6-7.5V26z" />
+                  </clipPath>
+                </defs>
+                <rect x="20" y="14" width="20" height="12" rx="3" class="prov__deckel" />
+                <g clip-path={`url(#prov-clip-${i})`}>
+                  <g class="prov__fuell" data-fuell>
+                    <path class="prov__wasser" d="M-60 0c15-6 30 6 45 0s30-6 45 0 30 6 45 0 30-6 45 0V140H-60z" />
+                  </g>
+                </g>
+                <path class="prov__glas" d="M22 26v12c0 3-3 5-6 7.5C11 49 8 54 8 61v52c0 6 4 10 10 10h24c6 0 10-4 10-10V61c0-7-3-12-8-15.5-3-2.5-6-4.5-6-7.5V26z" />
+                <path class="prov__glanz" d="M15 66v38" />
+              </svg>
+            </div>
+          ))
+        }
+      </div>
+      <p class="prov__name etikett">Proviant</p>
+    </div>
+
+    <div class="prov__stand">
+      <span class="prov__zahl" data-zahl>13.400</span>
+      <span class="etikett">Schritte im Vorrat</span>
+      <p class="prov__satz" data-satz aria-live="polite">Gestern ging es weit über das Ziel – das Mehr liegt im Vorrat.</p>
+    </div>
+
+    <div class="prov__knoepfe">
+      <button type="button" data-tag="16000"><b>16.000</b><span>großer Tag</span></button>
+      <button type="button" data-tag="11500"><b>11.500</b><span>knapp drüber</span></button>
+      <button type="button" data-tag="8200"><b>8.200</b><span>kurzer Tag</span></button>
+      <button type="button" data-tag="3000"><b>3.000</b><span>Sofatag</span></button>
+    </div>
+    <div class="prov__serie">
+      <span class="etikett">Serie</span>
+      <span class="prov__serie-zahl" data-serie>23</span>
+      <button type="button" class="prov__neu etikett" data-neu>Von vorn</button>
+    </div>
+  </div>
+</Tafel>
+
+<script>
+  const de = new Intl.NumberFormat('de-DE');
+  document.querySelectorAll<HTMLElement>('[data-proviant]').forEach((el) => {
+    const ziel = Number(el.dataset.ziel);
+    const max = ziel * 5;
+    const start = Number(el.dataset.vorrat);
+    let vorrat = start;
+    let serie = 23;
+    const fuell = [...el.querySelectorAll<SVGGElement>('[data-fuell]')];
+    const zahl = el.querySelector<HTMLElement>('[data-zahl]')!;
+    const satz = el.querySelector<HTMLElement>('[data-satz]')!;
+    const serieEl = el.querySelector<HTMLElement>('[data-serie]')!;
+
+    const zeichnen = () => {
+      fuell.forEach((g, i) => {
+        const teil = Math.max(0, Math.min(1, (vorrat - i * ziel) / ziel));
+        g.style.transform = `translateY(${126 - teil * 86}px)`;
+        g.parentElement!.parentElement!.parentElement!.classList.toggle('ist-voll', teil >= 1);
+      });
+      zahl.textContent = de.format(vorrat);
+      serieEl.textContent = String(serie);
+    };
+
+    el.querySelectorAll<HTMLButtonElement>('[data-tag]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const s = Number(b.dataset.tag);
+        if (s >= ziel) {
+          const plus = s - ziel;
+          const neu = Math.min(max, vorrat + plus);
+          const voll = vorrat + plus > max;
+          vorrat = neu;
+          serie += 1;
+          satz.textContent = voll
+            ? `Ziel geschafft, +${de.format(plus)} – der Gurt ist voll, mehr als fünf Flaschen passen nicht.`
+            : `Ziel geschafft – ${de.format(plus)} Schritte wandern in den Vorrat.`;
+        } else {
+          const fehlt = ziel - s;
+          if (vorrat >= fehlt) {
+            vorrat -= fehlt;
+            serie += 1;
+            satz.textContent = `Es fehlten ${de.format(fehlt)} – der Proviant füllt genau die auf. Die Serie lebt.`;
+          } else {
+            satz.textContent = `Es fehlten ${de.format(fehlt)}, im Vorrat waren nur ${de.format(vorrat)}. Die Serie reißt – der Vorrat bleibt.`;
+            serie = 0;
+          }
+        }
+        el.classList.remove('wackelt');
+        void el.offsetWidth;
+        el.classList.add('wackelt');
+        zeichnen();
+      }),
+    );
+    el.querySelector('[data-neu]')!.addEventListener('click', () => {
+      vorrat = start;
+      serie = 23;
+      satz.textContent = 'Gestern ging es weit über das Ziel – das Mehr liegt im Vorrat.';
+      zeichnen();
+    });
+    el.closest('[data-zeigen]')?.addEventListener('wiki:da', zeichnen, { once: true });
+    if (!document.documentElement.classList.contains('wiki-js')) zeichnen();
+    setTimeout(zeichnen, 2500);
+  });
+</script>
+
+<style>
+  .prov {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas: 'gurt stand' 'gurt knoepfe' 'gurt serie';
+    gap: 14px 24px;
+    align-items: center;
+  }
+
+  .prov__gurt { grid-area: gurt; position: relative; padding-top: 6px; }
+  .prov__stand { grid-area: stand; }
+  .prov__knoepfe { grid-area: knoepfe; }
+  .prov__serie { grid-area: serie; }
+
+  .prov__riemen {
+    position: absolute;
+    left: -10px;
+    right: -10px;
+    top: 0;
+    width: calc(100% + 20px);
+    height: 70px;
+    fill: none;
+    stroke: var(--tinte);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .prov__flaschen {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 4%;
+  }
+
+  .prov__flasche {
+    width: 17%;
+    transform-origin: 50% 0;
+    margin-top: var(--oben);
+  }
+
+  .prov__flasche::before {
+    content: '';
+    display: block;
+    width: 9px;
+    height: 12px;
+    margin: 0 auto -3px;
+    border: 2px solid var(--tinte);
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+  }
+
+  .prov__flasche svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .prov__deckel { fill: var(--tinte); }
+  .prov__glas { fill: none; stroke: var(--tinte); stroke-width: 2.4; }
+  .prov__glanz { stroke: var(--grund); stroke-width: 3; stroke-linecap: round; opacity: 0.6; }
+
+  .prov__fuell {
+    transform: translateY(126px);
+    transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+
+  .prov__wasser { fill: var(--glut); }
+  .ist-voll .prov__wasser { fill: color-mix(in srgb, var(--glut) 85%, var(--gold, #d9b25c)); }
+
+  .prov__name {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 10px;
+    color: var(--tinte-70);
+  }
+
+  .prov__zahl {
+    display: block;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 46px;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .prov__stand .etikett { font-size: 10px; color: var(--tinte-70); }
+
+  .prov__satz {
+    margin: 10px 0 0;
+    min-height: 3.9em;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.3;
+    color: var(--tinte-70);
+  }
+
+  .prov__knoepfe {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .prov__knoepfe button {
+    display: grid;
+    gap: 1px;
+    padding: 9px 10px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 10px;
+    background: var(--grund);
+    color: var(--tinte);
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+
+  .prov__knoepfe button:hover,
+  .prov__knoepfe button:focus-visible { border-color: var(--glut); transform: translateY(-2px); }
+  .prov__knoepfe button:active { transform: translateY(1px); }
+  .prov__knoepfe b { font-family: var(--f-titel); font-weight: 600; font-size: 19px; line-height: 1; }
+  .prov__knoepfe span { font: 600 9.5px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tinte-70); }
+
+  .prov__serie { display: flex; align-items: baseline; gap: 10px; }
+  .prov__serie .etikett { font-size: 10px; color: var(--tinte-70); }
+  .prov__serie-zahl { font-family: var(--f-titel); font-weight: 600; font-size: 28px; color: var(--glut); }
+
+  .prov__neu {
+    margin-left: auto;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1.5px solid var(--tinte-45);
+    background: none;
+    color: var(--tinte-70);
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .prov__wasser { animation: prov-welle 2.6s linear infinite; }
+    .prov__flasche { animation: prov-pendel 5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.7s); }
+    .wackelt .prov__flasche { animation: prov-ruck 0.9s cubic-bezier(0.3, 0.6, 0.3, 1); }
+  }
+
+  @keyframes prov-welle { to { transform: translateX(30px); } }
+  @keyframes prov-pendel { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  @keyframes prov-ruck { 0% { transform: rotate(0); } 25% { transform: rotate(7deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+
+  @media (max-width: 620px) {
+    .prov { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'gurt' 'stand' 'knoepfe' 'serie'; }
+    .prov__zahl { font-size: 40px; }
+  }
+</style>

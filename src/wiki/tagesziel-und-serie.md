@@ -30,6 +30,8 @@ Die Serie zählt die Tage in Folge, an denen dein Ziel stand. Sie zählt ab dem 
 
 Du siehst sie in der Serien-Sonne oben auf Heute (im Winter: dem Winterstern), in deinem Profil und – mit deiner **Bestserie** – auch in den Profilen der anderen.
 
+::serie
+
 ## Proviant hält die Serie
 
 Was du über dein Ziel hinaus läufst, wandert in einen Vorrat. Fehlt dir an einem Tag etwas, füllt der [Proviant](/wiki/proviant/) genau die fehlenden Schritte auf – und die Serie lebt weiter.

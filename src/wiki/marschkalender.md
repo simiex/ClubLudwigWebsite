@@ -29,6 +29,8 @@ Wer gebucht hat, erscheint unter dem Termin: kleine Gesichter und „6 aus dem C
 
 Jeder Termin hat einen eigenen Chat – nur für alle, die gebucht haben und sich zeigen. Darin steht leise, wer neu gebucht hat, und am großen Tag „Heute geht es los“. Der Chat schickt **keine Mitteilungen**; im Chat-Reiter gibt es dafür den Reiter „Events“, der in Glut pulst, solange etwas ungelesen ist. Eine Woche nach dem letzten Tag des Termins schließt der Chat und wird gelöscht.
 
+::fahrkarte
+
 ## Termine eintragen und verbessern
 
 Fehlt ein Marsch? Trag ihn selbst ein – zuerst nur für dich. Der Club schaut ihn sich an, ergänzt, was fehlt, und nimmt ihn in den Kalender auf. Stimmt bei einem Termin etwas nicht, schlägst du über „Termin stimmt nicht? Korrektur vorschlagen“ eine Korrektur vor.

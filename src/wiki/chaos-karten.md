@@ -26,6 +26,8 @@ Das **Chaos-Duell** ist ein [Duell](/wiki/duelle/) mit Karten. Beide Seiten zieh
 
 Deine Hand ist geheim; dein Gegner sieht nur, wie viele Karten du noch hast.
 
+::karten
+
 ## Angriff – für dich
 
 | Karte | Wirkung |
@@ -73,6 +75,8 @@ Vom 15. November bis 6. Januar mischt der Club zehn Winterkarten in den Stapel. 
 | Wichtel | Wild | Meistens +1.500 für dich, manchmal +500 für deinen Gegner. |
 | Nikolaus | Wild | +1.000 für den, der gerade hinten liegt. |
 | Bescherung *(selten)* | Wild | Die letzte Stunde vor dem Abpfiff zählen deine Schritte dreifach. |
+
+::bild kartentisch
 
 ## Gut zu wissen
 

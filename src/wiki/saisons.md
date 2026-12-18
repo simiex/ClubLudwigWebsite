@@ -43,3 +43,5 @@ Saisonrahmen sind verdient und werden nie verkauft.
 | 5 · Polarlicht | Januar 2027 | Nordlichtgrün, Violett, Flieder |
 
 Saison 4 läuft parallel zum [Adventsturnier](/wiki/adventsturnier/). Im Frost-Rahmen steht oben der Winterstern, auf dem Siegerbogen glänzen drei Eiskristalle. Im Polarlicht-Rahmen des Siegers wogt zwischen Bild und Ring eine Korona aus Nordlicht.
+
+::saisons

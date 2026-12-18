@@ -1,0 +1,109 @@
+---
+/** Garmin: die Club-Ludwig-App am Handgelenk – Schritte, Ziel und Platz, der Ring füllt sich. */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+import { hoehenlinien } from '../../../lib/hoehenlinien';
+
+const linien = hoehenlinien(23, [{ x: 150, y: 70, ringe: 8, abstand: 11, start: 8, streck: 1.6 }]);
+const R = 98;
+const U = 2 * Math.PI * R;
+---
+
+<Tafel titel="Am Handgelenk" nacht unter="Die Uhr meldet alle fünf Minuten über das Handy – im Duell zählen ihre Schritte so schneller mit, als Garmin Connect sie weiterreicht. Gekoppelt wird einmal mit einem sechsstelligen Code aus der App.">
+  <div class="uhr">
+    <svg viewBox="0 0 300 300" class="uhr__bild" role="img" aria-label="Garmin-Uhr mit Club Ludwig: 7.412 Schritte, 74 % vom Ziel, Platz 7">
+      <defs>
+        <clipPath id="uhr-blatt"><circle cx="150" cy="150" r="104" /></clipPath>
+        <linearGradient id="uhr-himmel" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3a1f3d" />
+          <stop offset="0.6" stop-color="#7a3b33" />
+          <stop offset="1" stop-color="#ee7440" />
+        </linearGradient>
+      </defs>
+      <rect x="112" y="0" width="76" height="40" rx="10" class="uhr__band" />
+      <rect x="112" y="260" width="76" height="40" rx="10" class="uhr__band" />
+      <rect x="264" y="110" width="10" height="26" rx="3" class="uhr__knopf" />
+      <rect x="264" y="166" width="10" height="26" rx="3" class="uhr__knopf" />
+      <rect x="26" y="138" width="10" height="26" rx="3" class="uhr__knopf" />
+      <circle cx="150" cy="150" r="122" class="uhr__gehaeuse" />
+      <circle cx="150" cy="150" r="110" fill="#0b0f0d" />
+      <g clip-path="url(#uhr-blatt)">
+        <rect x="40" y="40" width="220" height="220" fill="#0f1412" />
+        <rect x="40" y="40" width="220" height="130" fill="url(#uhr-himmel)" opacity="0.55" />
+        {linien.map((l) => <path d={l.d} fill="none" stroke="#f2e4c6" stroke-opacity={l.dick ? 0.22 : 0.12} stroke-width="0.8" />)}
+        <path d="M40 176 L82 142 L104 158 L140 118 L170 150 L196 132 L260 172 V260 H40z" fill="#1b2420" />
+        <path d="M40 190 L92 168 L130 182 L178 160 L222 180 L260 170 V260 H40z" fill="#151b18" />
+        <rect x="40" y="196" width="220" height="64" fill="#0f1412" />
+        <path d="M70 204h40M150 210h50M96 216h30" stroke="#ee7440" stroke-opacity="0.5" stroke-width="1.4" stroke-linecap="round" class="uhr__see" />
+      </g>
+      <circle cx="150" cy="150" r={R} class="uhr__spur" />
+      <circle cx="150" cy="150" r={R} class="uhr__ring" style={`--u:${U};--voll:${U * 0.26}`} transform="rotate(-90 150 150)" />
+      <path transform="translate(140 56) scale(0.0167)" d={SUN_PATH} class="uhr__sonne" />
+      <text x="150" y="132" class="uhr__zeit">7:42</text>
+      <text x="150" y="168" class="uhr__schritte">7.412</text>
+      <text x="150" y="184" class="uhr__klein">74 % · ZIEL</text>
+      <text x="150" y="232" class="uhr__platz">PLATZ 7</text>
+    </svg>
+    <ol class="uhr__schritte-liste">
+      <li><b>1</b><span>In Club Ludwig unter Einstellungen → Garmin einen Code erzeugen.</span></li>
+      <li><b>2</b><span>Die Club-Ludwig-App aus dem Connect IQ Store auf die Uhr laden.</span></li>
+      <li><b>3</b><span>Den Code in Garmin Connect bei den Einstellungen der App eintragen – fertig.</span></li>
+    </ol>
+  </div>
+</Tafel>
+
+<style>
+  .uhr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .uhr__bild { width: 100%; max-width: 300px; justify-self: center; height: auto; }
+  .uhr__band { fill: #1a201d; }
+  .uhr__knopf { fill: #5b625e; }
+  .uhr__gehaeuse { fill: #2a302d; stroke: #5b625e; stroke-width: 2; }
+  .uhr__spur { fill: none; stroke: rgba(232, 227, 214, 0.12); stroke-width: 5; }
+  .uhr__ring { fill: none; stroke: #ee7440; stroke-width: 5; stroke-linecap: round; stroke-dasharray: var(--u); stroke-dashoffset: var(--voll); }
+  .uhr__sonne { fill: #ee7440; }
+  .uhr__zeit { font: 600 44px var(--f-titel); fill: #f2e4c6; text-anchor: middle; font-style: italic; }
+  .uhr__schritte { font: 600 24px var(--f-titel); fill: #f2e4c6; text-anchor: middle; }
+  .uhr__klein,
+  .uhr__platz { font: 600 8.5px var(--f-mono); letter-spacing: 0.14em; fill: #ee7440; text-anchor: middle; }
+  .uhr__platz { fill: rgba(242, 228, 198, 0.75); font-size: 9px; }
+
+  .uhr__schritte-liste {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .uhr__schritte-liste li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; line-height: 1.4; color: var(--tinte-70); }
+  .uhr__schritte-liste b {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1.5px solid #ee7440;
+    color: #ee7440;
+    font-family: var(--f-titel);
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .uhr__ring { stroke-dashoffset: var(--u); }
+    :global(.ist-da) .uhr__ring { transition: stroke-dashoffset 2s 0.3s cubic-bezier(0.4, 0, 0.2, 1); stroke-dashoffset: var(--voll); }
+    .uhr__see { animation: uhr-see 4s ease-in-out infinite; }
+  }
+
+  @keyframes uhr-see { 50% { transform: translateX(6px); opacity: 0.6; } }
+
+  @media (max-width: 620px) {
+    .uhr { grid-template-columns: minmax(0, 1fr); }
+    .uhr__bild { max-width: 240px; }
+  }
+</style>

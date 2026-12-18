@@ -52,6 +52,8 @@ Die Zehnerseilschaft hatte ein gemeinsames Ziel: zehn Neue in fünf Tagen. Am En
 
 Bei der **Sonnenwende** (14. Dezember, 18 Uhr, bis 21. Dezember, 23:59 Uhr) geht im Rahmen die Club-Sonne hinter einem Grat mit sechs Gipfeln auf. Auf den Gipfeln brennen so viele Feuer, wie Menschen in deiner Seilschaft sind: du und jede Person, die du geholt hast – bis zu sechs. Wer neu dazukommt, trägt zwei Feuer: das eigene und das der einladenden Person. Mit jedem neuen Feuer wächst der Rahmen von selbst mit.
 
+::events
+
 ## Die goldene Sternflocke
 
 Im Winter fällt ab und zu eine goldene Sternflocke über den Bildschirm. Wer sie antippt, fängt sie; wie viele du schon hast, steht in deinem Profil. Und was passiert, wenn man genug gefangen hat? Ein Wintergeheimnis.

@@ -1,0 +1,109 @@
+---
+/**
+ * Rahmen jedes Schaubilds im Club-Wiki: mit Tinte gezogene Tafel wie im Marschpass,
+ * Kopf mit „Abb. n“ (zählt je Artikel) und Etikett, Bildunterschrift kursiv.
+ * `nacht` legt die Tafel in Nachtfarben (für Szenen wie die Arena) – unabhängig vom Design.
+ */
+interface Props {
+  titel: string;
+  unter?: string;
+  nacht?: boolean;
+  class?: string;
+  hinweis?: string;
+}
+const { titel, unter, nacht = false, class: klasse, hinweis } = Astro.props;
+---
+
+<figure class:list={['tafel', { 'tafel--nacht': nacht }, klasse]} data-zeigen>
+  <div class="tafel__kopf">
+    <span class="etikett tafel__abb"></span>
+    <span class="etikett tafel__titel">{titel}</span>
+    {hinweis && <span class="etikett tafel__hinweis">{hinweis}</span>}
+  </div>
+  <div class="tafel__inhalt">
+    <slot />
+  </div>
+  {unter && <figcaption class="tafel__unter">{unter}</figcaption>}
+</figure>
+
+<style>
+  .tafel {
+    counter-increment: abb;
+    position: relative;
+    margin: 34px 0 38px;
+    padding: 0;
+    border: 1.5px solid var(--tinte);
+    border-radius: 14px;
+    background: var(--flaeche);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .tafel--nacht {
+    --glut: #ee7440;
+    --gold: #d9b25c;
+    --tinte: #e8e3d6;
+    --tinte-70: rgba(232, 227, 214, 0.72);
+    --tinte-45: rgba(232, 227, 214, 0.45);
+    --tinte-14: rgba(232, 227, 214, 0.14);
+    --tinte-08: rgba(232, 227, 214, 0.08);
+    --flaeche: #151b18;
+    --flaeche2: #1b2420;
+    --grund: #0f1412;
+    color: var(--tinte);
+    background: radial-gradient(120% 120% at 70% 0%, #1b2420 0%, #0f1412 60%, #0b0f0d 100%);
+    border-color: rgba(232, 227, 214, 0.16);
+  }
+
+  .tafel__kopf {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 18px 10px;
+    border-bottom: 1.5px dashed var(--tinte-14);
+    font-size: 10.5px;
+  }
+
+  .tafel__abb {
+    color: var(--glut);
+    white-space: nowrap;
+  }
+
+  .tafel__abb::before {
+    content: 'Abb. ' counter(abb);
+  }
+
+  .tafel__titel {
+    color: var(--tinte-70);
+    min-width: 0;
+  }
+
+  .tafel__hinweis {
+    margin-left: auto;
+    color: var(--tinte-45);
+    white-space: nowrap;
+  }
+
+  .tafel__inhalt {
+    position: relative;
+    padding: 22px 20px;
+  }
+
+  .tafel__unter {
+    margin: 0;
+    padding: 12px 18px 14px;
+    border-top: 1.5px dashed var(--tinte-14);
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-size: 15.5px;
+    line-height: 1.4;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 560px) {
+    .tafel { margin-left: -4px; margin-right: -4px; }
+    .tafel__inhalt { padding: 18px 14px; }
+    .tafel__hinweis { display: none; }
+  }
+</style>

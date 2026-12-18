@@ -52,3 +52,5 @@ Dazu kommen Partner-Rahmen für alle, die über einen Partner in den Club gekomm
 ## Rahmenwand
 
 Im Profil anderer Mitglieder hängen alle ihre Rahmen in einer beleuchteten Vitrine – Verdientes vorn, Seltenes zuerst, mit Messingschild in Gold (verdient), Kupfer (Premium) oder Silber (Laden). Ein Tipp verrät, woher ein Rahmen stammt und wie viele im Club ihn haben – bis hin zu „Einzigartig im Club“. Wer seine Wand lieber nicht zeigt, blendet sie unter „Profil anpassen“ aus.
+
+::rahmenwand

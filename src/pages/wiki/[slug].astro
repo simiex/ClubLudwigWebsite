@@ -6,6 +6,9 @@
  */
 import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
 import SunMark from '../../components/SunMark.astro';
+import KopfBild from '../../components/wiki/KopfBild.astro';
+import Grafik from '../../components/wiki/Grafik.astro';
+import Zeichen from '../../components/wiki/Zeichen.astro';
 import { ARTIKEL, WIKI_STAND, artikelVon, kapitelVon, wikiPfad, type WikiArtikel } from '../../lib/wiki';
 
 export function getStaticPaths() {
@@ -13,7 +16,14 @@ export function getStaticPaths() {
 }
 
 const { artikel } = Astro.props as { artikel: WikiArtikel };
-const { Content } = artikel;
+// Zeilen „::name [arg]“ im Markdown werden zu Schaubildern (components/wiki/Grafik.astro).
+type Stueck = { art: 'text'; html: string } | { art: 'grafik'; name: string; arg?: string };
+const teile = (await artikel.html()).split(/<p>::([a-z]+)(?:\s+([a-z0-9_-]+))?<\/p>/);
+const stuecke: Stueck[] = [];
+for (let n = 0; n < teile.length; n += 3) {
+  if (teile[n].trim()) stuecke.push({ art: 'text', html: teile[n] });
+  if (n + 1 < teile.length) stuecke.push({ art: 'grafik', name: teile[n + 1], arg: teile[n + 2] });
+}
 const kapitel = kapitelVon(artikel.kapitel);
 const abschnitte = artikel.ueberschriften.filter((h) => h.depth === 2);
 const siehe = (artikel.siehe ?? []).map(artikelVon).filter((a): a is WikiArtikel => !!a);
@@ -45,6 +55,7 @@ const pfadLd = {
 <MarschpassLayout title={titel} description={artikel.kurz} aktiv="wiki">
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
   <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(pfadLd)} />
+  <script is:inline slot="head">document.documentElement.classList.add('wiki-js');setTimeout(function(){if(!window.wikiLebt)document.documentElement.classList.remove('wiki-js')},4000);</script>
 
   <article class="artikel">
     <nav class="pfad etikett" aria-label="Pfad">
@@ -57,6 +68,8 @@ const pfadLd = {
       <h1 class="artikel__titel">{artikel.titel}</h1>
       <p class="artikel__kurz">{artikel.kurz}</p>
     </header>
+
+    <KopfBild slug={artikel.slug} titel={artikel.titel} kapitelNr={kapitel.nr} kapitelName={kapitel.name} />
 
     <div class="artikel__raster">
       {
@@ -101,8 +114,8 @@ const pfadLd = {
           )
         }
 
-        <div class="text">
-          <Content />
+        <div class="artikel__text">
+          {stuecke.map((st) => (st.art === 'text' ? <div class="text" set:html={st.html} /> : <Grafik name={st.name} arg={st.arg} />))}
         </div>
 
         {
@@ -112,7 +125,8 @@ const pfadLd = {
               <ul>
                 {siehe.map((s) => (
                   <li>
-                    <a href={wikiPfad(s.slug)}>
+                    <a href={wikiPfad(s.slug)} class="zeichen-wirt">
+                      <Zeichen slug={s.slug} size={40} class="siehe__zeichen" />
                       <span class="siehe__name">{s.titel}</span>
                       <span class="siehe__kurz">{s.kurz}</span>
                     </a>
@@ -131,7 +145,8 @@ const pfadLd = {
         <nav class="blaettern" aria-label="Weitere Artikel">
           {
             vorher ? (
-              <a class="blaettern__link" href={wikiPfad(vorher.slug)}>
+              <a class="blaettern__link zeichen-wirt" href={wikiPfad(vorher.slug)}>
+                <Zeichen slug={vorher.slug} size={30} class="blaettern__zeichen" />
                 <span class="etikett">← Vorher</span>
                 <span class="blaettern__name">{vorher.titel}</span>
               </a>
@@ -141,7 +156,8 @@ const pfadLd = {
           }
           {
             danach && (
-              <a class="blaettern__link blaettern__link--weiter" href={wikiPfad(danach.slug)}>
+              <a class="blaettern__link blaettern__link--weiter zeichen-wirt" href={wikiPfad(danach.slug)}>
+                <Zeichen slug={danach.slug} size={30} class="blaettern__zeichen" />
                 <span class="etikett">Weiter →</span>
                 <span class="blaettern__name">{danach.titel}</span>
               </a>
@@ -152,6 +168,10 @@ const pfadLd = {
     </div>
   </article>
 </MarschpassLayout>
+
+<script>
+  import '../../scripts/wiki-leben';
+</script>
 
 <style>
   .artikel {
@@ -358,8 +378,11 @@ const pfadLd = {
   }
 
   /* ---------- Fließtext ---------- */
+  .artikel__text {
+    counter-reset: abschnitt abb;
+  }
+
   .text {
-    counter-reset: abschnitt;
     max-width: 70ch;
   }
 
@@ -548,6 +571,16 @@ const pfadLd = {
   .siehe a:hover,
   .siehe a:focus-visible {
     border-color: var(--glut);
+  }
+
+  .siehe :global(.siehe__zeichen),
+  .blaettern :global(.blaettern__zeichen) {
+    color: var(--glut);
+    margin-bottom: 2px;
+  }
+
+  .blaettern__link--weiter :global(.blaettern__zeichen) {
+    align-self: flex-end;
   }
 
   .siehe__name {

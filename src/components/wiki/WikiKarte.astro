@@ -1,0 +1,132 @@
+---
+/**
+ * Übersicht des Club-Wikis als Wanderkarte bei Nacht: fünf Kapitel als Stationen auf einer Route zum Gipfel,
+ * Höhenlinien zeichnen sich, ein Licht wandert die Route hinauf. Jede Station führt zu ihrem Kapitel.
+ */
+import { ARTIKEL, KAPITEL } from '../../lib/wiki';
+import { SUN_PATH } from '../../lib/sun';
+import { hoehenlinien } from '../../lib/hoehenlinien';
+
+const STATIONEN: [number, number][] = [
+  [66, 362],
+  [176, 262],
+  [300, 330],
+  [318, 190],
+  [446, 96],
+];
+/* Knicke liegen unter den Stempeln – darum je Etappe ein eigenes Kurvenstück. */
+const ROUTE =
+  'M18 420 C 34 400, 46 380, 66 362 C 100 330, 140 280, 176 262 C 210 246, 260 350, 300 330 C 296 290, 330 236, 318 190 C 310 150, 420 150, 446 96';
+const linien = hoehenlinien(1907, [
+  { x: 446, y: 96, ringe: 14, abstand: 22, start: 16, streck: 1.25 },
+  { x: 120, y: 330, ringe: 5, abstand: 18, start: 14, streck: 1.4 },
+]);
+const anzahl = (id: string) => ARTIKEL.filter((a) => a.kapitel === id).length;
+const LABEL_RECHTS = [true, false, true, false, false];
+---
+
+<figure class="wk" data-zeigen aria-label="Die fünf Kapitel des Club-Wikis als Stationen einer Wanderroute">
+  <svg viewBox="0 0 520 430" class="wk__svg">
+    <defs>
+      <radialGradient id="wk-hof" cx="86%" cy="21%" r="45%">
+        <stop offset="0" stop-color="#EE7440" stop-opacity="0.28" />
+        <stop offset="1" stop-color="#EE7440" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="520" height="430" fill="url(#wk-hof)" />
+    {linien.map((l) => <path d={l.d} pathLength="1" class:list={['wk__linie', { 'wk__linie--dick': l.dick }]} style={`--i:${l.i}`} />)}
+    <g class="wk__gitter">
+      <path d="M0 140h520M0 280h520M173 0v430M346 0v430" />
+    </g>
+    <path d={ROUTE} class="wk__spur" />
+    <path d={ROUTE} class="wk__route" pathLength="1" />
+    <g class="wk__licht">
+      <circle r="11" class="wk__licht-hof" />
+      <circle r="3.6" fill="#fff3cf" />
+      <animateMotion dur="9s" repeatCount="indefinite" path={ROUTE} keyPoints="0;1" keyTimes="0;1" calcMode="linear" />
+    </g>
+    <g transform="translate(446 96)" class="wk__gipfel" aria-hidden="true">
+      <g class="wk__gipfel-sonne"><path transform="translate(-34 -34) scale(0.0567)" d={SUN_PATH} /></g>
+    </g>
+    {
+      KAPITEL.map((k, i) => {
+        const [x, y] = STATIONEN[i];
+        const rechts = LABEL_RECHTS[i];
+        return (
+          <a href={`#kapitel-${k.id}`} class="wk__station" style={`--i:${i}`}>
+            <g transform={`translate(${x} ${y})`}>
+              <g class="wk__stempel">
+                <circle r="25" class="wk__rand" />
+                <circle r="19.5" class="wk__innen" />
+                <text y="7.5" class="wk__nr">{k.nr}</text>
+              </g>
+              <text x={rechts ? 34 : -34} y="-3" class:list={['wk__name', { 'wk__name--links': !rechts }]}>{k.name}</text>
+              <text x={rechts ? 34 : -34} y="13" class:list={['wk__zahl', { 'wk__name--links': !rechts }]}>{anzahl(k.id)} Artikel</text>
+            </g>
+          </a>
+        );
+      })
+    }
+    <text x="20" y="26" class="wk__ecke">Club-Wiki · Übersicht</text>
+    <text x="500" y="420" class="wk__ecke wk__ecke--r">Maßstab 1 : Schritt</text>
+  </svg>
+</figure>
+
+<style>
+  .wk {
+    --glut: #ee7440;
+    margin: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(120% 120% at 80% 10%, #1b2420 0%, #0f1412 60%, #0b0f0d 100%);
+    border: 1.5px solid rgba(232, 227, 214, 0.12);
+    box-shadow: 0 40px 70px -40px rgba(0, 0, 0, 0.7);
+  }
+
+  .wk__svg { display: block; width: 100%; height: auto; }
+
+  .wk__linie { fill: none; stroke: rgba(232, 227, 214, 0.12); stroke-width: 1; }
+  .wk__linie--dick { stroke: rgba(232, 227, 214, 0.24); stroke-width: 1.3; }
+  .wk__gitter path { stroke: rgba(232, 227, 214, 0.05); stroke-width: 1; stroke-dasharray: 2 6; }
+
+  .wk__spur { fill: none; stroke: rgba(238, 116, 64, 0.16); stroke-width: 9; stroke-linecap: round; }
+  .wk__route { fill: none; stroke: #ee7440; stroke-width: 2.4; stroke-dasharray: 0.012 0.01; stroke-linecap: round; }
+  .wk__licht-hof { fill: rgba(255, 220, 150, 0.32); }
+
+  .wk__gipfel-sonne { fill: rgba(238, 116, 64, 0.85); transform-box: fill-box; transform-origin: center; }
+
+  .wk__station { cursor: pointer; }
+  .wk__stempel { transform-box: fill-box; transform-origin: center; transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1.5); }
+  .wk__station:hover .wk__stempel,
+  .wk__station:focus-visible .wk__stempel { transform: scale(1.14) rotate(-8deg); }
+  .wk__rand { fill: #0f1412; stroke: #ee7440; stroke-width: 2; }
+  .wk__innen { fill: none; stroke: rgba(232, 227, 214, 0.35); stroke-width: 1; stroke-dasharray: 2 3; }
+  .wk__nr { font: italic 600 21px var(--f-titel); fill: #e8e3d6; text-anchor: middle; }
+  .wk__station:hover .wk__nr { fill: #ee7440; }
+
+  .wk__name { font: 600 16.5px var(--f-titel); fill: #e8e3d6; }
+  .wk__zahl { font: 600 9.5px var(--f-mono); letter-spacing: 0.14em; fill: rgba(232, 227, 214, 0.55); text-transform: uppercase; }
+  .wk__name--links { text-anchor: end; }
+  .wk__ecke { font: 600 9px var(--f-mono); letter-spacing: 0.16em; fill: #ee7440; text-transform: uppercase; }
+  .wk__ecke--r { fill: rgba(232, 227, 214, 0.4); text-anchor: end; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .wk__linie { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(.wiki-js) .wk.ist-da .wk__linie { animation: wk-zeichnen 2.6s calc(var(--i) * 60ms) cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    :global(.wiki-js) .wk .wk__station { opacity: 0; }
+    :global(.wiki-js) .wk.ist-da .wk__station { animation: wk-auf 0.5s calc(0.4s + var(--i) * 0.22s) cubic-bezier(0.2, 0.8, 0.3, 1.4) forwards; }
+    .wk__gipfel-sonne { animation: wk-dreh 40s linear infinite; }
+    .wk__licht-hof { animation: wk-puls 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .wk__route { animation: wk-lauf 18s linear infinite; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wk__licht { display: none; }
+  }
+
+  @keyframes wk-zeichnen { to { stroke-dashoffset: 0; } }
+  @keyframes wk-auf { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes wk-dreh { to { transform: rotate(360deg); } }
+  @keyframes wk-puls { 50% { transform: scale(1.5); opacity: 0.4; } }
+  @keyframes wk-lauf { to { stroke-dashoffset: -1; } }
+</style>

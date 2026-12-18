@@ -31,6 +31,8 @@ Der **Proviant** ist der Vorrat für deine Serie. Was du über dein [Tagesziel](
 | Dienstag | 12.500 | 10.000 | 6.500 |
 | Mittwoch | 7.000 | 10.000 | 3.500 – 3.000 aufgefüllt, Serie hält |
 
+::proviant
+
 ## Nur für deine Serie
 
 Proviant wirkt **nur auf deine eigene Serie und Bestserie**. Ligen, Tagessieger, Duelle, Gruppen, Statistik und gemeinsame Ziele sehen ihn nie – dort zählen ausschließlich echte Schritte. Und er gilt für alle gleich: Es gibt keinen Premium-Vorteil.

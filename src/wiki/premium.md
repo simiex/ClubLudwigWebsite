@@ -28,6 +28,8 @@ siehe: [laden, gruppen, marschpass, weggefaehrten]
 
 > Premium kauft keine Schritte. Ligen, Duelle, Serie und Proviant rechnen für alle gleich.
 
+::gold
+
 ## Abschließen und beenden
 
 Premium gibt es in der App für iPhone und Android, monatlich oder jährlich. Gekündigt wird wie jedes Abo in den Einstellungen des App Store bzw. von Google Play. Endet Premium, endet auch, was dazugehört – Farbwelt, Komet-Rahmen, Gold. Das Kostüm des Monats bleibt im Schrank und lässt sich mit Premium wieder tragen.

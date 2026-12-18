@@ -38,11 +38,15 @@ Das **Adventsturnier** ist das erste Turnier des Clubs. 60 Mitglieder haben sich
 | Halbfinale | Samstag, 19. Dezember |
 | Finale | Samstag, 26. Dezember |
 
+::baum
+
 ## Im Turnier-Ton
 
 Turnierduelle sehen anders aus: Die Szene färbt sich Weinrot und Gold, hinter der Sonne steigt der K.-o.-Baum auf, und die Chaos-Karten tragen einen eigenen Rücken – Weinrot, doppelter Goldrahmen, ein Weg durch den Baum in den Winterstern. Die Stände aller Turnierduelle sind offen für alle sichtbar, auf Heute, im Baum und in „Dein Weg“.
 
 Die Auslosung war ein kleiner Film: eine Lostrommel aus Gesichtern um das eigene Bild, die ausdreht, bis der Gegner nach vorn kommt.
+
+::bild turnier
 
 ## Preise
 

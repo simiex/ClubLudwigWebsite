@@ -31,6 +31,8 @@ Ein Doppeltipp auf eine Nachricht herzt sie. Ein einfacher Tipp öffnet die ganz
 
 Tipp auf eine Nachricht und dann auf **Antworten** – oder wisch die Nachricht nach links. Über dem Eingabefeld steht dann, wem du antwortest; in deiner Nachricht erscheint die Vorlage als Zitat. Ein Tipp auf das Zitat springt zur ursprünglichen Nachricht und lässt sie kurz aufleuchten.
 
+::chat
+
 ## Besonderes im Clubchat
 
 - **Umfragen** – der Club fragt manchmal in die Runde; abgestimmt wird anonym, eine Stimme je Mitglied, änderbar bis zum Ende.

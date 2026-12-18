@@ -19,6 +19,8 @@ Die **Tagesliga** ist das Herz des Clubs. Um Mitternacht stehen alle wieder bei 
 
 In der Liga stehen alle Mitglieder, die an dem Tag Schritte gemeldet haben. Deine eigene Zeile leuchtet in Glut, damit du dich sofort findest. Namen in Gold gehören [Premium](/wiki/premium/)-Mitgliedern – sichtbar, aber ohne Vorteil in der Wertung. Mit den Pfeilen blätterst du in vergangene Tage.
 
+::podest
+
 ## Tagessieger
 
 Weil manche Apps ihre Schritte erst Stunden später nach Health schieben, entscheidet der Club den Tagessieg nicht um Mitternacht endgültig. Sieben Tage lang wird er bei jedem Blick neu bestimmt – wer nachliefert, kann noch vorbeiziehen. Tagessiege sammeln sich als Auszeichnung in der Vitrine deines [Profils](/wiki/profil/).

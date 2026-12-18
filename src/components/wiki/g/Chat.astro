@@ -1,0 +1,201 @@
+---
+/**
+ * Chats: ein kleiner Verlauf, der sich abspielt – Nachricht, Antwort mit Zitat, Reaktionen mit der Club-Sonne,
+ * Doppeltipp-Herz. Erfundene Namen.
+ */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+---
+
+<Tafel titel="So spricht der Club" hinweis="Clubchat" unter="Ein Tipp auf eine Nachricht öffnet die Auswahl: antworten, reagieren, melden. Nach links wischen antwortet ebenfalls, ein Doppeltipp herzt. Die Club-Sonne ist eine der Reaktionen.">
+  <div class="ch" data-chat>
+    <div class="ch__tag etikett">Heute</div>
+    <div class="ch__zeile" style="--i:0">
+      <span class="ch__bild" style="--f:#5FA27A">M</span>
+      <div class="ch__blase">
+        <b>Moorhuhn</b>
+        Wer läuft morgen die 20 km am Rhein mit? Start 9 Uhr an der Fähre.
+        <span class="ch__reakt" style="--i:3"><svg viewBox="0 0 1200 1200"><path d={SUN_PATH} /></svg>4 · 🔥2</span>
+      </div>
+    </div>
+    <div class="ch__zeile ch__zeile--ich" style="--i:1">
+      <div class="ch__blase">
+        <span class="ch__zitat"><b>Moorhuhn</b>Wer läuft morgen die 20 km am Rhein mit?</span>
+        Bin dabei! Ich bring Kaffee mit ☕
+        <span class="ch__herz" aria-hidden="true">♥</span>
+      </div>
+    </div>
+    <div class="ch__zeile" style="--i:2">
+      <span class="ch__bild" style="--f:#4F98B6">T</span>
+      <div class="ch__blase">
+        <b>Tom T.</b>
+        Dann zählt das heute als Training 😄
+      </div>
+    </div>
+    <div class="ch__auswahl" style="--i:4" aria-hidden="true">
+      <span class="ch__wahl ch__wahl--an">↩ Antworten</span>
+      <span class="ch__wahl">♥</span>
+      <span class="ch__wahl">👏</span>
+      <span class="ch__wahl"><svg viewBox="0 0 1200 1200"><path d={SUN_PATH} /></svg></span>
+      <span class="ch__wahl">🔥</span>
+      <span class="ch__wahl">💪</span>
+    </div>
+  </div>
+</Tafel>
+
+<style>
+  .ch {
+    display: grid;
+    gap: 10px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .ch__tag {
+    justify-self: center;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--tinte-14);
+    font-size: 9px;
+    color: var(--tinte-45);
+  }
+
+  .ch__zeile {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+  }
+
+  .ch__zeile--ich { justify-content: flex-end; }
+
+  .ch__bild {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--f);
+    color: #fff;
+    font-family: var(--f-titel);
+    font-weight: 600;
+  }
+
+  .ch__blase {
+    position: relative;
+    max-width: 78%;
+    padding: 9px 12px;
+    border-radius: 16px 16px 16px 5px;
+    background: var(--grund);
+    border: 1px solid var(--tinte-14);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .ch__blase > b {
+    display: block;
+    margin-bottom: 2px;
+    font: 600 10px var(--f-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--glut);
+  }
+
+  .ch__zeile--ich .ch__blase {
+    border-radius: 16px 16px 5px 16px;
+    background: var(--glut);
+    border-color: var(--glut);
+    color: #fff;
+  }
+
+  .ch__zitat {
+    display: block;
+    margin: -2px -4px 6px;
+    padding: 5px 8px;
+    border-left: 3px solid rgba(255, 255, 255, 0.8);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.14);
+    font-size: 12.5px;
+    line-height: 1.3;
+    opacity: 0.92;
+  }
+
+  .ch__zitat b { display: block; font: 600 9px var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .ch__reakt {
+    position: absolute;
+    right: 10px;
+    bottom: -13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--flaeche);
+    border: 1px solid var(--tinte-14);
+    font: 600 11px var(--f-mono);
+    color: var(--tinte-70);
+  }
+
+  .ch__reakt svg,
+  .ch__wahl svg { width: 14px; height: 14px; fill: var(--glut); }
+
+  .ch__herz {
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    margin-top: -14px;
+    font-size: 24px;
+    color: #e0466b;
+    opacity: 0;
+  }
+
+  .ch__auswahl {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 5px;
+    border-radius: 99px;
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.5);
+  }
+
+  .ch__wahl {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 99px;
+    font-size: 15px;
+  }
+
+  .ch__wahl--an {
+    font: 600 10px var(--f-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--glut);
+    color: #fff;
+    padding: 0 10px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .ch__zeile,
+    :global(.wiki-js) .ch__auswahl { opacity: 0; transform: translateY(12px) scale(0.96); }
+    :global(.ist-da) .ch__zeile,
+    :global(.ist-da) .ch__auswahl { transition: opacity 0.4s calc(var(--i) * 0.8s + 0.2s), transform 0.45s calc(var(--i) * 0.8s + 0.2s) cubic-bezier(0.2, 0.8, 0.3, 1.3); opacity: 1; transform: none; }
+    :global(.wiki-js) .ch__reakt { opacity: 0; transform: scale(0.3); }
+    :global(.ist-da) .ch__reakt { transition: opacity 0.3s 2.6s, transform 0.4s 2.6s cubic-bezier(0.2, 0.8, 0.3, 1.8); opacity: 1; transform: none; }
+    :global(.ist-da) .ch__herz { animation: ch-herz 1.2s 1.6s ease-out forwards; }
+  }
+
+  @keyframes ch-herz {
+    0% { opacity: 0; transform: scale(0.3); }
+    35% { opacity: 1; transform: scale(1.4); }
+    70% { opacity: 1; transform: scale(1); }
+    100% { opacity: 1; transform: scale(0.8); }
+  }
+</style>

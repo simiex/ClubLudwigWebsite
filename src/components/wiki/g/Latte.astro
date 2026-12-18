@@ -1,0 +1,142 @@
+---
+/** Botschafter: die Etappen als Seilschaft – je Etappe die Zahl der Menschen und die Belohnung dazu. */
+import Tafel from './Tafel.astro';
+import { rahmenBild } from '../../../lib/wikiMedien';
+
+const ETAPPEN = [
+  { n: 1, name: 'Bronze', was: 'Botschafter-Rahmen', bild: rahmenBild('botschafter_bronze') },
+  { n: 3, name: 'Silber', was: 'Botschafter-Rahmen', bild: rahmenBild('botschafter_silber') },
+  { n: 8, name: 'Gold', was: 'Botschafter-Rahmen', bild: rahmenBild('botschafter_gold') },
+  { n: 10, name: 'Club-Cap', was: 'ein Geschenk per Post', bild: null },
+  { n: 20, name: 'Pionier', was: 'Kostüm für den Weggefährten', bild: '/wiki/weg/kleid_pionier.webp', rund: true },
+  { n: 25, name: 'Diamant', was: 'Botschafter-Rahmen', bild: rahmenBild('botschafter_diamant') },
+];
+---
+
+<Tafel titel="Die Etappen" unter="Gezählt wird jede Person, die über deine Einladung kommt und an drei Tagen läuft. Alles hier ist verdient und nie zu kaufen.">
+  <ol class="lt">
+    {
+      ETAPPEN.map((e, i) => (
+        <li class="lt__etappe" style={`--i:${i}`}>
+          <span class="lt__knoten" aria-hidden="true" />
+          <div class="lt__bild">
+            {e.bild ? (
+              <img class:list={{ 'lt__rund': e.rund }} src={e.bild} alt="" width="320" height="320" loading="lazy" decoding="async" />
+            ) : (
+              <svg viewBox="0 0 80 80" class="lt__geschenk" aria-hidden="true">
+                <rect x="14" y="34" width="52" height="34" rx="3" />
+                <rect x="10" y="24" width="60" height="12" rx="3" />
+                <path d="M40 24v44" />
+                <path class="a" d="M40 24c-6-10-18-10-16-2 1 3 9 4 16 2zM40 24c6-10 18-10 16-2-1 3-9 4-16 2z" />
+              </svg>
+            )}
+          </div>
+          <span class="lt__n">{e.n}</span>
+          <span class="lt__name">{e.name}</span>
+          <span class="lt__was etikett">{e.was}</span>
+        </li>
+      ))
+    }
+  </ol>
+</Tafel>
+
+<style>
+  .lt {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lt::before {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 124px;
+    height: 6px;
+    border-radius: 99px;
+    background: repeating-linear-gradient(115deg, var(--glut) 0 5px, color-mix(in srgb, var(--glut) 60%, #000) 5px 8px);
+    transform-origin: 0 50%;
+  }
+
+  .lt__etappe {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .lt__bild {
+    width: 100%;
+    max-width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+  }
+
+  .lt__bild img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25)); }
+  .lt__rund { border-radius: 50%; border: 2px solid var(--gold, #d9b25c); width: 86% !important; height: 86% !important; object-fit: cover !important; background: var(--grund); }
+
+  .lt__geschenk {
+    width: 72px;
+    fill: none;
+    stroke: var(--tinte);
+    stroke-width: 2.2;
+    stroke-linejoin: round;
+  }
+
+  .lt__geschenk .a { stroke: var(--glut); }
+
+  .lt__knoten {
+    position: relative;
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    margin: 6px 0 4px;
+    border: 2.5px solid var(--glut);
+    background: var(--flaeche);
+    transform: rotate(45deg);
+    order: 1;
+  }
+
+  .lt__bild { order: 0; }
+  .lt__n { order: 2; font-family: var(--f-titel); font-weight: 600; font-size: 34px; line-height: 1; margin-top: 4px; }
+  .lt__name { order: 3; font-weight: 700; font-size: 14px; }
+  .lt__was { order: 4; font-size: 8.5px; color: var(--tinte-70); margin-top: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .lt::before { transform: scaleX(0); }
+    :global(.ist-da) .lt::before { transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1); transform: none; }
+    :global(.wiki-js) .lt__bild,
+    :global(.wiki-js) .lt__knoten { opacity: 0; transform: translateY(10px) scale(0.8); }
+    :global(.ist-da) .lt__bild { transition: opacity 0.4s calc(var(--i) * 0.35s + 0.2s), transform 0.5s calc(var(--i) * 0.35s + 0.2s) cubic-bezier(0.2, 0.8, 0.3, 1.4); opacity: 1; transform: none; }
+    :global(.ist-da) .lt__knoten { transition: opacity 0.3s calc(var(--i) * 0.35s + 0.2s), transform 0.4s calc(var(--i) * 0.35s + 0.2s); opacity: 1; transform: rotate(45deg); }
+  }
+
+  @media (max-width: 620px) {
+    .lt { grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 4px; }
+    .lt::before { left: 13px; right: auto; top: 20px; bottom: 20px; width: 5px; height: auto; transform-origin: 50% 0; }
+    .lt__etappe {
+      grid-template-columns: 26px 64px auto minmax(0, 1fr);
+      grid-template-areas: 'k b n name' 'k b n was';
+      justify-items: start;
+      align-items: center;
+      column-gap: 12px;
+      text-align: left;
+      padding: 8px 0;
+    }
+    .lt__knoten { grid-area: k; margin: 0; justify-self: center; }
+    .lt__bild { grid-area: b; height: 64px; }
+    .lt__n { grid-area: n; font-size: 30px; }
+    .lt__name { grid-area: name; align-self: end; }
+    .lt__was { grid-area: was; align-self: start; }
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.wiki-js) .lt::before { transform: scaleY(0); }
+    }
+  }
+</style>

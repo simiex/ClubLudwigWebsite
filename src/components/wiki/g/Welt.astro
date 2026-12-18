@@ -1,0 +1,124 @@
+---
+/**
+ * Weltreise: die Polarkarte aus dem Weltumrunder-Rahmen (Nordpol in der Mitte, Kiel oben) –
+ * die Route aller 53 Etappen zeichnet sich, ein Licht läuft einmal um die Welt.
+ */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+import { WU_BREITEN, WU_KIEL, WU_PUNKTE, WU_PUNKTE_MITTE, WU_PUNKTE_NAH, WU_ROUTE, WU_STATIONEN } from '../../../lib/weltKarte';
+
+const SHANGHAI = WU_STATIONEN[34];
+---
+
+<Tafel titel="Einmal um die Welt" nacht unter="Die Polarkarte des Weltumrunder-Rahmens: Nordpol in der Mitte, Kiel oben. Über Skandinavien und das Baltikum nach Süden, ostwärts durch Asien, über den Pazifik nach Alaska und Kanada, über Grönland und Island zurück nach Kiel.">
+  <div class="welt">
+    <svg viewBox="2 2 96 96" class="welt__karte" role="img" aria-label="Polarkarte mit der Route der Weltreise von Kiel einmal um die Erde">
+      <defs>
+        <radialGradient id="welt-meer" cx="50%" cy="50%" r="50%">
+          <stop offset="0.55" stop-color="#1b2420" />
+          <stop offset="1" stop-color="#0f1412" />
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="47" fill="url(#welt-meer)" />
+      <g class="welt__breiten">
+        <circle cx="50" cy="50" r={WU_BREITEN.b60} />
+        <circle cx="50" cy="50" r={WU_BREITEN.b30} />
+        <circle cx="50" cy="50" r={WU_BREITEN.b0} />
+      </g>
+      <g class="welt__land">
+        <path d={WU_PUNKTE} class="welt__fern" />
+        <path d={WU_PUNKTE_MITTE} class="welt__mitte" />
+        <path d={WU_PUNKTE_NAH} class="welt__nah" />
+      </g>
+      <g class="welt__pol">
+        <g class="welt__pol-sonne"><path transform="translate(38 38) scale(0.02)" d={SUN_PATH} /></g>
+        <text x="50" y="36.6">Nordpol</text>
+      </g>
+      <path d={WU_ROUTE} class="welt__spur" />
+      <path d={WU_ROUTE} class="welt__route" pathLength="1" />
+      {WU_STATIONEN.map(([x, y], i) => <circle cx={x} cy={y} r="0.55" class="welt__station" style={`--i:${i}`} />)}
+      <g class="welt__licht">
+        <circle r="2.4" class="welt__hof" />
+        <circle r="0.9" fill="#fff3cf" />
+        <animateMotion dur="16s" repeatCount="indefinite" path={WU_ROUTE} />
+      </g>
+      <g transform={`translate(${SHANGHAI[0]} ${SHANGHAI[1]})`} class="welt__marke">
+        <circle r="1.6" />
+        <text x="2.6" y="0.9">Shanghai · Halbzeit</text>
+      </g>
+      <g transform={`translate(${WU_KIEL[0]} ${WU_KIEL[1]})`} class="welt__kiel">
+        <circle r="1.9" />
+        <text y="-3">Kiel</text>
+      </g>
+    </svg>
+    <dl class="welt__zahlen">
+      <div><dt class="etikett">Schritte</dt><dd data-zaehlen="53000000" data-dauer="2200">53.000.000</dd></div>
+      <div><dt class="etikett">Etappen</dt><dd data-zaehlen="53">53</dd></div>
+      <div><dt class="etikett">Zurück in Kiel</dt><dd class="welt__datum">9. Nov. 2026</dd></div>
+    </dl>
+  </div>
+</Tafel>
+
+<style>
+  .welt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+
+  .welt__karte { display: block; width: 100%; height: auto; overflow: visible; }
+
+  .welt__breiten circle { fill: none; stroke: rgba(232, 227, 214, 0.12); stroke-width: 0.25; stroke-dasharray: 0.6 0.9; }
+
+  .welt__land path { fill: none; stroke-linecap: round; }
+  .welt__fern { stroke: rgba(232, 227, 214, 0.28); stroke-width: 0.62; }
+  .welt__mitte { stroke: rgba(232, 227, 214, 0.42); stroke-width: 0.7; }
+  .welt__nah { stroke: rgba(232, 227, 214, 0.55); stroke-width: 0.78; }
+
+  .welt__pol-sonne { fill: rgba(238, 116, 64, 0.16); transform-box: fill-box; transform-origin: center; }
+  .welt__pol text { font: 600 2.2px var(--f-mono); letter-spacing: 0.3em; fill: rgba(232, 227, 214, 0.35); text-anchor: middle; text-transform: uppercase; }
+
+  .welt__spur { fill: none; stroke: rgba(238, 116, 64, 0.18); stroke-width: 1.6; stroke-linejoin: round; }
+  .welt__route { fill: none; stroke: #ee7440; stroke-width: 0.55; stroke-linejoin: round; stroke-linecap: round; }
+  .welt__station { fill: #e8e3d6; }
+  .welt__hof { fill: rgba(255, 226, 160, 0.35); }
+
+  .welt__marke circle { fill: none; stroke: #d9b25c; stroke-width: 0.4; }
+  .welt__marke text,
+  .welt__kiel text { font: 600 2.4px var(--f-mono); letter-spacing: 0.08em; fill: #d9b25c; text-transform: uppercase; }
+  .welt__kiel circle { fill: #ee7440; stroke: #0f1412; stroke-width: 0.5; }
+  .welt__kiel text { fill: #e8e3d6; text-anchor: middle; font-size: 3px; }
+
+  .welt__zahlen { display: grid; gap: 16px; margin: 0; }
+  .welt__zahlen div { border-top: 1.5px solid var(--tinte-14); padding-top: 10px; }
+  .welt__zahlen dt { font-size: 10px; color: var(--tinte-70); }
+  .welt__zahlen dd { margin: 4px 0 0; font-family: var(--f-titel); font-weight: 600; font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
+  .welt__datum { color: #ee7440; font-size: 28px !important; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .welt__route { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    :global(.ist-da) .welt__route { animation: welt-zeichnen 4s 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    :global(.wiki-js) .welt__station { opacity: 0; }
+    :global(.ist-da) .welt__station { animation: welt-an 0.3s calc(0.3s + var(--i) * 75ms) forwards; }
+    .welt__pol-sonne { animation: welt-dreh 60s linear infinite; }
+    .welt__hof { animation: welt-puls 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .welt__licht { display: none; }
+  }
+
+  @keyframes welt-zeichnen { to { stroke-dashoffset: 0; } }
+  @keyframes welt-dreh { to { transform: rotate(360deg); } }
+  @keyframes welt-an { to { opacity: 1; } }
+  @keyframes welt-puls { 50% { transform: scale(1.5); opacity: 0.5; } }
+
+  @media (max-width: 620px) {
+    .welt { grid-template-columns: minmax(0, 1fr); }
+    .welt__zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .welt__zahlen div:first-child { grid-column: 1 / -1; }
+    .welt__zahlen dd { font-size: 28px; }
+    .welt__datum { font-size: 22px !important; }
+  }
+</style>

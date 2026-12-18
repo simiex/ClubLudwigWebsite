@@ -1,0 +1,201 @@
+---
+/**
+ * Duell zum Ausprobieren: zwei Regler für die Schritte, der Knoten (Club-Sonne) wandert wie in der Arena
+ * zu dem, der führt – mit derselben Rechnung wie in der App.
+ */
+import Tafel from './Tafel.astro';
+import { SUN_PATH } from '../../../lib/sun';
+import { wegBild } from '../../../lib/wikiMedien';
+---
+
+<Tafel titel="Tauziehen zum Ausprobieren" nacht unter="So wandert der Knoten in der Arena: je größer der Vorsprung im Verhältnis zur Summe, desto näher rückt er an die führende Seite – ganz hinüber kommt er nie. Gezählt wird genau wie in der Tagesliga.">
+  <div class="seil" data-seil>
+    <div class="seil__feld">
+    <svg class="seil__bild" viewBox="0 0 640 210" aria-hidden="true">
+      <defs>
+        <radialGradient id="seil-hof" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#EE7440" stop-opacity="0.5" />
+          <stop offset="1" stop-color="#EE7440" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path class="seil__hang" d="M0 190 C 160 170, 260 182, 320 176 S 520 168, 640 186 V210 H0z" />
+      <g class="seil__mitte"><path d="M320 70v18M320 132v18" /></g>
+      <path class="seil__links" data-links d="" />
+      <path class="seil__links seil__dreh" data-links2 d="" />
+      <path class="seil__rechts" data-rechts d="" />
+      <path class="seil__rechts seil__dreh" data-rechts2 d="" />
+      <g data-knoten>
+        <circle r="34" fill="url(#seil-hof)" />
+        <circle r="17" class="seil__knoten" />
+        <g class="seil__sonne"><path transform="translate(-13 -13) scale(0.0216)" d={SUN_PATH} /></g>
+      </g>
+    </svg>
+    <img class="seil__tier seil__tier--l" src={wegBild('pt', 'fuchs', 3)} alt="" width="240" height="240" loading="lazy" />
+    <img class="seil__tier seil__tier--r" src={wegBild('pt', 'otter', 3)} alt="" width="240" height="240" loading="lazy" />
+    </div>
+
+    <div class="seil__regler">
+      <label>
+        <span class="etikett">Du</span>
+        <output data-du>9.240</output>
+        <input type="range" min="0" max="30000" step="20" value="9240" data-in-du aria-label="Deine Schritte" />
+      </label>
+      <div class="seil__vor">
+        <span class="etikett" data-lage>Du führst</span>
+        <output data-vor>480</output>
+      </div>
+      <label class="seil__rechtsfeld">
+        <span class="etikett">Lena</span>
+        <output data-er>8.760</output>
+        <input type="range" min="0" max="30000" step="20" value="8760" data-in-er aria-label="Schritte von Lena" />
+      </label>
+    </div>
+  </div>
+</Tafel>
+
+<script>
+  const de = new Intl.NumberFormat('de-DE');
+  document.querySelectorAll<HTMLElement>('[data-seil]').forEach((el) => {
+    const A = 70, B = 570, Y = 110, SACK = 26;
+    const $ = <T extends Element>(s: string) => el.querySelector<T>(s)!;
+    const inDu = $<HTMLInputElement>('[data-in-du]');
+    const inEr = $<HTMLInputElement>('[data-in-er]');
+    const knoten = $<SVGGElement>('[data-knoten]');
+    const yAuf = (x: number) => Y + SACK * (1 - Math.pow((2 * (x - A)) / (B - A) - 1, 2));
+    const pfad = (x0: number, x1: number) => {
+      const n = 18;
+      let d = '';
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + ((x1 - x0) * i) / n;
+        d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${yAuf(x).toFixed(1)}`;
+      }
+      return d;
+    };
+    let ziel = 0.5, jetzt = 0.5, laeuft = false;
+    const malen = () => {
+      jetzt += (ziel - jetzt) * 0.14;
+      if (Math.abs(ziel - jetzt) < 0.0005) jetzt = ziel;
+      const x = A + (B - A) * jetzt;
+      $<SVGPathElement>('[data-links]').setAttribute('d', pfad(A, x));
+      $<SVGPathElement>('[data-links2]').setAttribute('d', pfad(A, x));
+      $<SVGPathElement>('[data-rechts]').setAttribute('d', pfad(x, B));
+      $<SVGPathElement>('[data-rechts2]').setAttribute('d', pfad(x, B));
+      knoten.setAttribute('transform', `translate(${x.toFixed(1)} ${yAuf(x).toFixed(1)})`);
+      if (jetzt !== ziel) requestAnimationFrame(malen);
+      else laeuft = false;
+    };
+    const rechnen = () => {
+      const du = Number(inDu.value), er = Number(inEr.value);
+      const v = du - er;
+      ziel = 0.5 - Math.tanh(v / Math.max(600, 0.06 * (du + er))) * 0.38;
+      $('[data-du]').textContent = de.format(du);
+      $('[data-er]').textContent = de.format(er);
+      $('[data-vor]').textContent = de.format(Math.abs(v));
+      $('[data-lage]').textContent = v > 0 ? 'Du führst' : v < 0 ? 'Lena führt' : 'Gleichstand';
+      el.dataset.fuehrt = v > 0 ? 'du' : v < 0 ? 'er' : '';
+      if (!laeuft) { laeuft = true; requestAnimationFrame(malen); }
+    };
+    inDu.addEventListener('input', rechnen);
+    inEr.addEventListener('input', rechnen);
+    rechnen();
+  });
+</script>
+
+<style>
+  .seil {
+    position: relative;
+  }
+
+  .seil__bild {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .seil__hang { fill: rgba(232, 227, 214, 0.05); }
+  .seil__mitte path { stroke: #d9b25c; stroke-width: 2; stroke-dasharray: 3 4; }
+
+  .seil__links,
+  .seil__rechts {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+
+  .seil__links { stroke: #ee7440; }
+  .seil__rechts { stroke: #7fb0be; }
+
+  .seil__dreh {
+    stroke: rgba(0, 0, 0, 0.35);
+    stroke-width: 9;
+    stroke-dasharray: 2.5 5.5;
+    stroke-linecap: butt;
+  }
+
+  .seil__knoten { fill: #0f1412; stroke: #d9b25c; stroke-width: 2.5; }
+  .seil__sonne { fill: #ee7440; }
+
+  .seil__feld { position: relative; }
+
+  .seil__tier {
+    position: absolute;
+    top: 6%;
+    width: 13%;
+    max-width: 84px;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2.5px solid;
+    background: #1b2420;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.3, 0.7, 0.3, 1.3);
+  }
+
+  .seil__tier--l { left: 0; border-color: #ee7440; }
+  .seil__tier--r { right: 0; border-color: #7fb0be; transform: scaleX(-1); }
+  .seil[data-fuehrt='du'] .seil__tier--l { transform: scale(1.08) rotate(-4deg); }
+  .seil[data-fuehrt='er'] .seil__tier--r { transform: scaleX(-1) scale(1.08) rotate(-4deg); }
+
+  .seil__regler {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 16px;
+    align-items: end;
+    margin-top: 4px;
+  }
+
+  .seil__regler label {
+    display: grid;
+    gap: 2px;
+  }
+
+  .seil__rechtsfeld { text-align: right; }
+
+  .seil__regler .etikett { font-size: 10px; color: var(--tinte-70); }
+
+  .seil__regler output {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .seil__regler input { width: 100%; margin-top: 8px; accent-color: #ee7440; }
+  .seil__rechtsfeld input { accent-color: #7fb0be; direction: rtl; }
+
+  .seil__vor {
+    display: grid;
+    justify-items: center;
+    padding-bottom: 4px;
+  }
+
+  .seil__vor .etikett { color: #d9b25c; }
+  .seil__vor output { font-size: 22px; color: #d9b25c; }
+
+  @media (max-width: 520px) {
+    .seil__regler { grid-template-columns: 1fr 1fr; }
+    .seil__vor { grid-column: 1 / -1; grid-row: 1; }
+    .seil__regler output { font-size: 24px; }
+  }
+</style>

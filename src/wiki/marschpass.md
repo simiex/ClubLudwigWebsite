@@ -28,6 +28,8 @@ Akzente setzt die **Glut**, ein warmes Orange. Wer das frühere Aussehen lieber 
 
 Überschriften und große Zahlen stehen in **Fraunces**, Fließtext in **Hanken Grotesk**, kleine Etiketten in **IBM Plex Mono** – in Versalien und gesperrt, wie auf einem Stempel.
 
+::paletten
+
 ## Heute als Weg
 
 Auf Heute ist dein Tag ein Weg mit Etappen bis zum Ziel; steht es, kommt der [Zielstempel](/wiki/tagesziel-und-serie/). Oben die Serien-Sonne und der Proviant-Gurt, darüber eine Überschrift, die je Tag wechselt. Mit eingetragenem Wohnort übersetzt die App deine Schritte manchmal in eine Strecke aus deiner Stadt.
