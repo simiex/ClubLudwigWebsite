@@ -20,7 +20,7 @@ interface Props {
   title: string;
   description: string;
   /** Welcher Kopf-Link als aktuelle Seite markiert wird. */
-  aktiv?: 'start' | 'maersche' | 'shop';
+  aktiv?: 'start' | 'maersche' | 'shop' | 'wiki';
   /** Interne Seiten gehören nicht in den Suchindex. */
   noindex?: boolean;
   /** Vorschaubild für Linkvorschauen (Pfad), sonst das allgemeine. */
@@ -129,7 +129,14 @@ const hoehenlinien = kuppen.flatMap((k) =>
             href="/maersche/"
             aria-current={aktiv === 'maersche' ? 'page' : undefined}
           >
-            Marschkalender
+            <span class="kopf__lang">Marsch</span>kalender
+          </a>
+          <a
+            class="etikett kopf__link"
+            href="/wiki/"
+            aria-current={aktiv === 'wiki' ? 'page' : undefined}
+          >
+            Wiki
           </a>
           <a
             class="etikett kopf__link"
@@ -153,6 +160,7 @@ const hoehenlinien = kuppen.flatMap((k) =>
           <a href="/">App laden</a>
           <a href="/maersche/">Marschkalender</a>
           <a href="/shop/">Shop</a>
+          <a href="/wiki/">Club-Wiki</a>
           <a href="/wandern-bonn/">Wandern in Bonn</a>
           <a href="/impressum/">Impressum</a>
           <a href="/datenschutz/">Datenschutz</a>
@@ -372,7 +380,14 @@ const hoehenlinien = kuppen.flatMap((k) =>
     }
   }
 
-  /* Seit dem Shop stehen drei Dinge rechts – auf schmalen Telefonen enger. */
+  /* Seit Shop und Wiki stehen drei Links rechts – auf schmalen Telefonen enger,
+     und „Marschkalender“ wird zu „Kalender“. */
+  @media (max-width: 480px) {
+    .kopf__lang {
+      display: none;
+    }
+  }
+
   @media (max-width: 420px) {
     .kopf__nav {
       gap: 14px;

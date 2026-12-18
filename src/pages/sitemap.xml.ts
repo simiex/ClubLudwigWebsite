@@ -8,6 +8,7 @@
 import type { APIRoute } from 'astro';
 import { REGIONEN, hatTerminSeite, loadKalender, terminPfad } from '../lib/kalender';
 import { produkte } from '../lib/shop';
+import { ARTIKEL } from '../lib/wiki';
 
 export const GET: APIRoute = async ({ site }) => {
   const termine = (await loadKalender()).filter(hatTerminSeite);
@@ -20,6 +21,9 @@ export const GET: APIRoute = async ({ site }) => {
     ...termine.map((m) => ({ pfad: terminPfad(m), prio: '0.6', freq: 'weekly' })),
     { pfad: '/shop/', prio: '0.8', freq: 'weekly' },
     ...produkte.filter((p) => !p.versteckt).map((p) => ({ pfad: `/shop/${p.id}/`, prio: '0.7', freq: 'weekly' })),
+    // Club-Wiki: Hauptseite und jeder Artikel (src/wiki/*.md).
+    { pfad: '/wiki/', prio: '0.8', freq: 'weekly' },
+    ...ARTIKEL.map((a) => ({ pfad: `/wiki/${a.slug}/`, prio: '0.6', freq: 'monthly' })),
     // Alte Neon-Seite, aber die einzige zu „Wandern in Bonn“ – im Fuß verlinkt, soll gefunden werden.
     { pfad: '/wandern-bonn/', prio: '0.7', freq: 'monthly' },
     { pfad: '/impressum/', prio: '0.2', freq: 'yearly' },

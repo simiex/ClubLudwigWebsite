@@ -1,0 +1,728 @@
+---
+/**
+ * Club-Wiki – Hauptseite: Suche, Artikel des Tages, fünf Kapitel, Register A–Z.
+ * Artikel liegen als Markdown in src/wiki/ (siehe src/lib/wiki.ts).
+ */
+import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
+import SunMark from '../../components/SunMark.astro';
+import { ARTIKEL, KAPITEL, WIKI_STAND, kapitelVon, wikiPfad } from '../../lib/wiki';
+
+const suchDaten = ARTIKEL.map((a) => ({
+  s: a.slug,
+  t: a.titel,
+  k: a.kurz,
+  w: (a.stichworte ?? []).join(' '),
+  n: `${kapitelVon(a.kapitel).nr} · ${kapitelVon(a.kapitel).name}`,
+}));
+
+/* Register: nach dem ersten Buchstaben, Umlaute wie ihr Grundbuchstabe. */
+const grund = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+const register = new Map<string, typeof ARTIKEL>();
+for (const a of [...ARTIKEL].sort((x, y) => x.titel.localeCompare(y.titel, 'de'))) {
+  const b = grund(a.titel)[0];
+  register.set(b, [...(register.get(b) ?? []), a]);
+}
+
+/* Ohne JavaScript steht der erste Artikel als Artikel des Tages da. */
+const erster = ARTIKEL[0];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Club-Wiki',
+  url: new URL('/wiki/', Astro.site).href,
+  inLanguage: 'de',
+  description: 'Das Nachschlagewerk zu Club Ludwig: Schritte, Ligen, Duelle, Chaos-Karten, Weggefährten, Rahmen und Events.',
+  publisher: { '@type': 'Organization', name: 'Club Ludwig', url: Astro.site?.href },
+};
+---
+
+<MarschpassLayout
+  title="Club-Wiki – alles über Club Ludwig"
+  description="Das Nachschlagewerk zu Club Ludwig: Schritte, Tagesliga, Duelle, Chaos-Karten, Weggefährten, Rahmen, Events und mehr – einfach erklärt."
+  aktiv="wiki"
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="held">
+    <div class="stempel" aria-hidden="true">
+      <svg viewBox="0 0 240 240">
+        <defs><path id="stempel-bahn" d="M120,120 m-84,0 a84,84 0 1,1 168,0 a84,84 0 1,1 -168,0" /></defs>
+        <circle cx="120" cy="120" r="112" class="stempel__rand" />
+        <circle cx="120" cy="120" r="104" class="stempel__linie" />
+        <circle cx="120" cy="120" r="66" class="stempel__linie" />
+        <text class="stempel__schrift"><textPath href="#stempel-bahn" startOffset="0">CLUB-WIKI · NACHSCHLAGEWERK · BONN · 2026 ·</textPath></text>
+      </svg>
+      <SunMark size={74} motion="spin" class="stempel__sonne" />
+    </div>
+    <p class="etikett held__kicker">
+      <SunMark size={22} motion="spin" class="held__sonne" />
+      Club-Wiki · Nachschlagewerk
+    </p>
+    <h1 class="held__titel">
+      Alles über den Club.
+      <em>Von Abpfiff bis Zielstempel.</em>
+    </h1>
+    <p class="held__text">
+      Wie die Tagesliga rechnet, was die Bremse tut, wann dein Weggefährte die nächste Stufe erreicht und wofür es welchen Rahmen gibt –
+      hier steht es. Kurz, genau und so, wie es in der App wirklich ist.
+    </p>
+
+    <form class="suche" role="search" action="/wiki/" onsubmit="return false">
+      <label class="etikett suche__label" for="wiki-suche">Suchen</label>
+      <div class="suche__feld">
+        <svg class="suche__lupe" viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg
+        >
+        <input
+          id="wiki-suche"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="z. B. Proviant, Bremse, Rating, Rahmen"
+          aria-controls="wiki-treffer"
+        />
+      </div>
+      <ul id="wiki-treffer" class="treffer" hidden></ul>
+      <p class="treffer__leer" hidden>Nichts gefunden. Versuch ein anderes Wort – oder schau ins <a href="/wiki/glossar/">Glossar</a>.</p>
+    </form>
+  </section>
+
+  <section class="tag" aria-labelledby="tag-titel">
+    <a class="fahrkarte" id="artikel-des-tages" href={wikiPfad(erster.slug)}>
+      <div class="fahrkarte__links">
+        <p class="etikett fahrkarte__kicker" id="tag-titel">Artikel des Tages</p>
+        <p class="fahrkarte__titel" data-feld="titel">{erster.titel}</p>
+        <p class="fahrkarte__kurz" data-feld="kurz">{erster.kurz}</p>
+      </div>
+      <div class="fahrkarte__rechts">
+        <span class="etikett fahrkarte__kapitel" data-feld="kapitel">{kapitelVon(erster.kapitel).nr} · {kapitelVon(erster.kapitel).name}</span>
+        <span class="etikett fahrkarte__los">Lesen →</span>
+      </div>
+    </a>
+    <p class="zahlen etikett">
+      <span>{ARTIKEL.length} Artikel</span>
+      <span>{KAPITEL.length} Kapitel</span>
+      <span>Stand {WIKI_STAND}</span>
+    </p>
+  </section>
+
+  <section class="kapitel" aria-label="Kapitel">
+    {
+      KAPITEL.map((k) => {
+        const liste = ARTIKEL.filter((a) => a.kapitel === k.id);
+        return (
+          <section class="kap" id={`kapitel-${k.id}`} aria-labelledby={`kap-${k.id}`}>
+            <header class="kap__kopf">
+              <span class="kap__nr" aria-hidden="true">{k.nr}</span>
+              <div>
+                <h2 class="kap__name" id={`kap-${k.id}`}>{k.name}</h2>
+                <p class="kap__zeile">{k.zeile}</p>
+              </div>
+            </header>
+            <ul class="kap__liste">
+              {liste.map((a) => (
+                <li>
+                  <a href={wikiPfad(a.slug)}>
+                    <span class="kap__titel">{a.titel}</span>
+                    <span class="kap__kurz">{a.kurz}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
+    }
+  </section>
+
+  <section class="register" aria-labelledby="register-titel">
+    <h2 class="etikett register__titel" id="register-titel">Register A–Z</h2>
+    <div class="register__spalten">
+      {
+        [...register.entries()].map(([b, liste]) => (
+          <div class="register__gruppe">
+            <span class="register__buchstabe" aria-hidden="true">{b}</span>
+            <ul>
+              {liste.map((a) => (
+                <li>
+                  <a href={wikiPfad(a.slug)}>{a.titel}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="einstieg">
+    <p class="einstieg__text">
+      Noch nicht im Club? Die App ist kostenlos – für iPhone und Android.
+    </p>
+    <a class="einstieg__knopf etikett" href="/">App laden →</a>
+  </section>
+
+  <script is:inline type="application/json" id="wiki-daten" set:html={JSON.stringify(suchDaten)} />
+</MarschpassLayout>
+
+<script>
+  type Eintrag = { s: string; t: string; k: string; w: string; n: string };
+  const daten: Eintrag[] = JSON.parse(document.getElementById('wiki-daten')?.textContent ?? '[]');
+  const ohne = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+
+  /* Artikel des Tages: je Kalendertag (Berlin) ein anderer, für alle gleich. */
+  const karte = document.getElementById('artikel-des-tages') as HTMLAnchorElement | null;
+  if (karte && daten.length) {
+    const tag = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Berlin' });
+    const zahl = Math.floor(Date.parse(tag) / 86400000);
+    const a = daten[((zahl * 7) % daten.length + daten.length) % daten.length];
+    karte.href = `/wiki/${a.s}/`;
+    const setze = (feld: string, text: string) => {
+      const el = karte.querySelector(`[data-feld="${feld}"]`);
+      if (el) el.textContent = text;
+    };
+    setze('titel', a.t);
+    setze('kurz', a.k);
+    setze('kapitel', a.n);
+  }
+
+  /* Suche: über Titel, Satz und Stichworte, ohne Umlaut-Sorgen. */
+  const feld = document.getElementById('wiki-suche') as HTMLInputElement | null;
+  const liste = document.getElementById('wiki-treffer') as HTMLUListElement | null;
+  const leer = document.querySelector('.treffer__leer') as HTMLElement | null;
+  const index = daten.map((d) => ({ d, t: ohne(d.t), rest: ohne(`${d.k} ${d.w}`) }));
+
+  function suchen() {
+    if (!feld || !liste || !leer) return;
+    const worte = ohne(feld.value.trim()).split(/\s+/).filter(Boolean);
+    liste.innerHTML = '';
+    if (!worte.length) {
+      liste.hidden = true;
+      leer.hidden = true;
+      return;
+    }
+    const treffer = index
+      .map((e) => {
+        let punkte = 0;
+        for (const w of worte) {
+          if (e.t.startsWith(w)) punkte += 6;
+          else if (e.t.includes(w)) punkte += 4;
+          else if (e.rest.includes(w)) punkte += 2;
+          else return null;
+        }
+        return { e, punkte };
+      })
+      .filter((x): x is { e: (typeof index)[number]; punkte: number } => !!x)
+      .sort((a, b) => b.punkte - a.punkte)
+      .slice(0, 8);
+    for (const { e } of treffer) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `/wiki/${e.d.s}/`;
+      const t = document.createElement('span');
+      t.className = 'treffer__titel';
+      t.textContent = e.d.t;
+      const k = document.createElement('span');
+      k.className = 'treffer__kurz';
+      k.textContent = e.d.k;
+      a.append(t, k);
+      li.append(a);
+      liste.append(li);
+    }
+    liste.hidden = treffer.length === 0;
+    leer.hidden = treffer.length > 0;
+  }
+
+  feld?.addEventListener('input', suchen);
+  feld?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      const erster = liste?.querySelector('a');
+      if (erster) window.location.href = erster.href;
+    }
+  });
+  const q = new URLSearchParams(location.search).get('q');
+  if (q && feld) {
+    feld.value = q;
+    suchen();
+  }
+</script>
+
+<style>
+  /* ---------- Kopf ---------- */
+  .held {
+    position: relative;
+    padding: 40px 0 8px;
+  }
+
+  .held > :not(.stempel) {
+    max-width: 860px;
+  }
+
+  /* Runder Stempel rechts neben dem Titel – nur, wo Platz ist. */
+  .stempel {
+    position: absolute;
+    top: 196px;
+    right: 10px;
+    width: 196px;
+    height: 196px;
+    display: grid;
+    place-items: center;
+    color: var(--glut);
+    transform: rotate(-9deg);
+    opacity: 0.9;
+  }
+
+  .stempel svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .stempel__rand {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+  }
+
+  .stempel__linie {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+
+  .stempel__schrift {
+    fill: currentColor;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 13.4px;
+    letter-spacing: 0.17em;
+  }
+
+  .stempel__sonne {
+    color: var(--glut);
+  }
+
+  @media (max-width: 1080px) {
+    .stempel {
+      display: none;
+    }
+  }
+
+  .held__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--glut);
+  }
+
+  .held__sonne {
+    color: var(--glut);
+  }
+
+  .held__titel {
+    margin: 18px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(46px, 9vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    text-wrap: balance;
+  }
+
+  .held__titel em {
+    display: block;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glut);
+  }
+
+  .held__text {
+    margin: 22px 0 0;
+    max-width: 62ch;
+    font-size: 18.5px;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Suche ---------- */
+  .suche {
+    position: relative;
+    margin-top: 30px;
+    max-width: 640px;
+  }
+
+  .suche__label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--tinte-70);
+  }
+
+  .suche__feld {
+    position: relative;
+  }
+
+  .suche__lupe {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--tinte-70);
+    stroke-width: 2;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  .suche input {
+    width: 100%;
+    padding: 15px 16px 15px 48px;
+    font: inherit;
+    font-size: 17px;
+    color: var(--tinte);
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .suche input::placeholder {
+    color: var(--tinte-45);
+  }
+
+  .suche input:focus-visible {
+    border-color: var(--glut);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--glut) 22%, transparent);
+  }
+
+  .treffer {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 4px 0;
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+  }
+
+  .treffer :global(a) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 16px;
+    text-decoration: none;
+  }
+
+  .treffer :global(li + li a) {
+    border-top: 1px dashed var(--tinte-14);
+  }
+
+  .treffer :global(a:hover),
+  .treffer :global(a:focus-visible) {
+    background: var(--flaeche2);
+    outline: none;
+  }
+
+  .treffer :global(.treffer__titel) {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 19px;
+  }
+
+  .treffer :global(.treffer__kurz) {
+    font-size: 14.5px;
+    color: var(--tinte-70);
+  }
+
+  .treffer__leer {
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--tinte-70);
+  }
+
+  /* ---------- Artikel des Tages ---------- */
+  .tag {
+    margin-top: 44px;
+  }
+
+  .fahrkarte {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    text-decoration: none;
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    transition: border-color 0.15s;
+    -webkit-mask:
+      radial-gradient(circle 10px at calc(100% - 168px) 0, transparent 9.5px, #000 10px) top / 100% 51% no-repeat,
+      radial-gradient(circle 10px at calc(100% - 168px) 100%, transparent 9.5px, #000 10px) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle 10px at calc(100% - 168px) 0, transparent 9.5px, #000 10px) top / 100% 51% no-repeat,
+      radial-gradient(circle 10px at calc(100% - 168px) 100%, transparent 9.5px, #000 10px) bottom / 100% 51% no-repeat;
+  }
+
+  .fahrkarte:hover,
+  .fahrkarte:focus-visible {
+    border-color: var(--glut);
+  }
+
+  .fahrkarte__links {
+    padding: 20px 22px;
+  }
+
+  .fahrkarte__kicker {
+    margin: 0;
+    color: var(--glut);
+  }
+
+  .fahrkarte__titel {
+    margin: 8px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(28px, 4.5vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .fahrkarte__kurz {
+    margin: 8px 0 0;
+    color: var(--tinte-70);
+    max-width: 58ch;
+  }
+
+  .fahrkarte__rechts {
+    width: 168px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 18px;
+    border-left: 1.5px dashed var(--tinte-45);
+  }
+
+  .fahrkarte__kapitel {
+    color: var(--tinte-70);
+    line-height: 1.6;
+  }
+
+  .fahrkarte__los {
+    color: var(--glut);
+  }
+
+  @media (max-width: 560px) {
+    .fahrkarte {
+      grid-template-columns: 1fr;
+      -webkit-mask:
+        radial-gradient(circle 10px at 0 calc(100% - 52px), transparent 9.5px, #000 10px) left / 51% 100% no-repeat,
+        radial-gradient(circle 10px at 100% calc(100% - 52px), transparent 9.5px, #000 10px) right / 51% 100% no-repeat;
+      mask:
+        radial-gradient(circle 10px at 0 calc(100% - 52px), transparent 9.5px, #000 10px) left / 51% 100% no-repeat,
+        radial-gradient(circle 10px at 100% calc(100% - 52px), transparent 9.5px, #000 10px) right / 51% 100% no-repeat;
+    }
+
+    .fahrkarte__rechts {
+      width: auto;
+      height: 52px;
+      flex-direction: row;
+      align-items: center;
+      padding: 0 22px;
+      border-left: 0;
+      border-top: 1.5px dashed var(--tinte-45);
+    }
+  }
+
+  .zahlen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin: 14px 0 0;
+    color: var(--tinte-70);
+  }
+
+  /* ---------- Kapitel ---------- */
+  .kapitel {
+    display: grid;
+    gap: 0 56px;
+    margin-top: 40px;
+  }
+
+  @media (min-width: 900px) {
+    .kapitel {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .kap {
+    padding: 22px 0 8px;
+    border-top: 1.5px solid var(--tinte);
+    scroll-margin-top: 16px;
+  }
+
+  .kap__kopf {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .kap__nr {
+    flex: none;
+    min-width: 52px;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 44px;
+    line-height: 1;
+    color: var(--glut);
+  }
+
+  .kap__name {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .kap__zeile {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--tinte-70);
+  }
+
+  .kap__liste {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0 0 0 68px;
+  }
+
+  @media (max-width: 560px) {
+    .kap__liste {
+      padding-left: 0;
+    }
+  }
+
+  .kap__liste a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-top: 1px dashed var(--tinte-14);
+    text-decoration: none;
+  }
+
+  .kap__titel {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .kap__liste a:hover .kap__titel,
+  .kap__liste a:focus-visible .kap__titel {
+    color: var(--glut);
+  }
+
+  .kap__kurz {
+    font-size: 14.5px;
+    line-height: 1.4;
+    color: var(--tinte-70);
+  }
+
+  /* ---------- Register ---------- */
+  .register {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .register__titel {
+    margin: 0 0 16px;
+    color: var(--glut);
+  }
+
+  .register__spalten {
+    columns: 4 180px;
+    column-gap: 32px;
+  }
+
+  .register__gruppe {
+    display: flex;
+    gap: 12px;
+    break-inside: avoid;
+    margin-bottom: 14px;
+  }
+
+  .register__buchstabe {
+    flex: none;
+    width: 22px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--glut);
+    padding-top: 2px;
+  }
+
+  .register ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .register li {
+    margin-bottom: 3px;
+  }
+
+  .register a {
+    text-decoration: none;
+    font-size: 15.5px;
+  }
+
+  .register a:hover,
+  .register a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 4px;
+  }
+
+  /* ---------- Einstieg ---------- */
+  .einstieg {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 24px;
+    margin-top: 40px;
+    padding: 18px 0 0;
+    border-top: 1.5px dashed var(--tinte-45);
+  }
+
+  .einstieg__text {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-size: 20px;
+  }
+
+  .einstieg__knopf {
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--glut);
+    color: #fff8ee;
+    text-decoration: none;
+  }
+
+  .einstieg__knopf:hover,
+  .einstieg__knopf:focus-visible {
+    filter: brightness(1.08);
+  }
+</style>
