@@ -1,0 +1,250 @@
+---
+/**
+ * Auszeichnungen wie im Katalog der App: je Kapitel ein Ordensband, je Familie drei Medaillen
+ * (Bronze, Silber, Gold) mit Name und Schwelle. `::abzeichen blatt` zeigt stattdessen das Blatt,
+ * das ein Tipp in der App öffnet – mit erfundenen Zahlen.
+ */
+import Tafel from './Tafel.astro';
+import { ordenBild } from '../../../lib/wikiMedien';
+
+interface Props {
+  arg?: string;
+}
+const { arg } = Astro.props;
+
+type Stufe = [schluessel: string, name: string, schwelle: string];
+const KAPITEL: { name: string; band: string; familien: { name: string; wofuer: string; stufen: Stufe[] }[] }[] = [
+  {
+    name: 'Tagesliga',
+    band: 'linear-gradient(90deg, #5E1322 0 21%, #F1E4CC 21% 29%, #C8462E 29% 71%, #F1E4CC 71% 79%, #5E1322 79%)',
+    familien: [
+      { name: 'Tagessieger', wofuer: 'Tagessiege', stufen: [['tag', 'Tagessieger', '1'], ['woche', 'Wochensieger', '7'], ['monat', 'Monatssieger', '30']] },
+    ],
+  },
+  {
+    name: 'Duelle',
+    band: 'linear-gradient(90deg, #1B2E47 0 29%, #E9C46A 29% 36%, #E0703A 36% 64%, #E9C46A 64% 71%, #1B2E47 71%)',
+    familien: [
+      { name: 'Duelle bestritten', wofuer: 'Duelle', stufen: [['duell_10', 'Duellant', '10'], ['duell_25', 'Seilzieher', '25'], ['duell_50', 'Arena-Veteran', '50']] },
+      { name: 'Duelle gewonnen', wofuer: 'Siege', stufen: [['duellsieg_5', 'Sonnenfänger', '5'], ['duellsieg_15', 'Seilmeister', '15'], ['duellsieg_30', 'Sonnenkönig', '30']] },
+      { name: 'Chaos-Karten', wofuer: 'Karten gezündet', stufen: [['karten_10', 'Kartenspieler', '10'], ['karten_25', 'Trickser', '25'], ['karten_50', 'Chaosmeister', '50']] },
+      { name: 'Im Doppel', wofuer: 'ein 2 gegen 2', stufen: [['doppel', 'Im Doppel', '1']] },
+    ],
+  },
+  {
+    name: 'Unterwegs',
+    band: 'linear-gradient(90deg, #E9C46A 0 14%, #2C5541 14% 46%, #F1E4CC 46% 54%, #2C5541 54% 86%, #E9C46A 86%)',
+    familien: [
+      { name: 'Serie', wofuer: 'Tage in Folge', stufen: [['serie_30', 'Dranbleiber', '30'], ['serie_100', 'Unbeirrbar', '100'], ['serie_365', 'Ein ganzes Jahr', '365']] },
+      { name: 'Großer Tag', wofuer: 'Schritte an einem Tag', stufen: [['tag_30k', 'Langer Tag', '30.000'], ['tag_60k', 'Ultra', '60.000'], ['tag_100k', 'Hunderttausend', '100.000']] },
+      { name: 'Schritte im Club', wofuer: 'Schritte insgesamt', stufen: [['summe_1m', 'Eine Million', '1 Mio.'], ['summe_5m', 'Fünf Millionen', '5 Mio.'], ['summe_10m', 'Zehn Millionen', '10 Mio.']] },
+    ],
+  },
+  {
+    name: 'Gemeinsam',
+    band: 'linear-gradient(90deg, #C9973F 0 25%, #1B2E47 25% 35%, #EAD8B2 35% 65%, #1B2E47 65% 75%, #C9973F 75%)',
+    familien: [
+      { name: 'Märsche', wofuer: 'Märsche gebucht und gelaufen', stufen: [['marsch_1', 'Am Start', '1'], ['marsch_3', 'Marschierer', '3'], ['marsch_10', 'Marschveteran', '10']] },
+    ],
+  },
+  {
+    name: 'Ehrenzeichen',
+    band: 'linear-gradient(90deg, #E9C46A 0 17%, #7A1626 17% 42%, #E9C46A 42% 58%, #7A1626 58% 83%, #E9C46A 83%)',
+    familien: [
+      { name: 'Pionier', wofuer: 'ein Duell in Saison 1', stufen: [['pionier', 'Pionier', '']] },
+      { name: 'Testpilot', wofuer: '300 km zum Start der App', stufen: [['testpilot', 'Testpilot', '']] },
+    ],
+  },
+];
+const METALL = ['BRONZE', 'SILBER', 'GOLD'];
+const blatt = arg === 'blatt';
+let n = 0;
+---
+
+{
+  blatt ? (
+    <Tafel titel="Ein Tipp auf eine Medaille" nacht unter="So öffnet sich eine Auszeichnung in der App: wann du sie bekommen hast, wie viele im Club sie haben – und was bis zur nächsten Stufe fehlt. Die Zahlen hier sind ein Beispiel.">
+      <div class="bl">
+        <div class="bl__buehne">
+          <span class="bl__lampe" aria-hidden="true" />
+          <span class="bl__kegel" aria-hidden="true" />
+          <img class="bl__orden" src={ordenBild('duellsieg_15')} alt="Seilmeister in Silber" width="272" height="404" loading="lazy" decoding="async" />
+          <span class="bl__schatten" aria-hidden="true" />
+        </div>
+        <div class="bl__text">
+          <span class="etikett bl__kicker">II · Duelle</span>
+          <b class="bl__name">Seilmeister</b>
+          <span class="etikett bl__pille">Silber · Stufe 2 von 3</span>
+          <div class="bl__felder">
+            <div class="bl__feld">
+              <span class="etikett">Verliehen</span>
+              <b>November 2026</b>
+              <span class="etikett bl__klein">am 14.11.2026</span>
+            </div>
+            <div class="bl__feld">
+              <span class="etikett bl__selten">◆ Selten</span>
+              <b>6 im Club</b>
+              <span class="bl__balken"><i style="width:2%" /></span>
+              <span class="etikett bl__klein">1,5 % des Clubs</span>
+            </div>
+          </div>
+          <div class="bl__feld bl__feld--breit">
+            <span class="etikett">Nächste Stufe · Sonnenkönig · Gold</span>
+            <span class="bl__balken"><i style="width:57%" /></span>
+            <span class="etikett bl__klein">17 / 30 · noch 13 Siege</span>
+          </div>
+        </div>
+      </div>
+    </Tafel>
+  ) : (
+    <Tafel titel="Alle Auszeichnungen" nacht unter="Jede Familie hat bis zu drei Stufen – Bronze, Silber, Gold. Die Ehrenzeichen erinnern an Dinge, die vorbei sind, und lassen sich nicht mehr verdienen.">
+      <div class="az">
+        {KAPITEL.map((k, ki) => (
+          <section class="az__kapitel">
+            <header class="az__kopf">
+              <span class="az__band" style={`background:${k.band}`} aria-hidden="true" />
+              <span class="etikett az__titel">{['I', 'II', 'III', 'IV', 'V'][ki]} · {k.name}</span>
+            </header>
+            <div class="az__familien">
+              {k.familien.map((f) => (
+                <div class:list={['az__familie', { 'az__familie--eins': f.stufen.length === 1 }]}>
+                  <div class="az__fkopf">
+                    <b>{f.name}</b>
+                    <span class="etikett">{f.wofuer}</span>
+                  </div>
+                  <ul class="az__stufen">
+                    {f.stufen.map((st, i) => (
+                      <li style={`--i:${n++}`}>
+                        <img src={ordenBild(st[0])} alt={st[1]} width="272" height="404" loading="lazy" decoding="async" draggable="false" />
+                        <span class="az__name">{st[1]}</span>
+                        {f.stufen.length === 3 && <span class="etikett az__schwelle">{st[2]}</span>}
+                        <span class:list={['etikett', 'az__metall', `az__metall--${f.stufen.length === 3 ? i : ki === 4 ? 'e' : 1}`]}>
+                          {f.stufen.length === 3 ? METALL[i] : ki === 4 ? 'Ehrenzeichen' : 'Silber'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </Tafel>
+  )
+}
+
+<style>
+  .az { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+
+  .az__kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .az__band { width: 26px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25); }
+  .az__titel { font-size: 10.5px; color: var(--tinte-70); }
+
+  .az__familien {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+    gap: 10px;
+  }
+
+  .az__familie {
+    padding: 12px 10px 10px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #0b0f0d, #121815);
+    box-shadow: inset 0 10px 18px -10px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(232, 227, 214, 0.07);
+  }
+
+  .az__fkopf { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 6px; }
+  .az__fkopf b { font: 600 17px var(--f-titel); color: var(--tinte); }
+  .az__fkopf .etikett { font-size: 9px; color: var(--tinte-45); text-align: right; }
+
+  .az__stufen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .az__familie--eins .az__stufen { grid-template-columns: minmax(0, 1fr); }
+
+  .az__stufen li { display: grid; justify-items: center; text-align: center; }
+
+  .az__stufen img {
+    width: 64px;
+    height: auto;
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  .az__name { margin-top: 4px; font: 600 12.5px var(--f-titel); color: var(--tinte); line-height: 1.2; }
+  .az__schwelle { margin-top: 2px; font-size: 9px; color: var(--tinte-70); }
+  .az__metall { margin-top: 1px; font-size: 8px; color: var(--tinte-45); }
+  .az__metall--0 { color: #d08a5c; }
+  .az__metall--1 { color: #c3cbd1; }
+  .az__metall--2 { color: #e0bd62; }
+  .az__metall--e { color: #d9b25c; }
+
+  /* Das Blatt */
+  .bl {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 18px;
+    align-items: center;
+  }
+
+  .bl__buehne {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding: 20px 0 22px;
+    border-radius: 12px;
+    background: radial-gradient(80% 60% at 50% 100%, #2b0d16, #110a0d 70%);
+    box-shadow: inset 0 0 0 1px rgba(232, 227, 214, 0.07);
+    overflow: hidden;
+  }
+
+  .bl__lampe { position: absolute; top: 0; left: 50%; width: 34px; height: 7px; margin-left: -17px; border-radius: 0 0 9px 9px; background: linear-gradient(180deg, #8a6a26, #d9b25c); }
+  .bl__kegel {
+    position: absolute;
+    inset: 7px 0 0;
+    background: radial-gradient(55% 80% at 50% 0%, rgba(255, 236, 196, 0.22), transparent 72%);
+    clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%);
+  }
+
+  .bl__orden { position: relative; width: 118px; height: auto; transform-origin: 50% 0; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.6)); }
+  .bl__schatten { width: 90px; height: 14px; margin-top: 8px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7), transparent); }
+
+  .bl__text { display: grid; gap: 6px; }
+  .bl__kicker { font-size: 9.5px; color: var(--tinte-45); }
+  .bl__name { font: 600 30px/1.05 var(--f-titel); color: var(--tinte); }
+  .bl__pille { justify-self: start; padding: 3px 8px; border-radius: 99px; border: 1px solid rgba(207, 214, 219, 0.55); color: #cfd6db; font-size: 9px; }
+
+  .bl__felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .bl__feld { display: grid; gap: 3px; padding: 10px 11px; border-radius: 10px; border: 1px solid var(--tinte-14); }
+  .bl__feld .etikett { font-size: 8.5px; color: var(--tinte-45); }
+  .bl__feld b { font: 600 17px var(--f-titel); color: var(--tinte); }
+  .bl__feld .bl__selten { color: var(--gold); }
+  .bl__klein { font-size: 8px !important; }
+  .bl__balken { display: block; height: 4px; margin: 3px 0 1px; border-radius: 2px; background: var(--tinte-14); overflow: hidden; }
+  .bl__balken i { display: block; height: 100%; background: var(--glut); border-radius: 2px; }
+
+  @media (max-width: 560px) {
+    .bl { grid-template-columns: minmax(0, 1fr); }
+    .bl__name { font-size: 26px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.wiki-js) .tafel .az__stufen img { opacity: 0; transform: translateY(-10px) rotate(-6deg); }
+    :global(.wiki-js) .tafel.ist-da .az__stufen img {
+      transition: opacity 0.5s calc(var(--i) * 45ms), transform 0.9s calc(var(--i) * 45ms) cubic-bezier(0.3, 1.6, 0.5, 1);
+      opacity: 1;
+      transform: none;
+    }
+    .az__stufen li:hover img { animation: az-pendeln 1.4s ease-in-out; }
+    .bl__orden { animation: az-schwingen 5s ease-in-out infinite; }
+  }
+
+  @keyframes az-pendeln { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 60% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+  @keyframes az-schwingen { 0%, 100% { transform: perspective(500px) rotateY(-16deg); } 50% { transform: perspective(500px) rotateY(16deg); } }
+</style>

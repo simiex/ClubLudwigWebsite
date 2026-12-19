@@ -10,7 +10,7 @@ infobox:
   - ["Arten", "verdient, Premium, Laden"]
   - ["Verdiente", "werden nie verkauft"]
   - ["Sammlung", "Rahmenwand im Profil"]
-siehe: [profil, saisons, botschafter, laden, events]
+siehe: [profil, abzeichen, saisons, botschafter, laden, events]
 ---
 
 Um dein Profilbild liegt ein **Rahmen**. Du siehst ihn überall, wo du auftauchst – in der Liga, im Chat, in Duellen, im Profil –, und zwar immer in voller Fassung, auch klein. Die meisten Rahmen sind lebendig: Da dreht eine Sonne, läuft ein Komet, flackert eine Kerze.
@@ -51,6 +51,6 @@ Dazu kommen Partner-Rahmen für alle, die über einen Partner in den Club gekomm
 
 ## Rahmenwand
 
-Im Profil anderer Mitglieder hängen alle ihre Rahmen in einer beleuchteten Vitrine – Verdientes vorn, Seltenes zuerst, mit Messingschild in Gold (verdient), Kupfer (Premium) oder Silber (Laden). Ein Tipp verrät, woher ein Rahmen stammt und wie viele im Club ihn haben – bis hin zu „Einzigartig im Club“. Wer seine Wand lieber nicht zeigt, blendet sie unter „Profil anpassen“ aus.
+Im Profil anderer Mitglieder hängen alle ihre Rahmen in einer beleuchteten Vitrine – Verdientes vorn, Seltenes zuerst, mit Messingschild in Gold (verdient), Kupfer (Premium) oder Silber (Laden). Ein Tipp verrät, aus welchem Anlass ein Rahmen stammt (etwa „Duell-Saison 3“ oder „Adventsturnier 2026“), seit welchem Monat und Jahr man ihn hat und wie viele im Club ihn haben – bis hin zu „Einzigartig im Club“. Dasselbe Blatt öffnet ein Tipp in deiner eigenen Rahmenwahl, mit „Diesen Rahmen tragen“. Wer seine Wand lieber nicht zeigt, blendet sie unter „Profil anpassen“ aus.
 
 ::rahmenwand

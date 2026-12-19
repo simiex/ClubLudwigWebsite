@@ -2,7 +2,7 @@
 titel: "Premium"
 kurz: "Das freiwillige Abo, das den Club trägt – mit Farbwelten, Komet-Rahmen, Premium-Gruppen und mehr."
 kapitel: sammeln
-reihe: 5
+reihe: 6
 stichworte: [Premium, Abo, Unterstützen, Bordeaux, Amber, Komet, Gold, Premium-Gruppen, Kostüm des Monats, Ember, Icon]
 infobox:
   - ["Art", "Abo, monatlich oder jährlich"]

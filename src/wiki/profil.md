@@ -2,7 +2,7 @@
 titel: "Profil & Banner"
 kurz: "Dein Auftritt im Club: Banner, Bio, Wohnort, Schildchen, Links, Vitrine und Statistik."
 kapitel: sammeln
-reihe: 3
+reihe: 4
 stichworte: [Profil, Banner, Bio, Wohnort, Schildchen, Instagram, YouTube, Strava, Garmin, komoot, adidas Running, Vitrine, Auszeichnungen, Statistik, Anzeigename, Sternflocken]
 infobox:
   - ["Banner", "frei, Premium, Laden, verdient"]
@@ -10,7 +10,7 @@ infobox:
   - ["Links", "Instagram, YouTube, Strava, Garmin, adidas Running, komoot"]
   - ["Wohnort", "aus der Liste oder frei"]
   - ["Name", "im Club nur einmal vergeben"]
-siehe: [rahmen, weggefaehrten, laden, premium]
+siehe: [abzeichen, rahmen, weggefaehrten, laden, premium]
 ---
 
 Dein **Profil** zeigt, wer du im Club bist. Alles, was du dort einstellst, liegt bei deinem Konto – nicht auf dem Telefon – und ist auf jedem Gerät gleich.
@@ -39,7 +39,7 @@ Instagram, YouTube, Strava, Garmin, adidas Running und komoot: Du trägst nur de
 
 ## Vitrine und Rahmenwand
 
-In der **Vitrine** stehen deine Auszeichnungen – Tagessiege, Duell-Abzeichen und mehr – in beleuchteten Fächern. Darunter hängt die **Rahmenwand** mit allen deinen [Rahmen](/wiki/rahmen/), wie selten sie sind und woher sie kommen.
+In der **Vitrine** stehen deine [Auszeichnungen](/wiki/abzeichen/) – Medaillen am Ordensband in Bronze, Silber und Gold – in beleuchteten Fächern. Ein Tipp zeigt, wann du eine bekommen hast und wie selten sie im Club ist; unter „Sammlung“ steht der ganze Katalog mit deinem Fortschritt. Darunter hängt die **Rahmenwand** mit allen deinen [Rahmen](/wiki/rahmen/): woher sie kommen, seit wann du sie hast und wie selten sie sind.
 
 ## Statistik
 

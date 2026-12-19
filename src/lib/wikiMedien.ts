@@ -36,6 +36,7 @@ export type Kopf =
   | { art: 'app'; name: keyof typeof APP_BILDER }
   | { art: 'karten'; liste: string[] }
   | { art: 'rahmen'; liste: string[] }
+  | { art: 'orden'; liste: string[] }
   | { art: 'weg'; tier: string; stufe: number }
   | { art: 'zeichen' };
 
@@ -52,6 +53,7 @@ export const KOPF: Record<string, Kopf> = {
   gruppen: { art: 'zeichen' },
   weggefaehrten: { art: 'weg', tier: 'otter', stufe: 4 },
   rahmen: { art: 'rahmen', liste: ['lichtbringer', 'weltumrunder', 'holztraeger'] },
+  abzeichen: { art: 'orden', liste: ['duellsieg_15', 'monat', 'serie_30'] },
   profil: { art: 'zeichen' },
   laden: { art: 'rahmen', liste: ['polarlicht', 'eiskrone', 'glut'] },
   premium: { art: 'rahmen', liste: ['premium'] },
@@ -79,6 +81,7 @@ export const RAHMEN_NAMEN: Record<string, string> = {
 };
 
 export const rahmenBild = (k: string) => `/wiki/rahmen/${k}.webp`;
+export const ordenBild = (k: string) => `/wiki/abzeichen/${k}.webp`;
 export const kartenFilm = (k: string) => `/wiki/karten/${k}.mp4`;
 export const kartenBild = (k: string) => `/wiki/karten/${k}.webp`;
 

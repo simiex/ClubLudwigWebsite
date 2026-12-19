@@ -34,6 +34,8 @@ export const ZEICHEN: Record<string, string> = {
 
   rahmen: `<circle cx="24" cy="21" r="17.5" class="a dreh d2" style="transform-origin:24px 21px"/><circle cx="24" cy="21" r="12"/><circle cx="24" cy="17.5" r="4"/><path d="M16.5 30c1.6-3.6 4.4-5.4 7.5-5.4s5.9 1.8 7.5 5.4"/><rect x="13" y="36" width="22" height="7" rx="3.5" class="fl"/><path d="M18 39.5h12" class="d"/>`,
 
+  abzeichen: `<path d="M16 4h16l-4 13-4 3-4-3z"/><path class="a" d="M24 4v15"/><g class="wipp" style="transform-origin:24px 20px"><circle cx="24" cy="31.5" r="11.5"/><circle cx="24" cy="31.5" r="8.3" class="d"/>${sonne(24, 31.5, 11, 'af')}</g>`,
+
   profil: `<rect x="5" y="6" width="38" height="14" rx="3"/><path class="a lauf" d="M8 16c5-6 9 2 14-3s9 3 13-1 5 0 5 0"/><circle cx="15" cy="23" r="7" class="fl"/><path d="M26 25h14M26 31h9M9 37h9M21 37h9M33 37h6"/><path class="d" d="M5 42h38"/>`,
 
   laden: `<g class="wipp" style="transform-origin:24px 6px"><path d="M24 6v6"/><path d="M14 18l10-6 10 6v22a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3z"/><circle cx="24" cy="20" r="2.2"/>${sonne(24, 32, 13)}</g>`,

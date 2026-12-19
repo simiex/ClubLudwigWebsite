@@ -27,6 +27,7 @@ import Gold from './g/Gold.astro';
 import Events from './g/Events.astro';
 import Reels from './g/Reels.astro';
 import Profil from './g/Profil.astro';
+import Abzeichen from './g/Abzeichen.astro';
 
 interface Props {
   name: string;
@@ -57,12 +58,13 @@ const TEILE: Record<string, any> = {
   events: Events,
   reels: Reels,
   profil: Profil,
+  abzeichen: Abzeichen,
 };
 const Teil = TEILE[name];
 if (name !== 'bild' && !Teil) throw new Error(`Unbekanntes Wiki-Schaubild: ::${name}`);
 ---
 
-{name === 'bild' ? <div class="grafik-bild"><Medien name={arg!} /></div> : <Teil />}
+{name === 'bild' ? <div class="grafik-bild"><Medien name={arg!} /></div> : <Teil arg={arg} />}
 
 <style>
   .grafik-bild {

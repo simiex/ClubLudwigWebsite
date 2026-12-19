@@ -2,7 +2,7 @@
 titel: "Laden"
 kurz: "Rahmen, Banner, Pakete und Outfits zum Kaufen – einmal gekauft, gehören sie dir."
 kapitel: sammeln
-reihe: 4
+reihe: 5
 stichworte: [Laden, Shop in der App, kaufen, Rahmen kaufen, Banner, Paket, Weihnachtspaket, Outfit, Rentier, Neuwahl, Wiederherstellen, Anprobe, In-App-Kauf]
 infobox:
   - ["Seit", "30. Oktober 2026 (iPhone), 7. November 2026 (Android)"]

@@ -23,7 +23,7 @@ In der Liga stehen alle Mitglieder, die an dem Tag Schritte gemeldet haben. Dein
 
 ## Tagessieger
 
-Weil manche Apps ihre Schritte erst Stunden später nach Health schieben, entscheidet der Club den Tagessieg nicht um Mitternacht endgültig. Sieben Tage lang wird er bei jedem Blick neu bestimmt – wer nachliefert, kann noch vorbeiziehen. Tagessiege sammeln sich als Auszeichnung in der Vitrine deines [Profils](/wiki/profil/).
+Weil manche Apps ihre Schritte erst Stunden später nach Health schieben, entscheidet der Club den Tagessieg nicht um Mitternacht endgültig. Sieben Tage lang wird er bei jedem Blick neu bestimmt – wer nachliefert, kann noch vorbeiziehen. Tagessiege bringen [Auszeichnungen](/wiki/abzeichen/): Tagessieger in Bronze, nach 7 Siegen Wochensieger in Silber, nach 30 Monatssieger in Gold.
 
 ## Favoriten
 

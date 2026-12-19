@@ -18,6 +18,7 @@ Wer neu im Club ist, stolpert über ein paar eigene Wörter. Hier sind sie.
 - **Abpfiff / Anpfiff** – Ende und Beginn eines [Duells](/wiki/duelle/).
 - **Arena** – die Szene im laufenden Duell: eure Weggefährten am Seil, der Knoten wandert zu dem, der führt.
 - **Ausschreiben** – ein Duell für alle anbieten, die auf „Bereit“ stehen.
+- **Auszeichnung** – Medaille am Ordensband in Bronze, Silber oder Gold. Siehe [Auszeichnungen](/wiki/abzeichen/).
 - **Bereit** – Schalter für Duelle: Wer bereit ist, erfährt von Ausschreibungen.
 - **Bestserie** – deine längste Serie bisher.
 - **Bonuskarte** – dritte Chaos-Karte für alle fünf Duell-Stempel.
@@ -52,6 +53,7 @@ Wer neu im Club ist, stolpert über ein paar eigene Wörter. Hier sind sie.
 - **Rahmenwand** – die Vitrine aller Rahmen eines Mitglieds.
 - **Rating** – deine Duell-Wertung, Start bei 1.000.
 - **Saison** – Zeitraum, in dem das Rating läuft. Siehe [Saisons](/wiki/saisons/).
+- **Selten** – Vermerk ◆ an einer Auszeichnung, die höchstens drei Prozent im Club haben.
 - **Serie** – Tage in Folge mit erreichtem Ziel.
 - **Steckbrief** – die Seite eines fremden Weggefährten.
 - **Sternflocke** – goldene Flocke, die im Winter fällt und sich fangen lässt.
@@ -62,6 +64,7 @@ Wer neu im Club ist, stolpert über ein paar eigene Wörter. Hier sind sie.
 - **Tagessieger** – Platz 1 der Tagesliga, sieben Tage vorläufig.
 - **Tagesziel** – deine Schritte für jeden Tag, ab Werk 10.000.
 - **Türchen** – ein Tag im [Adventsweg](/wiki/adventsweg/).
+- **Vitrine** – die beleuchteten Fächer mit deinen Auszeichnungen im Profil.
 - **Weggefährte** – dein Begleiter. Siehe [Weggefährten](/wiki/weggefaehrten/).
 - **Weltumrunder** – wer bei der Weltreise dabei war, als der Club wieder in Kiel ankam.
 - **Werbe-Event** – Zeitraum, in dem Einladungen besondere Preise bringen.
