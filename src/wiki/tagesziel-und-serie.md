@@ -6,7 +6,7 @@ reihe: 3
 stichworte: [Ziel, Tagesziel, Serie, Streak, Bestserie, Zielstempel, Stempel, Tagesblatt, 10.000, Etappen, Weg]
 infobox:
   - ["Start", "10.000 Schritte"]
-  - ["Wählbar", "1.000 bis 100.000"]
+  - ["Wählbar", "6.000, 8.000, 10.000, 12.000, 15.000"]
   - ["Ändern", "danach 7 Tage fest"]
   - ["Serie ab", "Tag der Registrierung"]
   - ["Schutz", "Proviant"]
@@ -18,7 +18,7 @@ Jeder Tag in Club Ludwig hat ein Ziel. Steht es, gibt es einen Stempel – und T
 
 ## Das Tagesziel
 
-Jedes Konto startet mit **10.000 Schritten**. In den Einstellungen kannst du ein eigenes Ziel zwischen 1.000 und 100.000 Schritten wählen. Ein gewähltes Ziel gilt dann sieben Tage, bevor du es wieder ändern kannst – sonst wäre die Serie nichts wert. Für jeden Tag zählt das Ziel, das an diesem Tag galt.
+Jedes Konto startet mit **10.000 Schritten**. In den Einstellungen unter „Mein Ziel“ wählst du 6.000, 8.000, 10.000, 12.000 oder 15.000 Schritte. Ein gewähltes Ziel gilt dann sieben Tage, bevor du es wieder ändern kannst – sonst wäre die Serie nichts wert. Für jeden Tag zählt das Ziel, das an diesem Tag galt.
 
 ## Der Zielstempel
 

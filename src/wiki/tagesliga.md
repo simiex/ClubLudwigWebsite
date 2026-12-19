@@ -39,4 +39,4 @@ Für deine eigenen Gruppen gibt es eine eigene Liga mit Gesamtwertung, K.-o.-Mod
 
 ## Nebel
 
-Läuft gerade ein [Chaos-Duell](/wiki/chaos-karten/) und dein Gegner hat dich in Nebel gehüllt, sieht er deinen Stand auch in der Liga nur eingefroren – sonst wäre der Nebel ja keiner.
+Hast du in einem [Chaos-Duell](/wiki/chaos-karten/) die Karte Nebel gespielt, sieht dein Gegner deinen Stand auch in der Liga nur eingefroren – sonst wäre der Nebel ja keiner. Umgekehrt genauso.
