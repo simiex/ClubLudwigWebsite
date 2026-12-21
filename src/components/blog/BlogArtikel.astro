@@ -1,0 +1,862 @@
+---
+/**
+ * Ein Blog-Artikel (src/blog/<adresse>.md, siehe src/lib/blog.ts) – für /blog/<adresse>/ und die Entwurfsvorschau.
+ * Aufbau: Pfad, Datum, Titel, Vorspann, Kartenausschnitt, „Auf einen Blick“ als Fahrkarte, Inhalt, Text
+ * (mit Schaubildern aus dem Wiki), Häufige Fragen, Weg in die App, Club-Wiki, Weiterlesen.
+ */
+import SunMark from '../SunMark.astro';
+import Grafik from '../wiki/Grafik.astro';
+import Zeichen from '../wiki/Zeichen.astro';
+import BlogKarte from './BlogKarte.astro';
+import { ARTIKEL, appPfad, blogPfad, datumLang, rubrikVon, type BlogArtikel } from '../../lib/blog';
+import { artikelVon as wikiVon, wikiPfad, type WikiArtikel } from '../../lib/wiki';
+
+interface Props {
+  artikel: BlogArtikel;
+}
+const { artikel } = Astro.props;
+
+type Stueck = { art: 'text'; html: string } | { art: 'grafik'; name: string; arg?: string };
+const teile = (await artikel.html()).split(/<p>::([a-z]+)(?:\s+([a-z0-9_-]+))?<\/p>/);
+const stuecke: Stueck[] = [];
+for (let n = 0; n < teile.length; n += 3) {
+  if (teile[n].trim()) stuecke.push({ art: 'text', html: teile[n] });
+  if (n + 1 < teile.length) stuecke.push({ art: 'grafik', name: teile[n + 1], arg: teile[n + 2] });
+}
+const rubrik = rubrikVon(artikel.rubrik);
+const abschnitte = artikel.ueberschriften.filter((h) => h.depth === 2);
+const wiki = (artikel.wiki ?? []).map(wikiVon).filter((a): a is WikiArtikel => !!a);
+const gewaehlt = (artikel.siehe ?? []).map((s) => ARTIKEL.find((a) => a.slug === s)).filter((a): a is BlogArtikel => !!a);
+// Weiterlesen: die genannten, sonst die neuesten derselben Rubrik, dann die neuesten überhaupt.
+const weiter = [...gewaehlt, ...ARTIKEL.filter((a) => a.rubrik === artikel.rubrik), ...ARTIKEL]
+  .filter((a, i, l) => a.slug !== artikel.slug && l.findIndex((b) => b.slug === a.slug) === i)
+  .slice(0, 3);
+const geaendert = artikel.geaendert && artikel.geaendert !== artikel.datum ? artikel.geaendert : null;
+---
+
+<article class="ba">
+  {
+    artikel.entwurf && (
+      <p class="ba__entwurf etikett" role="note">
+        Entwurf · nicht veröffentlicht · freigeben unter /intern/#blog
+      </p>
+    )
+  }
+
+  <nav class="ba__pfad etikett" aria-label="Pfad">
+    <a href="/blog/">Blog</a>
+    <span aria-hidden="true">/</span>
+    <a href={`/blog/#rubrik-${rubrik.id}`}>{rubrik.nr} · {rubrik.name}</a>
+  </nav>
+
+  <header class="ba__kopf">
+    <p class="ba__datum etikett">
+      <time datetime={artikel.datum}>{datumLang(artikel.datum)}</time>
+      {geaendert && <span> · aktualisiert {datumLang(geaendert)}</span>}
+    </p>
+    <h1 class="ba__titel">{artikel.titel}</h1>
+    <p class="ba__kurz">{artikel.kurz}</p>
+  </header>
+
+  <BlogKarte slug={artikel.slug} nr={rubrik.nr} rubrik={rubrik.name} minuten={artikel.minuten} />
+
+  <div class="ba__raster">
+    {
+      artikel.blick && artikel.blick.length > 0 && (
+        <aside class="blick" aria-label="Auf einen Blick">
+          <div class="blick__kopf">
+            <SunMark size={22} motion="spin" class="blick__sonne" />
+            <span class="etikett">Auf einen Blick</span>
+          </div>
+          <ol class="blick__liste">
+            {artikel.blick.map((b, n) => (
+              <li>
+                <span class="blick__nr">{String(n + 1).padStart(2, '0')}</span>
+                <span>{b}</span>
+              </li>
+            ))}
+          </ol>
+          <div class="blick__abriss" aria-hidden="true" />
+          <p class="blick__fuss etikett">Club Ludwig · Blog</p>
+        </aside>
+      )
+    }
+
+    <div class="ba__haupt">
+      {
+        abschnitte.length > 2 && (
+          <nav class="inhalt" aria-label="Inhalt">
+            <p class="etikett inhalt__titel">Inhalt</p>
+            <ol>
+              {abschnitte.map((h, n) => (
+                <li>
+                  <a href={`#${h.slug}`}>
+                    <span class="inhalt__nr">{String(n + 1).padStart(2, '0')}</span>
+                    <span>{h.text}</span>
+                  </a>
+                </li>
+              ))}
+              {artikel.faq && artikel.faq.length > 0 && (
+                <li>
+                  <a href="#fragen">
+                    <span class="inhalt__nr">?</span>
+                    <span>Häufige Fragen</span>
+                  </a>
+                </li>
+              )}
+            </ol>
+          </nav>
+        )
+      }
+
+      <div class="ba__text">
+        {stuecke.map((st) => (st.art === 'text' ? <div class="text" set:html={st.html} /> : <Grafik name={st.name} arg={st.arg} />))}
+      </div>
+
+      {
+        artikel.faq && artikel.faq.length > 0 && (
+          <section class="fragen" id="fragen" aria-labelledby="fragen-titel">
+            <h2 id="fragen-titel" class="fragen__titel">Häufige Fragen</h2>
+            {artikel.faq.map(([f, a], n) => (
+              <details class="frage" open={n === 0}>
+                <summary>
+                  <span class="frage__nr etikett">F{n + 1}</span>
+                  <span class="frage__text">{f}</span>
+                  <span class="frage__auf" aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </section>
+        )
+      }
+
+      <a class="app zeichen-wirt" href={appPfad(artikel.slug)}>
+        <span class="app__links">
+          <span class="etikett app__kicker">Club Ludwig · die App</span>
+          <span class="app__titel">Lauf nicht allein.</span>
+          <span class="app__text">
+            Deine Schritte aus dem Handy oder der Uhr – mit Tagesliga, Duellen, einem Weggefährten, der mitwächst, und dem
+            Marschkalender. Kostenlos.
+          </span>
+        </span>
+        <span class="app__rechts">
+          <SunMark size={40} motion="spin" class="app__sonne" />
+          <span class="etikett app__los">App laden →</span>
+        </span>
+      </a>
+
+      {
+        wiki.length > 0 && (
+          <section class="liste" aria-labelledby="wiki-titel">
+            <h2 id="wiki-titel" class="etikett liste__titel">Im Club-Wiki</h2>
+            <ul>
+              {wiki.map((w) => (
+                <li>
+                  <a href={wikiPfad(w.slug)} class="zeichen-wirt">
+                    <Zeichen slug={w.slug} size={36} class="liste__zeichen" />
+                    <span class="liste__name">{w.titel}</span>
+                    <span class="liste__kurz">{w.kurz}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        artikel.quellen && artikel.quellen.length > 0 && (
+          <section class="quellen" aria-labelledby="quellen-titel">
+            <h2 id="quellen-titel" class="etikett quellen__titel">Quellen</h2>
+            <ol>
+              {artikel.quellen.map(([name, url]) => (
+                <li>
+                  <a href={url} rel="noopener nofollow" target="_blank">{name}</a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        weiter.length > 0 && (
+          <section class="liste" aria-labelledby="weiter-titel">
+            <h2 id="weiter-titel" class="etikett liste__titel">Weiterlesen</h2>
+            <ul>
+              {weiter.map((w) => (
+                <li>
+                  <a href={blogPfad(w)}>
+                    <span class="etikett liste__datum">{datumLang(w.datum)}</span>
+                    <span class="liste__name">{w.titel}</span>
+                    <span class="liste__kurz">{w.kurz}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <p class="stand">
+        <span class="etikett">Club Ludwig · Bonn</span>
+        Etwas stimmt nicht? Sag es uns in der App unter Einstellungen → „Fehler melden oder Idee schicken“.
+      </p>
+    </div>
+  </div>
+</article>
+
+<script>
+  import '../../scripts/wiki-leben';
+</script>
+
+<style>
+  .ba {
+    padding: 28px 0 0;
+  }
+
+  .ba__entwurf {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    border: 1.5px dashed var(--glut);
+    border-radius: 4px;
+    color: var(--glut);
+    text-align: center;
+  }
+
+  .ba__pfad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--tinte-70);
+  }
+
+  .ba__pfad a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .ba__pfad a:hover,
+  .ba__pfad a:focus-visible {
+    color: var(--glut);
+  }
+
+  .ba__kopf {
+    margin: 22px 0 28px;
+    max-width: 860px;
+  }
+
+  .ba__datum {
+    margin: 0 0 14px;
+    color: var(--glut);
+  }
+
+  .ba__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(38px, 7.4vw, 68px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  .ba__kurz {
+    margin: 16px 0 0;
+    font-family: var(--f-titel);
+    font-style: italic;
+    font-size: clamp(19px, 2.6vw, 24px);
+    line-height: 1.38;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Raster: Text links, „Auf einen Blick“ rechts ---------- */
+  .ba__raster {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  @media (min-width: 900px) {
+    .ba__raster {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .blick {
+      grid-column: 2;
+      grid-row: 1;
+      position: sticky;
+      top: 24px;
+    }
+
+    .ba__haupt {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  /* ---------- Auf einen Blick: Fahrkarte mit Kerben ---------- */
+  .blick {
+    position: relative;
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    padding: 16px 18px 14px;
+    -webkit-mask:
+      radial-gradient(circle 9px at 0 calc(100% - 46px), transparent 8.5px, #000 9px) left / 51% 100% no-repeat,
+      radial-gradient(circle 9px at 100% calc(100% - 46px), transparent 8.5px, #000 9px) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle 9px at 0 calc(100% - 46px), transparent 8.5px, #000 9px) left / 51% 100% no-repeat,
+      radial-gradient(circle 9px at 100% calc(100% - 46px), transparent 8.5px, #000 9px) right / 51% 100% no-repeat;
+  }
+
+  .blick__kopf {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--glut);
+  }
+
+  .blick__sonne {
+    color: var(--glut);
+  }
+
+  .blick__liste {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+
+  .blick__liste li {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 10px;
+    padding: 10px 0;
+    border-top: 1px dashed var(--tinte-14);
+    font-size: 15px;
+    line-height: 1.42;
+  }
+
+  .blick__liste li:first-child {
+    border-top: 0;
+  }
+
+  .blick__nr {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12px;
+    padding-top: 2px;
+    color: var(--glut);
+  }
+
+  .blick__abriss {
+    margin: 12px -18px 0;
+    border-top: 1.5px dashed var(--tinte-45);
+  }
+
+  .blick__fuss {
+    margin: 12px 0 0;
+    font-size: 10px;
+    color: var(--tinte-45);
+    text-align: center;
+  }
+
+  /* ---------- Inhaltsverzeichnis ---------- */
+  .inhalt {
+    border-left: 1.5px solid var(--tinte);
+    padding: 2px 0 2px 18px;
+    margin: 0 0 8px;
+  }
+
+  .inhalt__titel {
+    margin: 0 0 8px;
+    color: var(--tinte-70);
+  }
+
+  .inhalt ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2 240px;
+    column-gap: 28px;
+  }
+
+  .inhalt li {
+    break-inside: avoid;
+  }
+
+  .inhalt a {
+    display: flex;
+    gap: 10px;
+    padding: 4px 0;
+    text-decoration: none;
+    font-size: 15.5px;
+  }
+
+  .inhalt a:hover span:last-child,
+  .inhalt a:focus-visible span:last-child {
+    text-decoration: underline;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 4px;
+  }
+
+  .inhalt__nr {
+    flex: none;
+    min-width: 26px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12px;
+    padding-top: 3px;
+    color: var(--glut);
+  }
+
+  /* ---------- Fließtext ---------- */
+  .ba__text {
+    counter-reset: abschnitt abb;
+  }
+
+  .text {
+    max-width: 68ch;
+    font-size: 17.5px;
+    line-height: 1.62;
+  }
+
+  .text :global(p),
+  .text :global(li) {
+    text-wrap: pretty;
+  }
+
+  .text :global(p) {
+    margin: 0 0 18px;
+  }
+
+  .text :global(h2) {
+    counter-increment: abschnitt;
+    margin: 48px 0 14px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--tinte);
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 33px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 20px;
+    text-wrap: balance;
+  }
+
+  .text :global(h2::before) {
+    content: counter(abschnitt, decimal-leading-zero);
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--glut);
+  }
+
+  .text :global(h3) {
+    margin: 30px 0 8px;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 21px;
+    line-height: 1.2;
+    scroll-margin-top: 20px;
+  }
+
+  .text :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--glut);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+
+  .text :global(a:hover),
+  .text :global(a:focus-visible) {
+    color: var(--glut);
+  }
+
+  .text :global(strong) {
+    font-weight: 700;
+  }
+
+  .text :global(em) {
+    font-family: var(--f-titel);
+    font-style: italic;
+  }
+
+  .text :global(ul),
+  .text :global(ol) {
+    margin: 0 0 20px;
+    padding-left: 22px;
+  }
+
+  .text :global(li) {
+    margin: 0 0 7px;
+  }
+
+  .text :global(li::marker) {
+    color: var(--glut);
+    font-family: var(--f-mono);
+    font-weight: 600;
+  }
+
+  .text :global(blockquote) {
+    margin: 24px 0;
+    padding: 14px 18px;
+    background: var(--flaeche);
+    border: 1.5px solid var(--tinte);
+    border-left: 4px solid var(--glut);
+    border-radius: 4px;
+  }
+
+  .text :global(blockquote::before) {
+    content: 'Merke';
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--glut);
+  }
+
+  .text :global(blockquote p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .text :global(table) {
+    width: 100%;
+    margin: 8px 0 24px;
+    border-collapse: collapse;
+    font-size: 15.5px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .text :global(th) {
+    text-align: left;
+    font-family: var(--f-mono);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tinte-70);
+    padding: 8px 12px 8px 0;
+    border-bottom: 1.5px solid var(--tinte);
+  }
+
+  .text :global(td) {
+    padding: 10px 12px 10px 0;
+    border-bottom: 1px solid var(--tinte-14);
+    vertical-align: top;
+  }
+
+  .text :global(td:first-child) {
+    font-weight: 700;
+  }
+
+  @media (max-width: 560px) {
+    .text {
+      font-size: 17px;
+    }
+
+    .text :global(table) {
+      display: block;
+      overflow-x: auto;
+      font-size: 14.5px;
+    }
+
+    .text :global(td),
+    .text :global(th) {
+      min-width: 88px;
+    }
+  }
+
+  /* ---------- Häufige Fragen ---------- */
+  .fragen {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--tinte);
+    max-width: 68ch;
+    scroll-margin-top: 20px;
+  }
+
+  .fragen__titel {
+    margin: 0 0 14px;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 33px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .frage {
+    border-top: 1px dashed var(--tinte-45);
+  }
+
+  .frage:last-child {
+    border-bottom: 1px dashed var(--tinte-45);
+  }
+
+  .frage summary {
+    display: grid;
+    grid-template-columns: 34px 1fr 18px;
+    gap: 10px;
+    align-items: start;
+    padding: 14px 0;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .frage summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .frage__nr {
+    padding-top: 4px;
+    color: var(--glut);
+  }
+
+  .frage__text {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  .frage__auf {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    margin-top: 6px;
+  }
+
+  .frage__auf::before,
+  .frage__auf::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 2px;
+    background: var(--tinte);
+    transition: transform 0.2s;
+  }
+
+  .frage__auf::after {
+    transform: rotate(90deg);
+  }
+
+  .frage[open] .frage__auf::after {
+    transform: rotate(0deg);
+  }
+
+  .frage p {
+    margin: 0 0 16px 44px;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  /* ---------- Weg in die App: Fahrkarte ---------- */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin: 48px 0 0;
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    background: var(--flaeche);
+    text-decoration: none;
+    color: inherit;
+    max-width: 68ch;
+    -webkit-mask:
+      radial-gradient(circle 9px at calc(100% - 132px) 0, transparent 8.5px, #000 9px) top / 100% 51% no-repeat,
+      radial-gradient(circle 9px at calc(100% - 132px) 100%, transparent 8.5px, #000 9px) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle 9px at calc(100% - 132px) 0, transparent 8.5px, #000 9px) top / 100% 51% no-repeat,
+      radial-gradient(circle 9px at calc(100% - 132px) 100%, transparent 8.5px, #000 9px) bottom / 100% 51% no-repeat;
+    transition: border-color 0.15s;
+  }
+
+  .app:hover,
+  .app:focus-visible {
+    border-color: var(--glut);
+  }
+
+  .app__links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+  }
+
+  .app__kicker {
+    color: var(--glut);
+  }
+
+  .app__titel {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(26px, 4vw, 32px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .app__text {
+    font-size: 15.5px;
+    line-height: 1.45;
+    color: var(--tinte-70);
+  }
+
+  .app__rechts {
+    width: 132px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-left: 1.5px dashed var(--tinte-45);
+    padding: 16px 10px;
+  }
+
+  .app :global(.app__sonne) {
+    color: var(--glut);
+  }
+
+  .app__los {
+    color: var(--tinte);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .app {
+      grid-template-columns: minmax(0, 1fr) 104px;
+      -webkit-mask: none;
+      mask: none;
+    }
+
+    .app__rechts {
+      width: 104px;
+    }
+
+    .app__los {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+    }
+
+    .app__links {
+      padding: 16px 14px;
+    }
+  }
+
+  /* ---------- Listen: Club-Wiki, Weiterlesen ---------- */
+  .liste {
+    margin-top: 44px;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .liste__titel {
+    margin: 0 0 14px;
+    color: var(--glut);
+  }
+
+  .liste ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .liste a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1.5px solid var(--tinte-14);
+    border-radius: 6px;
+    text-decoration: none;
+    background: color-mix(in srgb, var(--flaeche) 70%, transparent);
+    transition: border-color 0.15s;
+  }
+
+  .liste a:hover,
+  .liste a:focus-visible {
+    border-color: var(--glut);
+  }
+
+  .liste :global(.liste__zeichen) {
+    color: var(--glut);
+    margin-bottom: 2px;
+  }
+
+  .liste__datum {
+    color: var(--tinte-45);
+    font-size: 10.5px;
+  }
+
+  .liste__name {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 19px;
+    line-height: 1.15;
+  }
+
+  .liste__kurz {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--tinte-70);
+  }
+
+  .quellen {
+    margin-top: 36px;
+  }
+
+  .quellen__titel {
+    margin: 0 0 8px;
+    color: var(--tinte-70);
+  }
+
+  .quellen ol {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 14.5px;
+    color: var(--tinte-70);
+  }
+
+  .quellen a {
+    color: inherit;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .stand {
+    margin: 40px 0 0;
+    font-size: 14.5px;
+    color: var(--tinte-70);
+  }
+
+  .stand .etikett {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--tinte);
+  }
+</style>

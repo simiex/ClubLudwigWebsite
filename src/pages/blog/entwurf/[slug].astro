@@ -1,0 +1,20 @@
+---
+/**
+ * Vorschau eines Entwurfs (entwurf: true) – für die Freigabe unter /intern/#blog.
+ * Nicht gelistet, nicht in der Sitemap, noindex, robots.txt sperrt /blog/entwurf/.
+ */
+import MarschpassLayout from '../../../layouts/MarschpassLayout.astro';
+import BlogArtikelSeite from '../../../components/blog/BlogArtikel.astro';
+import { ENTWUERFE, type BlogArtikel } from '../../../lib/blog';
+
+export function getStaticPaths() {
+  return ENTWUERFE.map((a) => ({ params: { slug: a.slug }, props: { artikel: a } }));
+}
+
+const { artikel } = Astro.props as { artikel: BlogArtikel };
+---
+
+<MarschpassLayout title={`Entwurf: ${artikel.titel} | Club Ludwig`} description={artikel.kurz} aktiv="blog" noindex>
+  <script is:inline slot="head">document.documentElement.classList.add('wiki-js');setTimeout(function(){if(!window.wikiLebt)document.documentElement.classList.remove('wiki-js')},4000);</script>
+  <BlogArtikelSeite artikel={artikel} />
+</MarschpassLayout>

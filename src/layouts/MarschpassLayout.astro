@@ -15,12 +15,16 @@ import '@fontsource-variable/hanken-grotesk';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import { app, site } from '../config/site';
+import { ARTIKEL as BLOG } from '../lib/blog';
+
+/** Der Blog steht erst in Kopf und Fuß, wenn ein Artikel erschienen ist (Entwürfe zählen nicht). */
+const blogDa = BLOG.length > 0;
 
 interface Props {
   title: string;
   description: string;
   /** Welcher Kopf-Link als aktuelle Seite markiert wird. */
-  aktiv?: 'start' | 'maersche' | 'shop' | 'wiki';
+  aktiv?: 'start' | 'maersche' | 'shop' | 'wiki' | 'blog';
   /** Interne Seiten gehören nicht in den Suchindex. */
   noindex?: boolean;
   /** Vorschaubild für Linkvorschauen (Pfad), sonst das allgemeine. */
@@ -138,6 +142,13 @@ const hoehenlinien = kuppen.flatMap((k) =>
           >
             Wiki
           </a>
+          {
+            blogDa && (
+              <a class="etikett kopf__link" href="/blog/" aria-current={aktiv === 'blog' ? 'page' : undefined}>
+                Blog
+              </a>
+            )
+          }
           <a
             class="etikett kopf__link"
             href="/shop/"
@@ -161,6 +172,7 @@ const hoehenlinien = kuppen.flatMap((k) =>
           <a href="/maersche/">Marschkalender</a>
           <a href="/shop/">Shop</a>
           <a href="/wiki/">Club-Wiki</a>
+          {blogDa && <a href="/blog/">Blog</a>}
           <a href="/wandern-bonn/">Wandern in Bonn</a>
           <a href="/impressum/">Impressum</a>
           <a href="/datenschutz/">Datenschutz</a>

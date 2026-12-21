@@ -66,6 +66,7 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
           <button type="button" role="tab" data-reiter="maersche" aria-pressed="false">Märsche <span class="nb-punkt" data-mr-zaehler hidden></span></button>
           <button type="button" role="tab" data-reiter="shop" aria-pressed="false">Shop <span class="nb-punkt" data-sh-zaehler hidden></span></button>
           <button type="button" role="tab" data-reiter="live" aria-pressed="false">Live <span class="nb-punkt nb-punkt--live" data-lv-zaehler hidden></span></button>
+          <button type="button" role="tab" data-reiter="blog" aria-pressed="false">Blog <span class="nb-punkt" data-bl-zaehler hidden></span></button>
         </div>
       </nav>
       <!-- Nachrichten: Clubchat und Direktchats (src/scripts/intern-chat.ts) -->
@@ -108,6 +109,15 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
         <p class="in__text sh-erkl">Bezahlt heißt: in Tapstitch aufgeben (Stücke kopieren, Lieferung an dich), dann „In Tapstitch aufgegeben“. Kommt die Sendungsnummer, „Versendet – Mail schicken“. Erstatten geht in Stripe – der Status folgt von selbst. Ist eine Bestellung durch, „Weglegen“ – sie bleibt gespeichert und kommt über „auch weggelegte“ zurück.</p>
         <p class="meldung" data-sh-meldung></p>
         <div class="sh-liste" data-sh-liste></div>
+      </div>
+      <!-- Blog: Entwürfe der geplanten Aufgabe freigeben (src/scripts/intern-blog.ts, src/lib/blog.ts) -->
+      <div class="bl" data-teil="blog" hidden>
+        <h2 class="in__h2">Entwürfe <span class="etikett leise" data-bl-anzahl></span></h2>
+        <p class="in__text bl-erkl">Die Aufgabe „Club Ludwig: Blog schreiben“ legt montags und donnerstags einen Entwurf an. Lies ihn in der Vorschau und urteile: „Freigeben“ veröffentlicht ihn, „Überarbeiten“ schickt ihn mit deiner Notiz zurück, „Verwerfen“ löscht ihn – jeweils beim nächsten Lauf.</p>
+        <p class="meldung" data-bl-meldung></p>
+        <div class="bl-liste" data-bl-entwuerfe></div>
+        <h2 class="in__h2">Erschienen</h2>
+        <div class="bl-erschienen" data-bl-erschienen></div>
       </div>
       <!-- Live: wer gerade im Shop ist (src/scripts/intern-live.ts, SHOP.md) -->
       <div class="lv" data-teil="live" hidden></div>
@@ -1063,6 +1073,37 @@ import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
     font-size: 14px;
   }
   /* Märsche – Karten entstehen im Skript, darum :global */
+  .bl { display: grid; gap: 14px; padding: 12px 0 48px; }
+  .bl-erkl { margin: -6px 0 0; max-width: 62ch; }
+  .bl .meldung { margin: 0; min-height: 0; }
+  .bl-liste { display: grid; gap: 12px; margin-bottom: 18px; }
+  .bl :global(.bl-karte) { border: 1.5px solid var(--tinte); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; }
+  .bl :global(.bl-karte--frei), .bl :global(.bl-karte--verwerfen) { border-style: dashed; border-color: var(--tinte-45); }
+  .bl :global(.bl-etikett) { margin: 0; color: var(--glut); }
+  .bl :global(.bl-titel) { margin: 0; font-family: var(--f-titel); font-weight: 650; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; }
+  .bl :global(.bl-kurz) { margin: 0; color: var(--tinte-70); font-size: 15px; }
+  .bl :global(.bl-stand) { margin: 4px 0 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tinte-70); }
+  .bl :global(.bl-punkt) { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--glut); }
+  .bl :global(.bl-punkt--frei) { background: #3f8f5a; }
+  .bl :global(.bl-punkt--ueberarbeiten) { background: var(--tinte-45); }
+  .bl :global(.bl-punkt--verwerfen) { background: transparent; border: 1.5px solid var(--tinte-45); }
+  .bl :global(.bl-notiz) { margin: 0; white-space: pre-wrap; padding: 10px 12px; border-left: 3px solid var(--glut); background: color-mix(in srgb, var(--glut) 7%, transparent); font-size: 14.5px; }
+  .bl :global(.bl-knoepfe) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .bl :global(.bl-link) { font-size: 14px; font-weight: 600; color: var(--glut); margin-right: 8px; }
+  .bl :global(.knopf) { font: inherit; font-weight: 600; font-size: 14px; padding: 8px 16px; border: 2px solid var(--tinte); border-radius: 4px; background: var(--tinte); color: var(--grund); cursor: pointer; }
+  .bl :global(.knopf--leise) { background: transparent; color: var(--tinte); padding: 8px 14px; }
+  .bl :global(.knopf:disabled) { opacity: 0.5; cursor: default; }
+  .bl :global(.bl-form) { display: grid; gap: 8px; margin-top: 6px; }
+  .bl :global(.bl-form textarea) { font: inherit; font-size: 15px; padding: 9px 11px; border: 1.5px solid var(--tinte-45); border-radius: 4px; background: transparent; color: var(--tinte); width: 100%; box-sizing: border-box; resize: vertical; }
+  .bl :global(.bl-form textarea:focus) { outline: none; border-color: var(--glut); }
+  .bl :global(.bl-form .knopf) { justify-self: start; }
+  .bl :global(.bl-leer) { margin: 0; color: var(--tinte-45); }
+  .bl-erschienen { display: grid; }
+  .bl :global(.bl-zeile) { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px dashed var(--tinte-45); text-decoration: none; color: inherit; }
+  .bl :global(.bl-zeile:hover .bl-zeile-titel) { color: var(--glut); }
+  .bl :global(.bl-zeile-titel) { font-family: var(--f-titel); font-weight: 600; font-size: 17px; }
+  .bl :global(.bl-datum) { color: var(--tinte-45); }
+  @media (max-width: 560px) { .bl :global(.bl-zeile) { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   .mr { display: grid; gap: 14px; padding: 12px 0 48px; }
   .mr-erkl { margin: -6px 0 0; max-width: 62ch; }
   .mr .meldung { margin: 0; min-height: 0; }

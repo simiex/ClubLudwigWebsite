@@ -11,6 +11,7 @@ import { initNachrichten } from './intern-chat';
 import { initMaersche } from './intern-maersche';
 import { initShop } from './intern-shop';
 import { initLive } from './intern-live';
+import { initBlog } from './intern-blog';
 
 type Tag = { tag: string; neu: number; neu_ios: number; neu_android: number; gesamt: number; aktiv: number };
 type Mitglied = {
@@ -672,6 +673,7 @@ export function initIntern() {
   let maersche: ReturnType<typeof initMaersche> | null = null;
   let shop: ReturnType<typeof initShop> | null = null;
   let live: ReturnType<typeof initLive> | null = null;
+  let blog: ReturnType<typeof initBlog> | null = null;
   const TITEL = {
     mitglieder: 'Mitglieder',
     nutzung: 'Nutzung',
@@ -680,6 +682,7 @@ export function initIntern() {
     maersche: 'Märsche',
     shop: 'Shop',
     live: 'Live',
+    blog: 'Blog',
   } as const;
   /** Reiter mit Zahlen der App – nur dort gilt der Zeitraum und wird gezeichnet. */
   const ZAHLEN = new Set<string>(['mitglieder', 'nutzung', 'umsatz']);
@@ -696,6 +699,7 @@ export function initIntern() {
     void maersche?.sichtbar(reiter === 'maersche');
     void shop?.sichtbar(reiter === 'shop');
     void live?.sichtbar(reiter === 'live');
+    void blog?.sichtbar(reiter === 'blog');
     if (ZAHLEN.has(reiter) && stand) zeichnen();
     // Auf dem Telefon den gewählten Reiter in die Leiste holen.
     const leiste = root!.querySelector<HTMLElement>('.reiter');
@@ -723,6 +727,13 @@ export function initIntern() {
     if (!live) {
       const punkt = root!.querySelector<HTMLElement>('[data-lv-zaehler]')!;
       live = initLive(root!.querySelector<HTMLElement>('[data-teil="live"]')!, supabase, (n) => {
+        punkt.hidden = n === 0;
+        punkt.textContent = String(n);
+      });
+    }
+    if (!blog) {
+      const punkt = root!.querySelector<HTMLElement>('[data-bl-zaehler]')!;
+      blog = initBlog(root!.querySelector<HTMLElement>('[data-teil="blog"]')!, supabase, (n) => {
         punkt.hidden = n === 0;
         punkt.textContent = String(n);
       });

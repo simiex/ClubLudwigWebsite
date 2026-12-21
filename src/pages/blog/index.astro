@@ -1,0 +1,503 @@
+---
+/**
+ * Blog – Übersicht: der neueste Artikel als Fahrkarte, darunter je Rubrik die Artikel (neueste zuerst).
+ * Artikel liegen als Markdown in src/blog/ (siehe src/lib/blog.ts). Solange nichts erschienen ist: noindex.
+ */
+import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
+import SunMark from '../../components/SunMark.astro';
+import { ARTIKEL, RUBRIKEN, blogPfad, datumLang, rubrikVon } from '../../lib/blog';
+
+const neuester = ARTIKEL[0];
+const rubriken = RUBRIKEN.map((r) => ({ ...r, artikel: ARTIKEL.filter((a) => a.rubrik === r.id && a !== neuester) })).filter(
+  (r) => r.artikel.length > 0,
+);
+const leer = ARTIKEL.length === 0;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Club Ludwig – Blog',
+  url: new URL('/blog/', Astro.site).href,
+  inLanguage: 'de',
+  description: 'Märsche, Langstrecke und Schritte: Ratgeber und Zahlen aus dem Club Ludwig.',
+  publisher: { '@type': 'Organization', name: 'Club Ludwig', url: Astro.site?.href },
+  blogPost: ARTIKEL.slice(0, 20).map((a) => ({
+    '@type': 'BlogPosting',
+    headline: a.titel,
+    datePublished: a.datum,
+    url: new URL(blogPfad(a), Astro.site).href,
+  })),
+};
+---
+
+<MarschpassLayout
+  title="Blog – Märsche, Langstrecke und Schritte | Club Ludwig"
+  description="Ratgeber für Märsche und Langstrecke, alles übers Schrittezählen mit Handy und Uhr und die Termine der Saison – aus dem Club Ludwig."
+  aktiv="blog"
+  noindex={leer}
+>
+  <link rel="alternate" type="application/rss+xml" title="Club Ludwig – Blog" href="/blog/rss.xml" slot="head" />
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <section class="held">
+    <p class="etikett held__kicker">
+      <SunMark size={22} motion="spin" class="held__sonne" />
+      Blog · aus dem Club
+    </p>
+    <h1 class="held__titel">
+      Unterwegs gelernt.
+      <em>Märsche, Schritte, Langstrecke.</em>
+    </h1>
+    <p class="held__text">
+      Was wir über lange Wege, gezählte Schritte und volle Marschkalender wissen – aufgeschrieben für alle, die losgehen
+      wollen. Ob 30 Kilometer oder 100.
+    </p>
+    {
+      rubriken.length > 1 && (
+        <nav class="rubriken" aria-label="Rubriken">
+          {rubriken.map((r) => (
+            <a href={`#rubrik-${r.id}`} class="etikett">
+              <span class="rubriken__nr">{r.nr}</span> {r.name}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </section>
+
+  {
+    neuester && (
+      <a class="neu" href={blogPfad(neuester)}>
+        <span class="neu__links">
+          <span class="etikett neu__kicker">
+            Neu · <time datetime={neuester.datum}>{datumLang(neuester.datum)}</time>
+          </span>
+          <span class="neu__titel">{neuester.titel}</span>
+          <span class="neu__kurz">{neuester.kurz}</span>
+        </span>
+        <span class="neu__rechts">
+          <span class="etikett neu__rubrik">
+            {rubrikVon(neuester.rubrik).nr} · {rubrikVon(neuester.rubrik).name}
+          </span>
+          <span class="neu__zeit">{neuester.minuten}</span>
+          <span class="etikett neu__einheit">Min. Lesen</span>
+          <span class="etikett neu__los">Lesen →</span>
+        </span>
+      </a>
+    )
+  }
+
+  {
+    rubriken.map((r) => (
+      <section class="rubrik" id={`rubrik-${r.id}`} aria-labelledby={`rubrik-${r.id}-titel`}>
+        <header class="rubrik__kopf">
+          <span class="rubrik__nr">{r.nr}</span>
+          <div>
+            <h2 class="rubrik__titel" id={`rubrik-${r.id}-titel`}>
+              {r.name}
+            </h2>
+            <p class="rubrik__zeile">{r.zeile}</p>
+          </div>
+        </header>
+        <ul class="zeilen">
+          {r.artikel.map((a) => (
+            <li>
+              <a href={blogPfad(a)}>
+                <time class="etikett zeilen__datum" datetime={a.datum}>
+                  {datumLang(a.datum)}
+                </time>
+                <span class="zeilen__mitte">
+                  <span class="zeilen__titel">{a.titel}</span>
+                  <span class="zeilen__kurz">{a.kurz}</span>
+                </span>
+                <span class="etikett zeilen__los" aria-hidden="true">
+                  {a.minuten} Min. →
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+
+  {
+    leer && (
+      <section class="leer">
+        <SunMark size={40} motion="breathe" class="leer__sonne" />
+        <p class="leer__titel">Die ersten Artikel sind unterwegs.</p>
+        <p class="leer__text">
+          Bis dahin: alle Termine im <a href="/maersche/">Marschkalender</a> und alles über die App im{' '}
+          <a href="/wiki/">Club-Wiki</a>.
+        </p>
+      </section>
+    )
+  }
+
+  {
+    !leer && (
+      <p class="fuss etikett">
+        <a href="/blog/rss.xml">RSS</a>
+        <span aria-hidden="true">·</span>
+        <a href="/wiki/">Club-Wiki</a>
+        <span aria-hidden="true">·</span>
+        <a href="/maersche/">Marschkalender</a>
+      </p>
+    )
+  }
+</MarschpassLayout>
+
+<style>
+  .held {
+    padding: 36px 0 28px;
+    max-width: 860px;
+  }
+
+  .held__kicker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--glut);
+  }
+
+  .held :global(.held__sonne) {
+    color: var(--glut);
+  }
+
+  .held__titel {
+    margin: 18px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(44px, 9vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'opsz' 144, 'SOFT' 30;
+  }
+
+  .held__titel em {
+    display: block;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--tinte-70);
+    font-size: 0.6em;
+    line-height: 1.1;
+    margin-top: 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .held__text {
+    margin: 22px 0 0;
+    max-width: 58ch;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--tinte-70);
+    text-wrap: pretty;
+  }
+
+  .rubriken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 22px;
+  }
+
+  .rubriken a {
+    text-decoration: none;
+    color: var(--tinte);
+    border-bottom: 1.5px solid var(--tinte-14);
+    padding-bottom: 3px;
+  }
+
+  .rubriken a:hover,
+  .rubriken a:focus-visible {
+    border-color: var(--glut);
+  }
+
+  .rubriken__nr {
+    color: var(--glut);
+  }
+
+  /* ---------- Neuester Artikel: Fahrkarte ---------- */
+  .neu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 168px;
+    margin: 8px 0 0;
+    border: 1.5px solid var(--tinte);
+    border-radius: 6px;
+    background: var(--flaeche);
+    text-decoration: none;
+    color: inherit;
+    -webkit-mask:
+      radial-gradient(circle 10px at calc(100% - 168px) 0, transparent 9.5px, #000 10px) top / 100% 51% no-repeat,
+      radial-gradient(circle 10px at calc(100% - 168px) 100%, transparent 9.5px, #000 10px) bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle 10px at calc(100% - 168px) 0, transparent 9.5px, #000 10px) top / 100% 51% no-repeat,
+      radial-gradient(circle 10px at calc(100% - 168px) 100%, transparent 9.5px, #000 10px) bottom / 100% 51% no-repeat;
+    transition: border-color 0.15s;
+  }
+
+  .neu:hover,
+  .neu:focus-visible {
+    border-color: var(--glut);
+  }
+
+  .neu__links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 26px;
+  }
+
+  .neu__kicker {
+    color: var(--glut);
+  }
+
+  .neu__titel {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .neu__kurz {
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: var(--tinte-70);
+    max-width: 60ch;
+  }
+
+  .neu__rechts {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 18px 12px;
+    border-left: 1.5px dashed var(--tinte-45);
+    text-align: center;
+  }
+
+  .neu__rubrik {
+    color: var(--tinte-70);
+    margin-bottom: 10px;
+  }
+
+  .neu__zeit {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 48px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .neu__einheit {
+    color: var(--tinte-70);
+  }
+
+  .neu__los {
+    margin-top: 14px;
+    color: var(--glut);
+  }
+
+  @media (max-width: 600px) {
+    .neu {
+      grid-template-columns: minmax(0, 1fr);
+      -webkit-mask: none;
+      mask: none;
+    }
+
+    .neu__links {
+      padding: 20px 18px;
+    }
+
+    .neu__rechts {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px 10px;
+      border-left: 0;
+      border-top: 1.5px dashed var(--tinte-45);
+      padding: 12px 18px;
+      text-align: left;
+    }
+
+    .neu__rubrik {
+      margin: 0;
+    }
+
+    .neu__zeit {
+      font-size: 15px;
+      font-family: var(--f-mono);
+      font-weight: 600;
+    }
+
+    .neu__los {
+      margin: 0 0 0 auto;
+    }
+  }
+
+  /* ---------- Rubriken ---------- */
+  .rubrik {
+    margin-top: 56px;
+    scroll-margin-top: 20px;
+  }
+
+  .rubrik__kopf {
+    display: grid;
+    grid-template-columns: 58px 1fr;
+    gap: 14px;
+    align-items: start;
+    padding-top: 16px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .rubrik__nr {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 44px;
+    line-height: 0.9;
+    color: var(--glut);
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .rubrik__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: clamp(28px, 4.2vw, 36px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .rubrik__zeile {
+    margin: 6px 0 0;
+    color: var(--tinte-70);
+    font-size: 15.5px;
+  }
+
+  .zeilen {
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+
+  .zeilen li {
+    border-top: 1px dashed var(--tinte-45);
+  }
+
+  .zeilen li:last-child {
+    border-bottom: 1px dashed var(--tinte-45);
+  }
+
+  .zeilen a {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    gap: 18px;
+    align-items: baseline;
+    padding: 16px 0;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .zeilen__datum {
+    color: var(--tinte-45);
+  }
+
+  .zeilen__mitte {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .zeilen__titel {
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .zeilen__kurz {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--tinte-70);
+  }
+
+  .zeilen__los {
+    color: var(--tinte-45);
+    white-space: nowrap;
+  }
+
+  .zeilen a:hover .zeilen__titel,
+  .zeilen a:focus-visible .zeilen__titel {
+    color: var(--glut);
+  }
+
+  .zeilen a:hover .zeilen__los,
+  .zeilen a:focus-visible .zeilen__los {
+    color: var(--glut);
+  }
+
+  @media (max-width: 640px) {
+    .zeilen a {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .zeilen__los {
+      display: none;
+    }
+  }
+
+  /* ---------- Leer ---------- */
+  .leer {
+    margin: 12px 0 0;
+    padding: 28px 24px;
+    border: 1.5px dashed var(--tinte-45);
+    border-radius: 6px;
+    max-width: 640px;
+  }
+
+  .leer :global(.leer__sonne) {
+    color: var(--glut);
+  }
+
+  .leer__titel {
+    margin: 14px 0 6px;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .leer__text {
+    margin: 0;
+    color: var(--tinte-70);
+  }
+
+  .leer__text a {
+    color: inherit;
+    text-decoration-color: var(--glut);
+    text-underline-offset: 3px;
+  }
+
+  .fuss {
+    display: flex;
+    gap: 10px;
+    margin: 48px 0 0;
+    color: var(--tinte-45);
+  }
+
+  .fuss a {
+    color: var(--tinte-70);
+    text-decoration: none;
+  }
+
+  .fuss a:hover,
+  .fuss a:focus-visible {
+    color: var(--glut);
+  }
+</style>

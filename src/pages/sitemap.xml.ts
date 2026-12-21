@@ -9,11 +9,12 @@ import type { APIRoute } from 'astro';
 import { REGIONEN, hatTerminSeite, loadKalender, terminPfad } from '../lib/kalender';
 import { produkte } from '../lib/shop';
 import { ARTIKEL } from '../lib/wiki';
+import { ARTIKEL as BLOG, blogPfad } from '../lib/blog';
 
 export const GET: APIRoute = async ({ site }) => {
   const termine = (await loadKalender()).filter(hatTerminSeite);
   const heute = new Date().toISOString().slice(0, 10);
-  const seiten: { pfad: string; prio: string; freq: string }[] = [
+  const seiten: { pfad: string; prio: string; freq: string; geaendert?: string }[] = [
     { pfad: '/', prio: '1.0', freq: 'weekly' },
     { pfad: '/maersche/', prio: '0.9', freq: 'daily' },
     ...REGIONEN.map((r) => ({ pfad: `/maersche/${r.slug}/`, prio: '0.8', freq: 'weekly' })),
@@ -24,6 +25,9 @@ export const GET: APIRoute = async ({ site }) => {
     // Club-Wiki: Hauptseite und jeder Artikel (src/wiki/*.md).
     { pfad: '/wiki/', prio: '0.8', freq: 'weekly' },
     ...ARTIKEL.map((a) => ({ pfad: `/wiki/${a.slug}/`, prio: '0.6', freq: 'monthly' })),
+    // Blog: nur Erschienenes, mit echtem Datum (Entwürfe nie – die liegen unter /blog/entwurf/).
+    ...(BLOG.length > 0 ? [{ pfad: '/blog/', prio: '0.8', freq: 'weekly', geaendert: BLOG[0].geaendert ?? BLOG[0].datum }] : []),
+    ...BLOG.map((a) => ({ pfad: blogPfad(a), prio: '0.7', freq: 'monthly', geaendert: a.geaendert ?? a.datum })),
     // Alte Neon-Seite, aber die einzige zu „Wandern in Bonn“ – im Fuß verlinkt, soll gefunden werden.
     { pfad: '/wandern-bonn/', prio: '0.7', freq: 'monthly' },
     { pfad: '/impressum/', prio: '0.2', freq: 'yearly' },
@@ -39,7 +43,7 @@ export const GET: APIRoute = async ({ site }) => {
 ${seiten
   .map(
     (s) =>
-      `  <url><loc>${new URL(s.pfad, site).href}</loc><lastmod>${heute}</lastmod><changefreq>${s.freq}</changefreq><priority>${s.prio}</priority></url>`,
+      `  <url><loc>${new URL(s.pfad, site).href}</loc><lastmod>${s.geaendert ?? heute}</lastmod><changefreq>${s.freq}</changefreq><priority>${s.prio}</priority></url>`,
   )
   .join('\n')}
 </urlset>
