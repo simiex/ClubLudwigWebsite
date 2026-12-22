@@ -37,6 +37,12 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     E-Mail: {email ? <a href={`mailto:${email}`}>{email}</a> : MISSING('contact.email')}
   </p>
 
+  <h2>Gilt auch für</h2>
+  <p>
+    Dieses Impressum gilt auch für die Auftritte des Club Ludwig bei Instagram
+    (<a href="https://instagram.com/clubludwig">instagram.com/clubludwig</a>) und YouTube.
+  </p>
+
   <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
   <p>
     {responsibleName ?? MISSING('legal.responsibleName')}<br />
