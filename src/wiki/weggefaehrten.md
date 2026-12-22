@@ -10,7 +10,7 @@ infobox:
   - ["Stufen", "fünf, bei Level 1, 10, 20, 30, 40"]
   - ["Punkte", "ab dem Tag der Wahl"]
   - ["Wahl", "endgültig – Neuwahl im Laden"]
-  - ["Name", "einmal, 2–16 Buchstaben"]
+  - ["Name", "2–16 Buchstaben, alle 30 Tage neu"]
   - ["Im Duell", "Pflicht – er tritt für dich an"]
 siehe: [duelle, tagesziel-und-serie, laden, premium, botschafter]
 ---
@@ -64,7 +64,7 @@ Auf seiner Seite zeigt **„Heute für ihn“**, was du heute schon geholt hast 
 
 ## Name
 
-Ein Tipp auf den Titel seiner Seite tauft ihn. Ein Name hat 2 bis 16 Buchstaben, ist im Club nur einmal vergeben und wird geprüft. Getauft wird **einmal und endgültig**.
+Ein Tipp auf den Titel seiner Seite tauft ihn. Ein Name hat 2 bis 16 Buchstaben, ist im Club nur einmal vergeben und wird geprüft. Umtaufen geht **alle 30 Tage** – der alte Name wird dann frei für andere.
 
 ## Kleiderschrank
 
