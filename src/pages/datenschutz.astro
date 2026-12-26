@@ -34,6 +34,15 @@ import { contact, hosting, legal, resolve, social } from '../config/site';
  * club_garmin_melden; gespeichert wird der SHA-256 des Geraete-Tokens,
  * Zeitpunkt und letzte Schrittzahl (club_garmin_geraet, loescht mit dem Konto).
  *
+ * FERNWEGE (ab 1.1.2027, Abschnitt #fernwege)
+ * Die App liest Workouts (Gehen, Wandern, Laufen) samt GPS-Route aus Apple
+ * Health / Health Connect. Nur Spuren in der Naehe einer Strecke verlassen
+ * das Geraet (ausgeduennt, ca. 25 m), der Server vergleicht sie mit dem Weg
+ * und verwirft sie; gespeichert werden nur gegangene Wegpunkte, Stempel,
+ * je Wanderung Kennung/Zeitraum/Art/Quelle/km/Ergebnis und die Gehzeit
+ * (App-Repo: supabase/fernwege-echt.sql, fernwege-absolventen.sql,
+ * src/lib/fernwege.ts, src/lib/fernwegeSpur.ts). Alles loescht mit dem Konto.
+ *
  * DIE APP-ABSCHNITTE KAMEN SPÄTER DAZU (September 2026)
  * Dieser Text beschrieb ein Jahr lang nur die Website, während die App längst
  * Schritte aus Apple Health las und sie anderen Mitgliedern zeigte. Das sind
@@ -172,6 +181,10 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     <li><strong>aktive Kalorien</strong></li>
     <li><strong>Bewegungs- und Trainingszeiten</strong></li>
     <li><strong>erklommene Stockwerke</strong>, woraus die App deine Höhenmeter berechnet</li>
+    <li>
+      <strong>Wanderungen, Spaziergänge und Läufe mit ihrer GPS-Spur</strong> – nur, wenn du die
+      Fernwege nutzt und dafür eigens zustimmst (siehe <a href="#fernwege">Fernwege</a>)
+    </li>
   </ul>
   <p>
     Andere Werte, die in Apple Health oder Health Connect liegen – etwa Herzfrequenz, Schlaf,
@@ -181,7 +194,8 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     Auf unseren Server übertragen wird daraus eine <strong>Tageszusammenfassung</strong>: Datum,
     Schritte, Kilometer und Höhenmeter. Nimmst du an einem Duell teil, kommt dazu deine
     <strong>Schrittzahl im Zeitraum des Duells</strong>. Einzelne Trainingseinheiten, sonstige
-    Uhrzeiten innerhalb des Tages oder Rohdaten verlassen dein Gerät nicht. Trägst du einen Wert von Hand nach, kannst du
+    Uhrzeiten innerhalb des Tages oder Rohdaten verlassen dein Gerät nicht – mit einer
+    Ausnahme, den <a href="#fernwege">Fernwegen</a>, die unten eigens beschrieben sind. Trägst du einen Wert von Hand nach, kannst du
     freiwillig ein Foto als Nachweis anhängen; dieses Bild speichern wir mit.
   </p>
   <p>
@@ -249,6 +263,66 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
     ausdrückliche Freigabe für diesen Weg. Du kannst die Uhr jederzeit in der App unter
     Einstellungen → Garmin-Uhr trennen oder die Uhren-App von der Uhr löschen – danach kommen keine
     neuen Werte mehr an.
+  </p>
+
+  <h2 id="fernwege">Fernwege: Wanderungen mit GPS-Spur</h2>
+  <p>
+    Ab Januar 2027 kannst du in der App echte Fernwanderwege gehen und dir jede Etappe in einen
+    Pass stempeln lassen. Die App zeichnet dafür <strong>selbst nichts auf</strong>: Sie fragt
+    keinen Standort ab, weder im Vordergrund noch im Hintergrund. Sie liest stattdessen die
+    Wanderungen, die deine Uhr oder eine Wander-App ohnehin in Apple Health beziehungsweise
+    Health Connect ablegt – nur <strong>Gehen, Wandern und Laufen</strong>, jeweils mit Beginn,
+    Ende, Art, der aufzeichnenden App und, soweit vorhanden, der <strong>GPS-Spur</strong>.
+    Andere Trainingsarten liest sie nicht.
+  </p>
+  <p>
+    Gelesen wird erst, wenn du auf der Seite „Fernwege“ die Freigabe erteilst – auf dem iPhone
+    im Systemdialog von Apple Health (Trainings und Trainingsrouten). Auf Android gibt Health
+    Connect die Spur einer Wanderung, die eine andere App aufgezeichnet hat, erst heraus, wenn du
+    für genau diese Wanderung zustimmst.
+  </p>
+  <p>
+    Die Spur wird zuerst <strong>auf deinem Gerät</strong> geprüft: Nur Wanderungen, die in der
+    Nähe einer der Fernweg-Strecken liegen, verlassen das Telefon. Alle anderen merkt sich die App
+    lokal, damit sie sie nicht erneut liest, und schickt nichts davon. Übertragen wird eine
+    ausgedünnte Fassung der Spur (etwa ein Punkt alle 25 Meter, mit Zeitpunkt). Unser Server legt
+    sie auf den Weg, stellt fest, welche Abschnitte du gegangen bist, und verwirft sie danach.
+    <strong>Die GPS-Spur selbst speichern wir nicht.</strong> Ob die Strecke zu Fuß gegangen
+    wurde, prüfen wir dabei am Tempo der Spur und an deinem Schrittwert des Tages.
+  </p>
+  <p>Gespeichert werden nur:</p>
+  <ul>
+    <li>welche Wegpunkte der Strecke du gegangen bist, mit dem Tag</li>
+    <li>die <strong>Stempel</strong> je Etappe mit Datum</li>
+    <li>
+      je geprüfter Wanderung: eine Kennung aus Apple Health beziehungsweise Health Connect,
+      Beginn und Ende, Art, die aufzeichnende App, die Kilometer auf dem Weg und das Ergebnis der
+      Prüfung
+    </li>
+    <li>je Wanderung und Strecke die <strong>Gehzeit</strong> auf dem Weg (ohne Pausen)</li>
+  </ul>
+  <p>
+    Hast du eine Strecke ganz gegangen, stehst du für andere Mitglieder in der Liste derer, die
+    sie geschafft haben – mit Anzeigename, Profilbild, Gehzeit, Zahl der Tage und Touren und dem
+    Tag, an dem die Strecke fertig war. Rahmen und Medaille sind wie andere Auszeichnungen in
+    deinem Profil zu sehen. Wie viele Mitglieder eine Etappe gestempelt haben, zeigen wir nur als
+    Zahl. Deine Spur, Uhrzeiten und angefangene Etappen sieht niemand; wer gesperrt ist, sieht
+    dich auch in dieser Liste nicht.
+  </p>
+  <p>
+    Weil Bewegungs- und Standortdaten zusammen viel über dich verraten, behandeln wir sie wie die
+    übrigen <a href="#gesundheitsdaten">Gesundheits- und Fitnessdaten</a>: Rechtsgrundlage ist
+    deine ausdrückliche Einwilligung (Art.&nbsp;9&nbsp;Abs.&nbsp;2 lit.&nbsp;a in Verbindung mit
+    Art.&nbsp;6&nbsp;Abs.&nbsp;1 lit.&nbsp;a DSGVO), die du mit der Freigabe auf der Seite
+    „Fernwege“ und im Systemdialog erteilst. Du kannst sie jederzeit widerrufen, indem du in Apple
+    Health beziehungsweise Health Connect den Zugriff auf Trainings und Routen entziehst; danach
+    liest die App keine Wanderungen mehr. Bereits gespeicherte Stempel und Einträge bleiben, bis
+    du dein Konto löschst oder uns formlos um ihre Löschung bittest.
+  </p>
+  <p>
+    Die Wege stammen aus OpenStreetMap und liegen auf unserem Server; beim Ansehen der Karten
+    wird nichts an OpenStreetMap übertragen. Lädst du eine Strecke als GPX-Datei herunter,
+    entsteht die Datei auf deinem Gerät, und wir speichern dazu nichts über dich.
   </p>
 
   <h2 id="sichtbarkeit">Was andere Mitglieder von dir sehen</h2>
@@ -491,7 +565,7 @@ const MISSING = (field: string) => `[FEHLT: ${field} – siehe src/config/site.t
   </p>
   <p>
     Für die App gilt dasselbe: Deine Tageswerte aus Health, Bewegungssensor und Garmin-Uhr,
-    die Kopplung deiner Uhr, Höhenmeter,
+    die Kopplung deiner Uhr, Höhenmeter, Fernweg-Stempel und geprüfte Wanderungen,
     Duelle und Duellstände, Abzeichen,
     Chat- und Direktnachrichten sowie das Push-Token werden zusammen mit dem Konto gelöscht.
     Eine einzige Ausnahme sind die Fehler- und Absturzberichte – dort wird die Benutzerkennung
