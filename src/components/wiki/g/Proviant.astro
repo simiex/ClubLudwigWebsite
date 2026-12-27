@@ -1,12 +1,13 @@
 ---
 /**
- * Proviant zum Ausprobieren: fünf Flaschen am Gurt (je ein Tagesziel). Ein großer Tag füllt nach,
+ * Proviant zum Ausprobieren: Flaschen am Gurt (je ein Tagesziel) – bis Ende 2026 fünf, ab 1.1.2027 eine
+ * (die App kürzt dann ebenso; die Seite schaltet im Browser nach Datum um). Ein großer Tag füllt nach,
  * ein kurzer Tag nimmt genau die fehlenden Schritte – reicht der Vorrat nicht, reißt die Serie.
  */
 import Tafel from './Tafel.astro';
 ---
 
-<Tafel titel="Proviant zum Ausprobieren" hinweis="Tagesziel 10.000" unter="Höchstens fünfmal das Tagesziel passt in den Vorrat. Aufgefüllt wird nur ein abgeschlossener Tag – und nur deine eigene Serie; Ligen, Duelle und Weggefährte sehen den Proviant nie.">
+<Tafel titel="Proviant zum Ausprobieren" hinweis="Tagesziel 10.000" unter="Höchstens ein Tagesziel passt in den Vorrat (bis Ende 2026: fünf). Aufgefüllt wird nur ein abgeschlossener Tag – und nur deine eigene Serie; Ligen, Duelle und Weggefährte sehen den Proviant nie.">
   <div class="prov" data-proviant data-vorrat="13400" data-ziel="10000">
     <div class="prov__gurt" aria-hidden="true">
       <svg class="prov__riemen" viewBox="0 0 600 70" preserveAspectRatio="none">
@@ -63,11 +64,15 @@ import Tafel from './Tafel.astro';
   const de = new Intl.NumberFormat('de-DE');
   document.querySelectorAll<HTMLElement>('[data-proviant]').forEach((el) => {
     const ziel = Number(el.dataset.ziel);
-    const max = ziel * 5;
-    const start = Number(el.dataset.vorrat);
+    /* Ab 1.1.2027 nur noch eine Flasche – dann bleibt nur die mittlere am Gurt. */
+    const eine = Date.now() >= Date.parse('2027-01-01T00:00:00+01:00');
+    const alle = [...el.querySelectorAll<HTMLElement>('.prov__flasche')];
+    if (eine) alle.forEach((f, i) => { if (i !== 2) f.style.display = 'none'; });
+    const max = ziel * (eine ? 1 : 5);
+    const start = Math.min(max, Number(el.dataset.vorrat));
     let vorrat = start;
     let serie = 23;
-    const fuell = [...el.querySelectorAll<SVGGElement>('[data-fuell]')];
+    const fuell = [...el.querySelectorAll<SVGGElement>('[data-fuell]')].filter((_, i) => !eine || i === 2);
     const zahl = el.querySelector<HTMLElement>('[data-zahl]')!;
     const satz = el.querySelector<HTMLElement>('[data-satz]')!;
     const serieEl = el.querySelector<HTMLElement>('[data-serie]')!;
@@ -92,7 +97,7 @@ import Tafel from './Tafel.astro';
           vorrat = neu;
           serie += 1;
           satz.textContent = voll
-            ? `Ziel geschafft, +${de.format(plus)} – der Gurt ist voll, mehr als fünf Flaschen passen nicht.`
+            ? `Ziel geschafft, +${de.format(plus)} – der Gurt ist voll, mehr als ${eine ? 'eine Flasche passt' : 'fünf Flaschen passen'} nicht.`
             : `Ziel geschafft – ${de.format(plus)} Schritte wandern in den Vorrat.`;
         } else {
           const fehlt = ziel - s;

@@ -6,11 +6,11 @@ reihe: 4
 stichworte: [Proviant, Vorrat, Flaschen, Trinkflaschen, Gurt, Serie retten, Streak Freeze, Puffer]
 infobox:
   - ["Seit", "7. November 2026"]
-  - ["Vorrat", "höchstens 5 × Tagesziel"]
+  - ["Vorrat", "höchstens 1 × Tagesziel (bis Ende 2026: 5 ×)"]
   - ["Füllt", "abgeschlossene Tage"]
   - ["Wirkt auf", "Serie und Bestserie"]
   - ["Premium", "kein Vorteil – gleich für alle"]
-  - ["Zeichen", "Trinkflaschen am Gurt"]
+  - ["Zeichen", "Trinkflasche am Gurt"]
 siehe: [tagesziel-und-serie, weggefaehrten, tagesliga]
 ---
 
@@ -19,7 +19,7 @@ Der **Proviant** ist der Vorrat für deine Serie. Was du über dein [Tagesziel](
 ## So funktioniert es
 
 - Jeder Schritt über dem Tagesziel kommt in den Vorrat.
-- Der Vorrat fasst höchstens das **Fünffache deines Tagesziels** – fünf Flaschen.
+- Der Vorrat fasst höchstens **ein Tagesziel** – eine Flasche. Bis Ende 2026 passen fünf hinein; ab dem 1. Januar 2027 nur noch eine, was darüber liegt, wird dann gekürzt.
 - Fehlt an einem **abgeschlossenen** Tag etwas zum Ziel, wird genau diese Lücke aus dem Vorrat gefüllt. Heute wird nie aufgefüllt – du hast ja noch Zeit.
 - Gerechnet wird bei jedem Blick neu, Tag für Tag. Kommen Schritte für einen aufgefüllten Tag später doch noch an, bekommst du den Proviant zurück.
 
@@ -39,7 +39,7 @@ Proviant wirkt **nur auf deine eigene Serie und Bestserie**. Ligen, Tagessieger,
 
 ## Wo du ihn siehst
 
-Auf Heute hängen fünf Trinkflaschen an einem genieteten Gurt unter der Serien-Sonne, darunter steht „PROVIANT“. Ein Tipp auf den Gurt öffnet deinen Proviantstatus: Stand, Flaschen und die letzten sieben Tage – was hineinkam und was aufgefüllt wurde. Hat der Proviant gestern einen Tag gerettet, sagt dir die App das.
+Auf Heute hängt eine Trinkflasche an einem genieteten Gurt unter der Serien-Sonne (bis Ende 2026 sind es fünf), darunter steht „PROVIANT“. Ein Tipp auf den Gurt öffnet deinen Proviantstatus: Stand, Flaschen und die letzten sieben Tage – was hineinkam und was aufgefüllt wurde. Hat der Proviant gestern einen Tag gerettet, sagt dir die App das.
 
 ## Und der Weggefährte?
 
