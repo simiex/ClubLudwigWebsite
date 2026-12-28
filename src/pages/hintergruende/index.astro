@@ -1,0 +1,875 @@
+---
+/**
+ * /hintergruende – Handy-Hintergründe aus dem Januar-Trailer (Simon, 28.12.2026: „4–5 Bilder raussuchen … als
+ * Hintergrundbilder für iOS und Android … auf eine Landingpage … immer dezent inkl. Club Ludwig Logo“).
+ *
+ * Die Bilder baut scripts/werbung/trailer/hintergruende.py im App-Repo nach public/hintergruende/2027/
+ * (<name>_iphone.jpg 1290 × 2796, <name>_android.jpg 1440 × 3200, <name>_vorschau.webp, og.jpg).
+ *
+ * Sichern: Auf dem iPhone öffnet ein Tipp das Teilen-Blatt mit „Bild sichern“ (Fotos) – die Datei wird vorab geladen,
+ * sobald ihr Bild in Sicht kommt, sonst verfällt die Erlaubnis zum Teilen, während sie lädt. Klappt das nicht, geht das
+ * Bild groß auf mit „gedrückt halten → Zu Fotos hinzufügen“. Android und Rechner laden direkt herunter.
+ */
+import MarschpassLayout from '../../layouts/MarschpassLayout.astro';
+import Fahrkarten from '../../components/marschpass/Fahrkarten.astro';
+
+const title = 'Handy-Hintergründe 2027 – Club Ludwig';
+const description =
+  'Fünf Handy-Hintergründe aus dem Januar-Trailer von Club Ludwig: Glutfuchs, Bachotter, Murmeltier und Alpendohle. Kostenlos für iPhone und Android.';
+
+const ORDNER = '/hintergruende/2027';
+const BILDER = [
+  {
+    id: 'neujahr',
+    titel: 'Neujahrsnacht',
+    zeile: 'Der Glutfuchs auf dem Hüttendach. Über dem Tal geht das neue Jahr hoch.',
+  },
+  {
+    id: 'rucksack',
+    titel: 'Der Rucksack',
+    zeile: 'Die Bachotter öffnet ihn im Mondlicht. Was drin ist, bleibt ihr Geheimnis.',
+  },
+  {
+    id: 'stundenglas',
+    titel: 'Stundenglas',
+    zeile: 'Das Murmeltier lehnt am Glas. Über den Gipfeln wird es Abend.',
+  },
+  {
+    id: 'polarlicht',
+    titel: 'Polarlicht',
+    zeile: 'Die Alpendohle am zugefrorenen See. Über ihr tanzt der Himmel.',
+  },
+  {
+    id: 'gemeinsam',
+    titel: 'Gemeinsam raus',
+    zeile: 'Alle vier am Gipfel. Vor ihnen geht die Club-Sonne auf.',
+  },
+].map((b, i) => ({
+  ...b,
+  nr: String(i + 1).padStart(2, '0'),
+  vorschau: `${ORDNER}/${b.id}_vorschau.webp`,
+  ios: `${ORDNER}/${b.id}_iphone.jpg`,
+  android: `${ORDNER}/${b.id}_android.jpg`,
+  datei: `club-ludwig-${b.id}`,
+}));
+---
+
+<MarschpassLayout title={title} description={description} bild={`${ORDNER}/og.jpg`}>
+  <section class="held">
+    <p class="etikett held__etikett"><span class="punkt" aria-hidden="true"></span> Hintergründe · aus dem Januar-Trailer</p>
+    <h1 class="titel">Der Januar. <em>Für dein Handy.</em></h1>
+    <p class="satz">
+      Fünf Bilder aus unserem Januar-Trailer – für Sperrbildschirm und Startseite. Kostenlos, für iPhone und Android, mit
+      einem kleinen Club-Logo ganz unten.
+    </p>
+  </section>
+
+  <section class="bilder" aria-label="Hintergründe">
+    {
+      BILDER.map((b, i) => (
+        <article class="bild" data-bild data-i={i} data-ios={b.ios} style={`--i: ${i}`}>
+          <button class="telefon" type="button" data-gross={i} aria-label={`${b.titel} groß ansehen`}>
+            <img
+              src={b.vorschau}
+              width="540"
+              height="1170"
+              alt={b.zeile}
+              loading="eager"
+              decoding="async"
+            />
+            <span class="sperr" aria-hidden="true">
+              <span class="sperr__insel" />
+              <span class="sperr__datum">Freitag, 1. Januar</span>
+              <span class="sperr__uhr">9:41</span>
+            </span>
+          </button>
+          <div class="bild__text">
+            <p class="etikett bild__nr">
+              {b.nr} <span>/ 0{BILDER.length}</span>
+            </p>
+            <h2 class="bild__titel">{b.titel}</h2>
+            <p class="bild__zeile">{b.zeile}</p>
+            <div class="knoepfe">
+              <a class="knopf knopf--ios" href={b.ios} download={`${b.datei}-iphone.jpg`} data-sichern={i} data-art="ios">
+                <span class="knopf__geraet">iPhone</span>
+                <span class="etikett knopf__mass">1290 × 2796</span>
+                <span class="knopf__pfeil" aria-hidden="true">↓</span>
+              </a>
+              <a
+                class="knopf knopf--android"
+                href={b.android}
+                download={`${b.datei}-android.jpg`}
+                data-sichern={i}
+                data-art="android"
+              >
+                <span class="knopf__geraet">Android</span>
+                <span class="etikett knopf__mass">1440 × 3200</span>
+                <span class="knopf__pfeil" aria-hidden="true">↓</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="anleitung" aria-labelledby="anleitung-titel">
+    <p class="etikett kapitel">So geht’s</p>
+    <h2 id="anleitung-titel" class="anleitung__titel">Aufs Handy <em>in zwei Schritten.</em></h2>
+    <div class="anleitung__spalten">
+      <div class="weg weg--ios">
+        <p class="etikett weg__kopf">iPhone</p>
+        <ol>
+          <li>Bei deinem Bild auf <strong>iPhone</strong> tippen und <strong>Bild sichern</strong> wählen – es landet in Fotos.</li>
+          <li>
+            <strong>Einstellungen → Hintergrundbild → Neues Hintergrundbild hinzufügen → Fotos</strong> und das Bild wählen.
+          </li>
+        </ol>
+      </div>
+      <div class="weg weg--android">
+        <p class="etikett weg__kopf">Android</p>
+        <ol>
+          <li>Bei deinem Bild auf <strong>Android</strong> tippen – es landet in deinen Downloads.</li>
+          <li>
+            In der Galerie öffnen, <strong>⋮ → Als Hintergrund festlegen</strong> (je nach Telefon auch „Verwenden als“).
+          </li>
+        </ol>
+      </div>
+    </div>
+    <p class="klein">
+      Kostenlos für dein eigenes Handy. Bitte nicht verkaufen und nicht verändert weitergeben.
+    </p>
+  </section>
+
+  <section class="mitlaufen" aria-labelledby="mitlaufen-titel">
+    <p class="etikett kapitel">Club Ludwig · Schritte-App aus Bonn</p>
+    <h2 id="mitlaufen-titel" class="anleitung__titel">Die vier laufen <em>mit dir.</em></h2>
+    <p class="satz">
+      In der App suchst du dir einen von ihnen als Weggefährten aus. Er wächst mit deinen Schritten – vom Jungen bis zur
+      Legende.
+    </p>
+    <Fahrkarten />
+  </section>
+
+  <dialog class="gross" aria-label="Hintergrund groß">
+    <div class="gross__buehne">
+      <button class="gross__bild" type="button" aria-label="Uhr ein- oder ausblenden">
+        <img alt="" />
+        <span class="sperr sperr--gross" aria-hidden="true">
+          <span class="sperr__datum">Freitag, 1. Januar</span>
+          <span class="sperr__uhr">9:41</span>
+        </span>
+      </button>
+      <p class="gross__hinweis etikett">Bild gedrückt halten → „Zu Fotos hinzufügen“</p>
+    </div>
+    <div class="gross__leiste">
+      <button class="gross__pfeil" type="button" data-schritt="-1" aria-label="Voriges Bild">←</button>
+      <div class="gross__text">
+        <p class="etikett gross__nr"></p>
+        <p class="gross__titel"></p>
+      </div>
+      <button class="gross__pfeil" type="button" data-schritt="1" aria-label="Nächstes Bild">→</button>
+    </div>
+    <div class="knoepfe gross__knoepfe">
+      <a class="knopf knopf--ios" data-art="ios" data-sichern-gross>
+        <span class="knopf__geraet">iPhone</span>
+        <span class="knopf__pfeil" aria-hidden="true">↓</span>
+      </a>
+      <a class="knopf knopf--android" data-art="android" data-sichern-gross>
+        <span class="knopf__geraet">Android</span>
+        <span class="knopf__pfeil" aria-hidden="true">↓</span>
+      </a>
+    </div>
+    <button class="gross__zu" type="button" aria-label="Schließen">×</button>
+  </dialog>
+
+  <script is:inline define:vars={{ BILDER }}>
+    (function () {
+      var plattform = document.documentElement.dataset.plattform;
+      var vorrat = {};
+      function holen(url) {
+        if (!vorrat[url]) {
+          vorrat[url] = fetch(url).then(function (r) {
+            if (!r.ok) throw new Error('nicht geladen');
+            return r.blob();
+          });
+          vorrat[url].catch(function () {
+            delete vorrat[url];
+          });
+        }
+        return vorrat[url];
+      }
+
+      // iPhone: Datei vorab holen, sobald das Bild in Sicht kommt – Teilen braucht sie sofort beim Tipp.
+      if (plattform === 'ios' && 'IntersectionObserver' in window && navigator.canShare) {
+        var io = new IntersectionObserver(
+          function (eintraege) {
+            eintraege.forEach(function (e) {
+              if (!e.isIntersecting) return;
+              holen(e.target.getAttribute('data-ios'));
+              io.unobserve(e.target);
+            });
+          },
+          { rootMargin: '200px 0px' },
+        );
+        document.querySelectorAll('[data-bild]').forEach(function (el) {
+          io.observe(el);
+        });
+      }
+
+      function sichern(ev, i, art) {
+        var b = BILDER[i];
+        if (!b || plattform !== 'ios' || art !== 'ios' || !navigator.canShare) return; // sonst: normaler Download
+        ev.preventDefault();
+        holen(b.ios)
+          .then(function (blob) {
+            var datei = new File([blob], b.datei + '-iphone.jpg', { type: 'image/jpeg' });
+            if (!navigator.canShare({ files: [datei] })) throw new Error('kein Teilen');
+            return navigator.share({ files: [datei] });
+          })
+          .catch(function (e) {
+            if (e && e.name === 'AbortError') return;
+            oeffnen(i, true);
+          });
+      }
+
+      document.querySelectorAll('[data-sichern]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          sichern(ev, Number(a.getAttribute('data-sichern')), a.getAttribute('data-art'));
+        });
+      });
+
+      // ---------- groß ansehen ----------
+      var dlg = document.querySelector('.gross');
+      var bild = dlg.querySelector('.gross__bild img');
+      var aktuell = 0;
+      function oeffnen(i, hinweis) {
+        aktuell = (i + BILDER.length) % BILDER.length;
+        var b = BILDER[aktuell];
+        bild.style.backgroundImage = 'url(' + b.vorschau + ')';
+        bild.src = plattform === 'android' ? b.android : b.ios;
+        bild.alt = b.zeile;
+        dlg.querySelector('.gross__nr').textContent = b.nr + ' / 0' + BILDER.length;
+        dlg.querySelector('.gross__titel').textContent = b.titel;
+        dlg.querySelectorAll('[data-sichern-gross]').forEach(function (a) {
+          var art = a.getAttribute('data-art');
+          a.href = art === 'android' ? b.android : b.ios;
+          a.setAttribute('download', b.datei + '-' + (art === 'android' ? 'android' : 'iphone') + '.jpg');
+        });
+        dlg.classList.toggle('mit-hinweis', !!hinweis);
+        dlg.classList.remove('ohne-uhr');
+        if (!dlg.open) {
+          dlg.showModal();
+          document.documentElement.classList.add('gesperrt');
+        }
+      }
+      function schliessen() {
+        dlg.close();
+      }
+      dlg.addEventListener('close', function () {
+        document.documentElement.classList.remove('gesperrt');
+      });
+      document.querySelectorAll('[data-gross]').forEach(function (k) {
+        k.addEventListener('click', function () {
+          oeffnen(Number(k.getAttribute('data-gross')), false);
+        });
+      });
+      dlg.querySelectorAll('[data-schritt]').forEach(function (k) {
+        k.addEventListener('click', function () {
+          oeffnen(aktuell + Number(k.getAttribute('data-schritt')), false);
+        });
+      });
+      dlg.querySelector('.gross__zu').addEventListener('click', schliessen);
+      dlg.querySelector('.gross__bild').addEventListener('click', function () {
+        dlg.classList.toggle('ohne-uhr');
+      });
+      dlg.querySelectorAll('[data-sichern-gross]').forEach(function (a) {
+        a.addEventListener('click', function (ev) {
+          sichern(ev, aktuell, a.getAttribute('data-art'));
+        });
+      });
+      dlg.addEventListener('click', function (ev) {
+        if (ev.target === dlg) schliessen();
+      });
+      document.addEventListener('keydown', function (ev) {
+        if (!dlg.open) return;
+        if (ev.key === 'ArrowLeft') oeffnen(aktuell - 1, false);
+        if (ev.key === 'ArrowRight') oeffnen(aktuell + 1, false);
+      });
+      // seitlich wischen
+      var start = null;
+      dlg.addEventListener(
+        'touchstart',
+        function (ev) {
+          start = ev.touches.length === 1 ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+        },
+        { passive: true },
+      );
+      dlg.addEventListener(
+        'touchend',
+        function (ev) {
+          if (!start) return;
+          var t = ev.changedTouches[0];
+          var dx = t.clientX - start.x;
+          var dy = t.clientY - start.y;
+          start = null;
+          if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) oeffnen(aktuell + (dx < 0 ? 1 : -1), false);
+        },
+        { passive: true },
+      );
+
+      // Die Uhr auf den Vorschauen zeigt die echte Zeit.
+      function uhr() {
+        var d = new Date();
+        var t = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+        document.querySelectorAll('.sperr__uhr').forEach(function (el) {
+          el.textContent = t;
+        });
+      }
+      uhr();
+      setInterval(uhr, 15000);
+    })();
+  </script>
+</MarschpassLayout>
+
+<style>
+  .held {
+    padding: clamp(30px, 6vw, 64px) 0 clamp(26px, 4vw, 44px);
+    max-width: 760px;
+  }
+
+  .held__etikett {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    color: var(--tinte-70);
+  }
+
+  .punkt {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--glut);
+    animation: puls 2.4s ease-in-out infinite;
+  }
+
+  .titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(42px, 7.4vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-variation-settings: 'SOFT' 50, 'WONK' 0;
+    animation: auf 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .titel em,
+  .anleitung__titel em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--glut);
+  }
+
+  .satz {
+    max-width: 560px;
+    margin: 22px 0 0;
+    font-size: clamp(17px, 2vw, 19px);
+    color: var(--tinte-70);
+    animation: auf 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  }
+
+  /* ---------- Galerie ---------- */
+  .bilder {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 28px 22px;
+    padding: 8px 0 8px;
+  }
+
+  .bild {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: auf 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(0.18s + var(--i) * 0.07s) both;
+  }
+
+  .telefon {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1290 / 2796;
+    padding: 0;
+    border: 5px solid #0b0d0c;
+    border-radius: 15% / 7%;
+    overflow: hidden;
+    background: #0b0d0c;
+    cursor: zoom-in;
+    container-type: inline-size;
+    box-shadow:
+      0 0 0 1px var(--tinte-14),
+      0 18px 40px -18px rgba(0, 0, 0, 0.55);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  }
+
+  .telefon:hover,
+  .telefon:focus-visible {
+    transform: translateY(-6px) rotate(-0.6deg);
+    box-shadow:
+      0 0 0 1px var(--gold),
+      0 26px 48px -18px rgba(0, 0, 0, 0.6);
+  }
+
+  .telefon:focus-visible {
+    outline: 2px solid var(--glut);
+    outline-offset: 4px;
+  }
+
+  .telefon img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 13% / 6%;
+  }
+
+  /* Sperrbildschirm zur Probe: Insel, Datum, Uhr */
+  .sperr {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #fff;
+    pointer-events: none;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+    font-family: -apple-system, 'SF Pro Display', system-ui, sans-serif;
+  }
+
+  .sperr__insel {
+    width: 30cqw;
+    height: 8.4cqw;
+    margin-top: 3.2cqw;
+    border-radius: 99px;
+    background: #000;
+  }
+
+  .sperr__datum {
+    margin-top: 7cqw;
+    font-size: 5.4cqw;
+    font-weight: 600;
+    opacity: 0.92;
+  }
+
+  .sperr__uhr {
+    margin-top: -0.5cqw;
+    font-size: 25cqw;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    opacity: 0.94;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bild__text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bild__nr {
+    margin: 0;
+    color: var(--glut);
+  }
+
+  .bild__nr span {
+    color: var(--tinte-45);
+  }
+
+  .bild__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .bild__zeile {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--tinte-70);
+  }
+
+  .knoepfe {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .knopf {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 9px 12px 9px 14px;
+    border: 1.5px solid var(--tinte);
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--tinte);
+    background: transparent;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .knopf:hover,
+  .knopf:focus-visible {
+    background: var(--tinte-08);
+  }
+
+  .knopf:active {
+    transform: scale(0.98);
+  }
+
+  .knopf__geraet {
+    font-weight: 650;
+    font-size: 15px;
+  }
+
+  .knopf__mass {
+    grid-column: 1;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: var(--tinte-45);
+  }
+
+  .knopf__pfeil {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    font-size: 18px;
+    color: var(--glut);
+  }
+
+  /* Das eigene Telefon steht oben und ist gefüllt. */
+  :global(html[data-plattform='android']) .knopf--android {
+    order: -1;
+  }
+
+  :global(html[data-plattform='ios']) .knopf--ios,
+  :global(html[data-plattform='android']) .knopf--android {
+    background: var(--tinte);
+    border-color: var(--tinte);
+    color: var(--grund);
+  }
+
+  :global(html[data-plattform='ios']) .knopf--ios .knopf__mass,
+  :global(html[data-plattform='android']) .knopf--android .knopf__mass {
+    color: color-mix(in srgb, var(--grund) 62%, transparent);
+  }
+
+  /* ---------- Anleitung ---------- */
+  .anleitung,
+  .mitlaufen {
+    margin-top: clamp(48px, 8vw, 84px);
+    padding-top: 28px;
+    border-top: 1.5px solid var(--tinte);
+  }
+
+  .kapitel {
+    margin: 0 0 12px;
+    color: var(--glut);
+  }
+
+  .anleitung__titel {
+    margin: 0;
+    font-family: var(--f-titel);
+    font-weight: 650;
+    font-size: clamp(30px, 4.6vw, 48px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .anleitung__spalten {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 26px;
+  }
+
+  :global(html[data-plattform='android']) .weg--android {
+    order: -1;
+  }
+
+  .weg {
+    padding: 18px 20px 6px;
+    border: 1.5px solid var(--tinte-14);
+    border-radius: 14px;
+  }
+
+  .weg__kopf {
+    margin: 0 0 8px;
+    color: var(--tinte-70);
+  }
+
+  .weg ol {
+    margin: 0;
+    padding: 0 0 0 1.2em;
+  }
+
+  .weg li {
+    margin: 0 0 12px;
+    padding-left: 4px;
+    font-size: 15.5px;
+  }
+
+  .weg li::marker {
+    font-family: var(--f-mono);
+    font-weight: 600;
+    color: var(--glut);
+  }
+
+  .klein {
+    margin: 18px 0 0;
+    font-size: 13px;
+    color: var(--tinte-45);
+  }
+
+  .mitlaufen .satz {
+    margin-bottom: 26px;
+  }
+
+  /* ---------- groß ---------- */
+  .gross {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    border: 0;
+    background: #0b0e0d;
+    color: #e8e3d6;
+    --tinte: #e8e3d6;
+    --tinte-08: rgba(232, 227, 214, 0.08);
+    --tinte-45: rgba(232, 227, 214, 0.45);
+    --grund: #0f1412;
+  }
+
+  .gross[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: einblenden 0.25s ease both;
+  }
+
+  .gross::backdrop {
+    background: transparent;
+  }
+
+  .gross__buehne {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .gross__bild {
+    position: relative;
+    height: 100%;
+    max-height: 100%;
+    aspect-ratio: 1290 / 2796;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 6.5% / 3%;
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+    container-type: inline-size;
+  }
+
+  .gross__bild img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-size: cover;
+    background-position: center;
+    display: block;
+    -webkit-touch-callout: default;
+  }
+
+  .sperr--gross {
+    transition: opacity 0.3s ease;
+  }
+
+  .sperr--gross .sperr__datum {
+    margin-top: 13cqw;
+  }
+
+  .gross.ohne-uhr .sperr--gross,
+  .gross.mit-hinweis .sperr--gross {
+    opacity: 0;
+  }
+
+  .gross__hinweis {
+    display: none;
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .gross.mit-hinweis .gross__hinweis {
+    display: block;
+  }
+
+  .gross__leiste {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 420px);
+  }
+
+  .gross__text {
+    flex: 1;
+    text-align: center;
+  }
+
+  .gross__nr {
+    margin: 0;
+    color: #ee7440;
+  }
+
+  .gross__titel {
+    margin: 2px 0 0;
+    font-family: var(--f-titel);
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+
+  .gross__pfeil,
+  .gross__zu {
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid rgba(232, 227, 214, 0.4);
+    border-radius: 50%;
+    background: transparent;
+    color: #e8e3d6;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .gross__zu {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: 16px;
+    font-size: 24px;
+    line-height: 1;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .gross__knoepfe {
+    flex-direction: row;
+    width: min(100%, 420px);
+  }
+
+  .gross__knoepfe .knopf {
+    flex: 1;
+    grid-template-rows: auto;
+  }
+
+  :global(html.gesperrt) {
+    overflow: hidden;
+  }
+
+  /* ---------- schmal ---------- */
+  @media (max-width: 960px) {
+    .bilder {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .bilder {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 30px 16px;
+    }
+
+    .bild:last-child {
+      grid-column: 1 / -1;
+      width: calc(50% - 8px);
+      justify-self: center;
+    }
+
+    .bild__titel {
+      font-size: 21px;
+    }
+
+    .anleitung__spalten {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @keyframes auf {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes einblenden {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes puls {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .titel,
+    .satz,
+    .bild,
+    .punkt,
+    .gross[open] {
+      animation: none;
+    }
+
+    .telefon {
+      transition: none;
+    }
+  }
+</style>

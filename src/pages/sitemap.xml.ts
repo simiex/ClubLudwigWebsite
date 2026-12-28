@@ -28,6 +28,8 @@ export const GET: APIRoute = async ({ site }) => {
     // Blog: nur Erschienenes, mit echtem Datum (Entwürfe nie – die liegen unter /blog/entwurf/).
     ...(BLOG.length > 0 ? [{ pfad: '/blog/', prio: '0.8', freq: 'weekly', geaendert: BLOG[0].geaendert ?? BLOG[0].datum }] : []),
     ...BLOG.map((a) => ({ pfad: blogPfad(a), prio: '0.7', freq: 'monthly', geaendert: a.geaendert ?? a.datum })),
+    // Handy-Hintergründe aus dem Januar-Trailer (28.12.2026).
+    { pfad: '/hintergruende/', prio: '0.6', freq: 'monthly' },
     // Alte Neon-Seite, aber die einzige zu „Wandern in Bonn“ – im Fuß verlinkt, soll gefunden werden.
     { pfad: '/wandern-bonn/', prio: '0.7', freq: 'monthly' },
     { pfad: '/impressum/', prio: '0.2', freq: 'yearly' },
