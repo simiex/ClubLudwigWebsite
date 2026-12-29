@@ -9,7 +9,7 @@ infobox:
   - ["Farbwelten", "Papier, Nacht; Amber und Bordeaux mit Premium"]
   - ["Schriften", "Fraunces, Hanken Grotesk, IBM Plex Mono"]
   - ["Alternative", "Klassisch, jederzeit wählbar"]
-  - ["Winter", "15. November bis 6. Januar"]
+  - ["Winter", "15. November bis 31. Dezember"]
 siehe: [tagesziel-und-serie, widget, premium]
 ---
 
@@ -40,4 +40,4 @@ Das Zeichen des Clubs ist eine Sonne mit langen und kurzen Strahlen, wie ein Kom
 
 ## Winter
 
-Vom 15. November bis 6. Januar (2026 schon ab dem 12. November) wird es winterlich: Statt der Sonne steht der **Winterstern**, geschliffen wie ein Kristall. Oben hängen eine Tannengirlande bzw. eine Lichterkette, es schneit in drei Tiefen, und abends leuchten die Lichter wärmer. Den Schnee kannst du in den Einstellungen unter Darstellung abschalten. Wer „Bewegung reduzieren“ eingeschaltet hat, sieht alles ruhig.
+Vom 15. November bis 31. Dezember (2026 schon ab dem 12. November) wird es winterlich: Statt der Sonne steht der **Winterstern**, geschliffen wie ein Kristall. Oben hängen eine Tannengirlande bzw. eine Lichterkette, es schneit in drei Tiefen, und abends leuchten die Lichter wärmer. Den Schnee kannst du in den Einstellungen unter Darstellung abschalten. Wer „Bewegung reduzieren“ eingeschaltet hat, sieht alles ruhig.

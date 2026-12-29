@@ -19,7 +19,7 @@ Im **Laden** gibt es Dinge, die man kaufen kann: Rahmen, lebende Banner, Pakete 
 
 - **Rahmen** – zum Beispiel Polarlicht und Glut; im Winter Eiskrone und Lichterkranz.
 - **Banner** – lebendige Banner wie Polarlicht oder Lagerfeuer.
-- **Pakete** – Rahmen und Banner im Set, oft nur für eine bestimmte Zeit. Das Weihnachtspaket mit dem Rahmen Bescherung und dem Banner Christkindlmarkt gibt es vom 21. November bis 6. Januar.
+- **Pakete** – Rahmen und Banner im Set, oft nur für eine bestimmte Zeit. Das Weihnachtspaket mit dem Rahmen Bescherung und dem Banner Christkindlmarkt gibt es vom 21. November bis 31. Dezember.
 - **Outfits** – Bommelmütze, Wanderhut, Sonnenbrille, Weihnachtsumhang und das Rentier-Kostüm (nur bis 26. Dezember 2026) für deinen [Weggefährten](/wiki/weggefaehrten/).
 - **Neuwahl** – einmal das Tier deines Weggefährten wechseln, alles andere zieht mit um.
 
